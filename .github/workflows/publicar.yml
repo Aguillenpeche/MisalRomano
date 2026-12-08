@@ -43,8 +43,11 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          name: web-${{ github.run_id }}-${{ github.run_attempt }}
       - id: despliegue
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: web-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Mantener activa la tarea diaria
         if: always()
