@@ -27,7 +27,7 @@ jobs:
       name: github-pages
       url: ${{ steps.despliegue.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Preparar la web
         run: |
@@ -39,12 +39,12 @@ jobs:
       - name: Leer las lecturas del día
         run: python3 lecturas.py _site/lecturas.json || true
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - id: despliegue
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Mantener activa la tarea diaria
         if: always()
