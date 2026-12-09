@@ -1,7 +1,7 @@
 {
- "name": "Libro de oraciones",
- "short_name": "Oraciones",
- "description": "Libro de oraciones: oraciones de siempre, Rosario, Vía Crucis, examen de conciencia y más.",
+ "name": "La Santa Misa",
+ "short_name": "Santa Misa",
+ "description": "Misal para seguir la Misa: Ordinario, prefacios, plegarias eucarísticas y lecturas del día.",
  "lang": "es",
  "start_url": "./index.html",
  "scope": "./",
