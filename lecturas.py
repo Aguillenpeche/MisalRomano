@@ -1,6 +1,6 @@
 """Lee las lecturas de la Misa de hoy y de mañana y las guarda en lecturas.json (lo ejecuta GitHub cada día).
 Solo usa la biblioteca estándar de Python. Si algo falla, conserva el lecturas.json anterior y no rompe la app."""
-import json, re, sys, html, datetime, urllib.request, pathlib
+import json, re, sys, html, datetime, urllib.request, urllib.parse, pathlib
 from html.parser import HTMLParser
 
 FUENTES = ['https://www.ciudadredonda.org/evangelio-lecturas-hoy/', 'https://www.ciudadredonda.org/evangelio-de-manana/']
@@ -41,7 +41,8 @@ def leer(url):
 def analizar(src):
     f = Flujo(); f.feed(src); f.flush(); toks = f.out
     fecha = None
-    m = re.search(r'_(\d{4}-\d{2}-\d{2})/', src) or re.search(r'occurrence=(\d{4}-\d{2}-\d{2})', src)
+    dec = urllib.parse.unquote(src)
+    m = re.search(r'/events/lecturas?-del?-[^"\s?#]*?_(\d{4}-\d{2}-\d{2})/', dec) or re.search(r'_(\d{4}-\d{2}-\d{2})/', dec) or re.search(r'occurrence=(\d{4}-\d{2}-\d{2})', dec)
     if m: fecha = m.group(1)
     titulo = ''
     for t in toks:
@@ -57,6 +58,8 @@ def analizar(src):
             continue
         if cur is None: continue
         txt, neg, par = t[1], t[2], t[3]
+        txt = re.sub(r'^V/\.?\s*', '', txt)
+        if not txt: continue
         if cur['fin']: continue
         if re.fullmatch(r'Palabra (de Dios|del Señor)\.?', txt, flags=re.I): cur['fin'] = txt.rstrip('.') + '.'; continue
         if neg and not cur['cita'] and not cur['texto']: cur['cita'] = txt.rstrip(':').strip(); continue
@@ -81,7 +84,13 @@ def analizar(src):
             l['texto'] = [{'r': x['r'] or ref} if isinstance(x, dict) else x for x in out]
     for l in lects: l.pop('_p', None)
     lects = [l for l in lects if l['texto']]
+    for l in lects:   # «EN aquel tiempo» -> «En aquel tiempo» (la mayúscula inicial es solo tipográfica)
+        for k, x in enumerate(l['texto']):
+            if isinstance(x, str):
+                l['texto'][k] = re.sub(r'^([¿¡«"]?)([A-ZÁÉÍÓÚÑÜ])([A-ZÁÉÍÓÚÑÜ]+)\b', lambda m: m.group(1) + m.group(2) + m.group(3).lower(), x); break
     return fecha, titulo, lects
+
+EVENTO = re.compile(r'https://www\.ciudadredonda\.org/events/lecturas?-del?-[^"\s?#<>]*?_(\d{4}-\d{2}-\d{2})/')
 
 def main():
     hoy = datetime.datetime.utcnow() + datetime.timedelta(hours=1)
@@ -89,20 +98,30 @@ def main():
     if SALIDA.exists():
         try: datos = json.loads(SALIDA.read_text()).get('dias', {})
         except Exception: datos = {}
-    nuevas = 0
-    for k, url in enumerate(FUENTES):
+    vistos, nuevas = set(), 0
+    def guardar(src, url, fecha=None):
+        nonlocal nuevas
+        f2, titulo, lects = analizar(src); fecha = fecha or f2
+        tipos = [l['tipo'] for l in lects]
+        if fecha and 'Evangelio' in tipos and len(lects) >= 2:
+            datos[fecha] = {'titulo': titulo, 'lecturas': lects}; nuevas += 1; vistos.add(fecha)
+            print('OK', fecha, titulo, tipos); return True
+        return False
+    for url in FUENTES:
         try:
-            fecha, titulo, lects = analizar(leer(url))
-            fecha = fecha or (hoy + datetime.timedelta(days=k)).strftime('%Y-%m-%d')
-            tipos = [l['tipo'] for l in lects]
-            if 'Evangelio' in tipos and len(lects) >= 2:
-                datos[fecha] = {'titulo': titulo, 'lecturas': lects}; nuevas += 1
-                print('OK', fecha, titulo, tipos)
-            else: print('AVISO: lecturas incompletas en', url, tipos)
+            src = leer(url)
+            # la página puede traer las lecturas o solo el enlace a la ficha del día: se siguen las fichas
+            fichas = sorted({(m.group(1), m.group(0)) for m in EVENTO.finditer(urllib.parse.unquote(src))})
+            if not guardar(src, url) and not fichas: print('AVISO: no hay lecturas en', url)
+            for fecha, ev in fichas:
+                if fecha in vistos: continue
+                try:
+                    if not guardar(leer(ev), ev, fecha): print('AVISO: lecturas incompletas en', ev)
+                except Exception as e: print('AVISO:', ev, e)
         except Exception as e: print('AVISO:', url, e)
     lim = (hoy - datetime.timedelta(days=3)).strftime('%Y-%m-%d')
     datos = {d: v for d, v in sorted(datos.items()) if d >= lim}
     SALIDA.write_text(json.dumps({'actualizado': hoy.strftime('%Y-%m-%d %H:%M'), 'fuente': 'Leccionario · © Conferencia Episcopal Española', 'dias': datos}, ensure_ascii=False, indent=1))
-    print(nuevas, 'días leídos;', len(datos), 'en el archivo')
+    print(nuevas, 'lecturas leídas;', len(datos), 'días en el archivo:', ', '.join(datos))
 
 if __name__ == '__main__': main()
