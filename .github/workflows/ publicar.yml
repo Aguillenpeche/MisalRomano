@@ -32,7 +32,7 @@ jobs:
       - name: Preparar la web
         run: |
           mkdir -p _site
-          cp index.html sw.js manifest.webmanifest icon-*.png _site/
+          cp index.html sw.js manifest.webmanifest icon-*.png arranque-*.png _site/
           # Conserva las lecturas ya publicadas, por si la lectura de hoy fallara
           curl -fsSL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/lecturas.json" -o _site/lecturas.json || true
 
@@ -44,6 +44,8 @@ jobs:
         with:
           path: _site
           name: web-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Esperar a que el paquete esté listo
+        run: sleep 20
       - id: despliegue
         uses: actions/deploy-pages@v5
         with:
@@ -54,3 +56,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/publicar.yml/enable" || true
+
