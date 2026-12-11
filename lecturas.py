@@ -67,7 +67,8 @@ def analizar(src):
             cur['texto'].append({'r': re.sub(r'^(R/\.?|R\.|℟\.?)\s*', '', txt).strip()}); continue
         if neg and re.fullmatch(r'(R/\.?|R\.|℟\.?)', txt.strip()) and cur['tipo'].startswith('Salmo'):
             cur['texto'].append({'r': ''}); continue
-        if cur['tipo'].startswith('Salmo') and cur['texto'] and isinstance(cur['texto'][-1], str) and cur.get('_p') == par and not neg:
+        # líneas del mismo párrafo (separadas por <br>): versos del salmo y de los textos poéticos; se conservan como saltos de línea
+        if cur['texto'] and isinstance(cur['texto'][-1], str) and cur.get('_p') == par and not neg:
             cur['texto'][-1] += '\n' + txt
         else: cur['texto'].append(txt)
         cur['_p'] = par
