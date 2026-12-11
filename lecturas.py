@@ -67,6 +67,9 @@ def analizar(src):
             cur['texto'].append({'r': re.sub(r'^(R/\.?|R\.|℟\.?)\s*', '', txt).strip()}); continue
         if neg and re.fullmatch(r'(R/\.?|R\.|℟\.?)', txt.strip()) and cur['tipo'].startswith('Salmo'):
             cur['texto'].append({'r': ''}); continue
+        # respuesta del salmo partida en dos líneas («Oh Dios, restáuranos, / que brille tu rostro y nos salve»): la segunda también es respuesta
+        if cur['tipo'].startswith('Salmo') and cur['texto'] and isinstance(cur['texto'][-1], dict) and cur['texto'][-1]['r'] and not re.search(r'[.!?»”]$', cur['texto'][-1]['r'].strip()) and (cur.get('_p') == par or re.match(r'^[a-záéíóúñü]', txt)):
+            cur['texto'][-1]['r'] += '\n' + txt; cur['_p'] = par; continue
         # líneas del mismo párrafo (separadas por <br>): versos del salmo y de los textos poéticos; se conservan como saltos de línea
         if cur['texto'] and isinstance(cur['texto'][-1], str) and cur.get('_p') == par and not neg:
             cur['texto'][-1] += '\n' + txt
