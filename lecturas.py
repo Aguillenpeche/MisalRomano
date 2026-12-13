@@ -1,9 +1,10 @@
 """Lee las lecturas de la Misa de hoy y de mañana y las guarda en lecturas.json (lo ejecuta GitHub cada día).
+Dos versiones: Ciudad Redonda (principal) y La Misa de cada día (clave «mcd» de cada día); la app elige cuál mostrar.
 Solo usa la biblioteca estándar de Python. Si algo falla, conserva el lecturas.json anterior y no rompe la app."""
 import json, re, sys, html, datetime, urllib.request, urllib.parse, pathlib
 from html.parser import HTMLParser
 
-FUENTES = ['https://www.misadecadadia.es/read.html', 'https://www.misadecadadia.es/read.html?mode=t']
+FUENTES = ['https://www.ciudadredonda.org/evangelio-lecturas-hoy/', 'https://www.ciudadredonda.org/evangelio-de-manana/']
 SALIDA = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'lecturas.json')
 SECCIONES = {'primera lectura': 'Primera lectura', 'salmo': 'Salmo responsorial', 'salmo responsorial': 'Salmo responsorial',
              'segunda lectura': 'Segunda lectura', 'evangelio': 'Evangelio'}
@@ -94,6 +95,52 @@ def analizar(src):
                 l['texto'][k] = re.sub(r'^([¿¡«"]?)([A-ZÁÉÍÓÚÑÜ])([A-ZÁÉÍÓÚÑÜ]+)\b', lambda m: m.group(1) + m.group(2) + m.group(3).lower(), x); break
     return fecha, titulo, lects
 
+# ---------- La Misa de cada día (Editorial Claret): traducción más reciente del Leccionario de la CEE ----------
+MCD_API = 'https://gxvchjojub.execute-api.eu-west-1.amazonaws.com/production/getmissafreecontent?lang=es&day='
+MCD_SEC = [('lectura#0', 'Primera lectura'), ('salm', 'Salmo responsorial'), ('lectura#1', 'Segunda lectura'), ('evangeli', 'Evangelio')]
+
+def limpio(h):
+    h = re.sub(r'<br\s*/?>', '\n', h)
+    t = html.unescape(re.sub(r'<[^>]+>', '', h))
+    return '\n'.join(re.sub(r'[ \t ]+', ' ', x).strip() for x in t.split('\n')).strip()
+
+def mcd(dia):
+    """Lecturas de un día (AAAA-MM-DD) con la misma forma que las de Ciudad Redonda."""
+    req = urllib.request.Request(MCD_API + dia, headers={'User-Agent': 'Mozilla/5.0 (app La Santa Misa; lecturas del dia)', 'Accept': 'application/json'})
+    with urllib.request.urlopen(req, timeout=40) as r: d = json.loads(r.read().decode('utf-8', 'replace'))
+    lects = []
+    for k, tipo in MCD_SEC:
+        x = d.get(k)
+        if not isinstance(x, dict) or not x.get('text'): continue
+        pars = [limpio(m) for m in re.findall(r'<p[^>]*>(.*?)</p>', x['text'], flags=re.S)]
+        pars = [q for q in pars if q]
+        if not pars: continue
+        cita = ''
+        if tipo != 'Salmo responsorial' and re.match(r'^(Lectura|Comienzo|Conclusión|Principio|Final)\b', pars[0]) and len(pars[0]) < 200:
+            cita = pars.pop(0).rstrip(':').strip()
+            ref = re.sub(r'^\d?\s*[A-Za-zÁÉÍÓÚáéíóú]+\.?\s*(?=\d)', '', (x.get('cita') or '').strip())
+            if ref: cita += f' ({ref})'
+        elif tipo == 'Salmo responsorial':
+            cita = (x.get('cita') or '').strip()
+        texto = []
+        if tipo == 'Salmo responsorial':
+            resp = ''
+            for q in pars:
+                m = re.match(r'^R\.\s*(.+)$', q, flags=re.S)
+                if m and not resp: resp = m.group(1).strip(); texto.append({'r': resp}); continue
+                fin_r = bool(re.search(r'\s*R\.$', q))
+                q = re.sub(r'\s*R\.$', '', q).strip()
+                if q: texto.append(q)
+                if fin_r and resp: texto.append({'r': resp})
+        else:
+            texto = pars
+            if texto:   # «EN aquel tiempo» -> «En aquel tiempo»
+                texto[0] = re.sub(r'^([¿¡«"]?)([A-ZÁÉÍÓÚÑÜ])([A-ZÁÉÍÓÚÑÜ]+)\b', lambda m: m.group(1) + m.group(2) + m.group(3).lower(), texto[0])
+        fin = '' if tipo == 'Salmo responsorial' else ('Palabra del Señor.' if tipo == 'Evangelio' else 'Palabra de Dios.')
+        lects.append({'tipo': tipo, 'cita': cita, 'texto': texto, 'fin': fin})
+    if not any(l['tipo'] == 'Evangelio' for l in lects) or len(lects) < 2: return None
+    return {'titulo': limpio(d.get('day_title') or ''), 'lecturas': lects}
+
 EVENTO = re.compile(r'https://www\.ciudadredonda\.org/events/lecturas?-del?-[^"\s?#<>]*?_(\d{4}-\d{2}-\d{2})/')
 
 def main():
@@ -123,6 +170,17 @@ def main():
                     if not guardar(leer(ev), ev, fecha): print('AVISO: lecturas incompletas en', ev)
                 except Exception as e: print('AVISO:', ev, e)
         except Exception as e: print('AVISO:', url, e)
+    # segunda versión: La Misa de cada día (hoy y mañana); si Ciudad Redonda no trajo ese día, sirve también de principal
+    for n in (0, 1):
+        dia = (hoy + datetime.timedelta(days=n)).strftime('%Y-%m-%d')
+        try:
+            v = mcd(dia)
+            if v:
+                base = datos.get(dia) or {'titulo': v['titulo'], 'lecturas': v['lecturas']}
+                base['mcd'] = v; datos[dia] = base
+                print('OK mcd', dia, v['titulo'], [l['tipo'] for l in v['lecturas']])
+            else: print('AVISO: La Misa de cada día sin lecturas completas para', dia)
+        except Exception as e: print('AVISO: La Misa de cada día', dia, e)
     lim = (hoy - datetime.timedelta(days=3)).strftime('%Y-%m-%d')
     datos = {d: v for d, v in sorted(datos.items()) if d >= lim}
     SALIDA.write_text(json.dumps({'actualizado': hoy.strftime('%Y-%m-%d %H:%M'), 'fuente': 'Leccionario · © Conferencia Episcopal Española', 'dias': datos}, ensure_ascii=False, indent=1))
