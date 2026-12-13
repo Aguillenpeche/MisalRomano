@@ -1,0 +1,77 @@
+{
+  "title": "La Misa de Cada Día",
+  "navbar": {
+    "home": "Inicio",
+    "who": "Quienes somos",
+    "subscribe": "Suscribete al libro",
+    "help": "Ayuda",
+    "llibreria": "Librería",
+    "idioma": "Idioma",
+    "ca": "Catalán",
+    "es": "Castellano",
+    "download": "Descarga",
+    "read": "Lecturas de hoy"
+  },
+  "home": {
+    "subtitle": "El misal que te acompaña.<br />Sigue la misa diaria allí donde estés, cada día del año",
+    "available": "¿Eres suscriptor de la edición en papel?",
+    "subscribers": "Los suscriptores de la edición en papel de la Misa de Cada Día pueden acceder a la versión completa con un suplemento de 5,95 euros (oferta exclusiva). Haz clic en el siguiente botón para inscribirte!",
+    "buttonSubscribers": "VERSIÓN COMPLETA",
+    "point_1": "Sigue la misa diaria allí donde estés, cada día del año",
+    "point_2": "Textos litúrgicos oficiales para las celebraciones eucarísticas.",
+    "point_3": "Con las principales celebraciones locales y diocesanas.",
+    "point_4": "Comentarios del evangelio, introducciones y pregarias en las solemnidades, santoral.",
+    "point_5": "Ajusta el tamaño de letra y de párrafo para una lectura óptima",
+    "point_6": "Offline: funciona sin conexión a internet!",
+    "get_it": "OBTÉN LA APP GRATIS",
+    "appstore_text": "Para dispositivos Apple, cómo iPhone e iPad",
+    "googleplay_text": "Para dispositivos Android",
+    "cookies-script": "<script type='text/javascript' charset='UTF-8' src='assets/js/cookies_es.js' ></script>"
+  },
+  "help": {
+    "title": "En qué te podemos ayudar?",
+    "formTitle": "Contacta con nosotros",
+    "formSubtitle": "<strong>Nota</strong>: sólo ofrecemos soporte en línea ya que nos permite enviar y recibir enlaces y capturas de pantalla, lo que nos ayuda a responder preguntas y resolver problemas de manera más eficiente."
+  },
+  "privacy": {
+    "title": "<strong>INFORMACIÓN BÁSICA SOBRE PROTECCIÓN DE DATOS:</strong>",
+    "1_title": "<strong>RESPONSABLE</strong>",
+    "1_content": "El Responsable del tratamiento de tus datos es EDITORIAL CLARET, S.L.U., con domicilio en C/ Sicília 410, 08025 Barcelona",
+    "1_link": "<a href='https://www.claret.cat/es/politica-de-privacidad#responsable' target='_blank'>+ info</a>",
+    "2_title": "<strong>FINALIDAD</strong>",
+    "2_content": "Trataremos tus datos con el fin de tramitar y / o contestar tu petición o tu sugerencia.",
+    "2_link": "<a href='https://www.claret.cat/es/politica-de-privacidad#finalidad' target='_blank'>+ info</a>",
+    "3_title": "<strong>BASE LEGAL</strong>",
+    "3_content": "Estamos legitimados para tratar tus datos con la finalidad mencionada en base al consentimiento que prestas al rellenar este formulario. Puedes retirar tu consentimiento en cualquier momento mediante correo electrónico a <a href='mailto:protecciondatos@claret.es'>protecciondatos@claret.es</a>",
+    "3_link": "<a href='https://www.claret.cat/es/politica-de-privacidad#base' target='_blank'>+ info</a>",
+    "4_title": "<strong>DESTINATARIOS</strong>",
+    "4_content": "Tus datos no serán cedidos a terceros",
+    "4_link": "<a href='https://www.claret.cat/es/politica-de-privacidad#destinatarios' target='_blank'>+ info</a>",
+    "5_title": "<strong>DERECHOS</strong>",
+    "5_content": "Puedes ejercer tus derechos de acceso, rectificación, supresión, limitación del tratamiento, portabilidad u oposición al tratamiento de tus datos personales dirigiéndote por escrito a C/ Sicília 410, 08025 Barcelona.",
+    "5_link": "<a href='https://www.claret.cat/es/politica-de-privacidad#derechos' target='_blank'>+ info</a>",
+    "6_title": "<strong>INFORMACIÓN ADICIONAL</strong>",
+    "6_content": "Puedes consultar información adicional y detallada sobre cómo tratamos tus datos personales consultando nuestra <a href='https://www.claret.cat/es/politica-de-privacidad' target='_blank'>Política de privacidad</a>"
+  },
+  "reader": {
+    "textSize": "Tamaño de letra:",
+    "yesterday": "&laquo; Consultar lecturas de ayer",
+    "today": "Consultar lecturas de hoy",
+    "tomorrow": "&raquo; Consultar lecturas de mañana",
+    "download": "Para acceder a las lecturas de cualquier día y a mucho más contenido, <a href='http://tosto.re/missadecadadia'>descárgate la aplicación gratuita!</a>"
+  },
+  "social": {
+    "followSocial": "Síguenos en redes",
+    "instagram": "<a href='https://www.instagram.com/misadecadadia/' class='instagram' title='instagram'><i class='fa fa-instagram'></i></a>",
+    "buttonInstagram": "<a href='https://www.instagram.com/misadecadadia/' class='btn btn-lg btn-instagram' target='_blank' rel='noopener'><i class='fa fa-instagram'></i> misadecadadia</a>",
+    "embedInstagram": "<iframe class='instagram-embed' src='https://www.instagram.com/misadecadadia/embed' title='Instagram' width='100%' height='540' frameborder='0' scrolling='no' allowtransparency='true' loading='lazy'></iframe>",
+    "facebook": "<a href='https://www.facebook.com/LlibreriaClaret/' class='facebook' title='facebook'><i class='fa fa-facebook'></i></a>",
+    "twitter": "<a href='https://twitter.com/misadecadadia' class='twitter' title='X'><svg class='x-icon' viewBox='0 0 24 24' aria-hidden='true'><path d='M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z'/></svg></a>",
+    "followFacebook": "Síguenos en Facebook",
+    "snippetTwitter": "<a href='https://x.com/misadecadadia' class='btn btn-lg btn-x' target='_blank' rel='noopener'><svg class='x-icon' viewBox='0 0 24 24' aria-hidden='true'><path d='M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z'/></svg> misadecadadia</a>",
+    "snippetFacebook": "<script async defer crossorigin='anonymous'src='https://connect.facebook.net/es_ES/sdk.js#xfbml=1&version=v3.2'></script><div class='fb-like'data-href='https://www.facebook.com/Misa-de-Cada-D&#xed;a-268887217333417'data-layout='button_count'data-action='like'data-size='small'data-show-faces='true'data-share='false'></div><br/><br/><div class='fb-page'data-href='https://www.facebook.com/Misa-de-Cada-D&#xed;a-268887217333417'data-tabs='timeline'data-width='600'data-height='1205'data-small-header='false'data-adapt-container-width='true'data-hide-cover='true'data-show-facepile='true'><blockquote cite='https://www.facebook.com/Misa-de-Cada-D&#xed;a-268887217333417'class='fb-xfbml-parse-ignore'><a href='https://www.facebook.com/Misa-de-Cada-D&#xed;a-268887217333417'>Misa de Cada Día</a></blockquote></div>"
+  },
+  "activity": {
+    "title": "Actividad reciente"
+  }
+}

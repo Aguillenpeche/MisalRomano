@@ -1,0 +1,474 @@
+[
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/read.html",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/html",
+  "post": null,
+  "fichero": "hoy_57e8395b_read.html",
+  "bytes": 13656
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/assets/css/devices.min.css",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/css",
+  "post": null,
+  "fichero": "hoy_070dbe2d_devices.min.css",
+  "bytes": 42918
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/assets/img/logo_ca.png",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "image/png",
+  "post": null
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/assets/css/main.css",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/css",
+  "post": null,
+  "fichero": "hoy_f0e72d4d_main.css",
+  "bytes": 33543
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/assets/img/icona.png",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "image/png",
+  "post": null
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/assets/plugins/dist/css/plugins.min.css",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/css",
+  "post": null,
+  "fichero": "hoy_e9669689_plugins.min.css",
+  "bytes": 215094
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://use.fontawesome.com/releases/v5.6.3/css/all.css",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/css",
+  "post": null,
+  "fichero": "hoy_781b073d_all.css",
+  "bytes": 53592
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/assets/img/ed_claret.jpg",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "image/jpeg",
+  "post": null
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.google.com/recaptcha/api.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/javascript; charset=utf-8",
+  "post": null,
+  "fichero": "hoy_cfd4c2cc_api.js",
+  "bytes": 976
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/assets/js/jquery.localize.min.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/javascript",
+  "post": null,
+  "fichero": "hoy_b0f17358_jquery.localize.min.js",
+  "bytes": 2584
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://fonts.googleapis.com/css?family=Montserrat:300,400,500,600,700,800",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/css; charset=utf-8",
+  "post": null,
+  "fichero": "hoy_de034357_css",
+  "bytes": 10836
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,600,700,800",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/css; charset=utf-8",
+  "post": null,
+  "fichero": "hoy_2b939edb_css",
+  "bytes": 35004
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/assets/plugins/font-awesome/fonts/fontawesome-webfont.woff2?v=4.7.0",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "binary/octet-stream",
+  "post": null
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WlhyyTh89Y.woff2",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "font/woff2",
+  "post": null
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://fonts.gstatic.com/s/opensans/v44/memvYaGs126MiZpBA-UvWbX2vVnXBbObj2OVTS-mu0SC55I.woff2",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "font/woff2",
+  "post": null
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/assets/plugins/dist/js/plugins.min.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/javascript",
+  "post": null,
+  "fichero": "hoy_473495fc_plugins.min.js",
+  "bytes": 470064
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/assets/js/read.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/javascript",
+  "post": null,
+  "fichero": "hoy_ed6a7f8b_read.js",
+  "bytes": 2725
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/assets/js/locale.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/javascript",
+  "post": null,
+  "fichero": "hoy_51e91bf1_locale.js",
+  "bytes": 3590
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/assets/img/logo_es.png",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "image/png",
+  "post": null
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/assets/js/main.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/javascript",
+  "post": null,
+  "fichero": "hoy_6b74e78d_main.js",
+  "bytes": 9864
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.24.0/moment.min.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/javascript; charset=utf-8",
+  "post": null,
+  "fichero": "hoy_72230d8c_moment.min.js",
+  "bytes": 53324
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.gstatic.com/recaptcha/releases/iIMlVqyIGPIhVKfa-y7tyNNN/recaptcha__es.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/javascript",
+  "post": null,
+  "fichero": "hoy_199bec99_recaptcha_es.js",
+  "bytes": 878523
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/application-es.json",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/json",
+  "post": null,
+  "fichero": "hoy_85de480f_application_es.json",
+  "bytes": 6715
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://www.misadecadadia.es/application-es.json",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/json",
+  "post": null,
+  "fichero": "hoy_85de480f_application_es.json",
+  "bytes": 6715
+ },
+ {
+  "pagina": "hoy",
+  "url": "https://gxvchjojub.execute-api.eu-west-1.amazonaws.com/production/getmissafreecontent?lang=es&day=2026-12-13",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/json",
+  "post": null,
+  "fichero": "hoy_69c440cf_getmissafreecontent",
+  "bytes": 4817
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/read.html?mode=t",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/html",
+  "post": null,
+  "fichero": "manana_b30f3a3d_read.html",
+  "bytes": 13656
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/assets/css/devices.min.css",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/css",
+  "post": null,
+  "fichero": "manana_070dbe2d_devices.min.css",
+  "bytes": 42918
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/assets/img/icona.png",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "image/png",
+  "post": null
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/assets/img/logo_ca.png",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "image/png",
+  "post": null
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/assets/plugins/dist/css/plugins.min.css",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/css",
+  "post": null,
+  "fichero": "manana_e9669689_plugins.min.css",
+  "bytes": 215094
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/assets/css/main.css",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/css",
+  "post": null,
+  "fichero": "manana_f0e72d4d_main.css",
+  "bytes": 33543
+ },
+ {
+  "pagina": "manana",
+  "url": "https://use.fontawesome.com/releases/v5.6.3/css/all.css",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/css",
+  "post": null,
+  "fichero": "manana_781b073d_all.css",
+  "bytes": 53592
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/assets/img/ed_claret.jpg",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "image/jpeg",
+  "post": null
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.google.com/recaptcha/api.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/javascript; charset=utf-8",
+  "post": null,
+  "fichero": "manana_cfd4c2cc_api.js",
+  "bytes": 976
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/assets/js/jquery.localize.min.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/javascript",
+  "post": null,
+  "fichero": "manana_b0f17358_jquery.localize.min.js",
+  "bytes": 2584
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/assets/plugins/dist/js/plugins.min.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/javascript",
+  "post": null,
+  "fichero": "manana_473495fc_plugins.min.js",
+  "bytes": 470064
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/assets/js/locale.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/javascript",
+  "post": null,
+  "fichero": "manana_51e91bf1_locale.js",
+  "bytes": 3590
+ },
+ {
+  "pagina": "manana",
+  "url": "https://fonts.googleapis.com/css?family=Montserrat:300,400,500,600,700,800",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/css; charset=utf-8",
+  "post": null,
+  "fichero": "manana_de034357_css",
+  "bytes": 10836
+ },
+ {
+  "pagina": "manana",
+  "url": "https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,600,700,800",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/css; charset=utf-8",
+  "post": null,
+  "fichero": "manana_2b939edb_css",
+  "bytes": 35004
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/assets/js/main.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/javascript",
+  "post": null,
+  "fichero": "manana_6b74e78d_main.js",
+  "bytes": 9864
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/assets/js/read.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/javascript",
+  "post": null,
+  "fichero": "manana_ed6a7f8b_read.js",
+  "bytes": 2725
+ },
+ {
+  "pagina": "manana",
+  "url": "https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.24.0/moment.min.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/javascript; charset=utf-8",
+  "post": null,
+  "fichero": "manana_72230d8c_moment.min.js",
+  "bytes": 53324
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/assets/img/logo_es.png",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "image/png",
+  "post": null
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/assets/plugins/font-awesome/fonts/fontawesome-webfont.woff2?v=4.7.0",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "binary/octet-stream",
+  "post": null
+ },
+ {
+  "pagina": "manana",
+  "url": "https://fonts.gstatic.com/s/opensans/v44/memvYaGs126MiZpBA-UvWbX2vVnXBbObj2OVTS-mu0SC55I.woff2",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "font/woff2",
+  "post": null
+ },
+ {
+  "pagina": "manana",
+  "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WlhyyTh89Y.woff2",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "font/woff2",
+  "post": null
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/application-es.json",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/json",
+  "post": null,
+  "fichero": "manana_85de480f_application_es.json",
+  "bytes": 6715
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.misadecadadia.es/application-es.json",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/json",
+  "post": null,
+  "fichero": "manana_85de480f_application_es.json",
+  "bytes": 6715
+ },
+ {
+  "pagina": "manana",
+  "url": "https://www.gstatic.com/recaptcha/releases/iIMlVqyIGPIhVKfa-y7tyNNN/recaptcha__es.js",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "text/javascript",
+  "post": null,
+  "fichero": "manana_199bec99_recaptcha_es.js",
+  "bytes": 878523
+ },
+ {
+  "pagina": "manana",
+  "url": "https://gxvchjojub.execute-api.eu-west-1.amazonaws.com/production/getmissafreecontent?lang=es&day=2026-12-14",
+  "metodo": "GET",
+  "estado": 200,
+  "tipo": "application/json",
+  "post": null,
+  "fichero": "manana_d506a87b_getmissafreecontent",
+  "bytes": 4135
+ }
+]
