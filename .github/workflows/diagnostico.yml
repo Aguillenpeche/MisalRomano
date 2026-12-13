@@ -1,1 +1,59 @@
+name: Diagnostico lecturas
+# Descarga La Misa de cada día (hoy y mañana) tal como la ve un navegador y lo guarda en la rama «diagnostico».
+# Se ejecuta solo al crear o cambiar este fichero, o a mano desde Actions.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/diagnostico.yml']
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Preparar navegador
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium > /dev/null
+      - name: Descargar y anotar lo que carga la página
+        run: |
+          mkdir -p diag && cd diag
+          cat > d.py <<'PY'
+          import json, re, hashlib, pathlib
+          from playwright.sync_api import sync_playwright
+          out = pathlib.Path('.'); log = []
+          with sync_playwright() as p:
+              b = p.chromium.launch()
+              for nombre, url in [('hoy', 'https://www.misadecadadia.es/read.html'), ('manana', 'https://www.misadecadadia.es/read.html?mode=t')]:
+                  ctx = b.new_context(locale='es-ES', user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
+                  pg = ctx.new_page()
+                  def resp(r, nombre=nombre):
+                      try:
+                          ct = r.headers.get('content-type', '')
+                          e = {'pagina': nombre, 'url': r.url, 'metodo': r.request.method, 'estado': r.status, 'tipo': ct, 'post': r.request.post_data}
+                          if any(k in ct for k in ('json', 'javascript', 'html', 'xml', 'text')):
+                              body = r.body()
+                              f = nombre + '_' + hashlib.md5(r.url.encode()).hexdigest()[:8] + '_' + re.sub(r'[^A-Za-z0-9.]+', '_', r.url.split('?')[0].split('/')[-1] or 'index')[:40]
+                              (out / f).write_bytes(body); e['fichero'] = f; e['bytes'] = len(body)
+                          log.append(e)
+                      except Exception as ex:
+                          log.append({'pagina': nombre, 'url': r.url, 'error': str(ex)})
+                  pg.on('response', resp)
+                  pg.goto(url, wait_until='networkidle', timeout=60000); pg.wait_for_timeout(4000)
+                  (out / f'{nombre}_pagina_final.html').write_text(pg.content())
+                  (out / f'{nombre}_texto_visible.txt').write_text(pg.inner_text('body'))
+                  ctx.close()
+              b.close()
+          (out / 'peticiones.json').write_text(json.dumps(log, ensure_ascii=False, indent=1))
+          print(len(log), 'peticiones')
+          PY
+          python d.py
+          rm d.py
+      - name: Guardar en la rama diagnostico
+        run: |
+          cd diag
+          git init -q && git checkout -q -b diagnostico && git add -A
+          git -c user.name=diagnostico -c user.email=diagnostico@users.noreply.github.com commit -qm "Diagnóstico de La Misa de cada día"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" diagnostico
 
