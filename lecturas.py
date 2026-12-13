@@ -3,7 +3,7 @@ Solo usa la biblioteca estándar de Python. Si algo falla, conserva el lecturas.
 import json, re, sys, html, datetime, urllib.request, urllib.parse, pathlib
 from html.parser import HTMLParser
 
-FUENTES = ['https://www.ciudadredonda.org/evangelio-lecturas-hoy/', 'https://www.ciudadredonda.org/evangelio-de-manana/']
+FUENTES = ['https://www.misadecadadia.es/read.html', 'https://www.misadecadadia.es/read.html?mode=t']
 SALIDA = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'lecturas.json')
 SECCIONES = {'primera lectura': 'Primera lectura', 'salmo': 'Salmo responsorial', 'salmo responsorial': 'Salmo responsorial',
              'segunda lectura': 'Segunda lectura', 'evangelio': 'Evangelio'}
