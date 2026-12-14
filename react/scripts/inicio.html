@@ -1,0 +1,33 @@
+<style>
+  html.blanco { background: #fff }
+  #inicio {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    touch-action: none;
+  }
+  #inicio > svg { display: block; width: min(70vmin, 392px); height: auto }
+  #inicio > a {
+    position: absolute;
+    top: 84%;
+    padding: 12px;
+    color: #13243a;
+    font: 500 16px system-ui, sans-serif;
+    visibility: hidden;
+    animation: ofrecer-reintento 0s 12s forwards;
+  }
+  @keyframes ofrecer-reintento { to { visibility: visible } }
+</style>
+<div id="inicio">
+  <!-- logotipo -->
+  <a href="">Volver a intentar</a>
+</div>
+<script>
+  requestAnimationFrame((t) => {
+    const inicio = document.getElementById('inicio');
+    if (inicio) inicio.dataset.desde = String(t);
+  });
+</script>

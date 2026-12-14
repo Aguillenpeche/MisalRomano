@@ -25,7 +25,7 @@ test('El arranque coincide con el fondo blanco y con la escala de cada pantalla'
   const png = readdirSync('dist').filter((file) => file.startsWith('arranque-')).sort();
   assert.ok(png.includes('arranque-blanco-1179x2556.png'));
   assert.ok(png.includes('arranque-blanco-828x1792.png'));
-  assert.deepEqual(links.map((link) => link.getAttribute('href')).sort(), png);
+  assert.deepEqual(links.map((link) => link.getAttribute('href').split('?')[0]).sort(), png);
   const vistas = new Set();
   for (const link of links) {
     const media = link.getAttribute('media');
@@ -33,10 +33,25 @@ test('El arranque coincide con el fondo blanco y con la escala de cada pantalla'
     vistas.add(media);
     const [w, h, escala] = media.match(/\d+/g).map(Number);
     const [ancho, alto] = media.includes('landscape') ? [h, w] : [w, h];
-    const archivo = link.getAttribute('href');
+    const archivo = link.getAttribute('href').split('?')[0];
     assert.equal(archivo, `arranque-blanco-${ancho * escala}x${alto * escala}.png`);
     const contenido = readFileSync('dist/' + archivo);
     assert.equal(contenido.readUInt32BE(16), ancho * escala);
     assert.equal(contenido.readUInt32BE(20), alto * escala);
   }
+});
+
+test('El logotipo aparece antes del lector sin esperar a React, fuentes ni imágenes externas', () => {
+  const html = readFileSync('dist/index.html', 'utf8');
+  const { document } = parseHTML(html);
+  const logo = readFileSync('scripts/logotipo.svg', 'utf8').trim();
+  assert.ok(html.includes(logo));
+  assert.equal(document.querySelectorAll('#inicio > svg').length, 1);
+  assert.ok(!document.querySelector('#inicio svg image, #inicio svg text, #inicio img'));
+  assert.ok(html.indexOf(logo) < html.indexOf('rel="stylesheet"'));
+  assert.ok(html.indexOf('rel="stylesheet"') < html.indexOf('id="root"'));
+  assert.ok(document.querySelector('#root'));
+  assert.ok(!document.querySelector('#root #inicio'));
+  for (const link of document.querySelectorAll('link[rel=apple-touch-startup-image]'))
+    assert.ok(link.getAttribute('href').endsWith('?v=logo'));
 });
