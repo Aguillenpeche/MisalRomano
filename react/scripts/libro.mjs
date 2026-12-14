@@ -8,7 +8,7 @@ import { routeInfo } from '../src/lectura/rutas.js';
 const original = readFileSync('../index.html', 'utf8');
 const out = 'src/generado/';
 mkdirSync(out, { recursive: true });
-for (const name of readdirSync('..').filter((x) => /^(icon-|arranque-).+\.png$/.test(x)))
+for (const name of readdirSync('..').filter((x) => /^icon-.+\.png$/.test(x)))
   copyFileSync('../' + name, 'public/' + name);
 copyFileSync(
   'node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2',

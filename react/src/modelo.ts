@@ -1,3 +1,4 @@
+import type { Fondo } from './fondo';
 import rawBook from './generado/libro.json?raw';
 import { routeInfo } from './lectura/rutas.js';
 import { fullDate, fold, plain } from './lectura/utilidades.js';
@@ -14,7 +15,7 @@ export type Reading = { tipo: string; cita?: string; texto: Verse[]; fin?: strin
 export type Day = { titulo?: string; lecturas: Reading[] };
 export type Days = Record<string, Day & { mcd?: Day }>;
 export type Prefs = {
-  theme: 'azul' | 'claro' | 'noche';
+  theme: Fondo;
   align: 'left' | 'justify';
   line: number;
   scale: number;
@@ -77,7 +78,7 @@ export const apple =
 export const hasSpeech = Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
 export const audio = Boolean(hasSpeech || apple);
 export const defaults: Prefs = {
-  theme: 'azul',
+  theme: 'blanco',
   align: 'justify',
   source: 'cr',
   scale: 1,

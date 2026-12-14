@@ -2,6 +2,7 @@ import './lectura/gestos.js';
 import './misal.css';
 import './movil.css';
 import './react.css';
+import { colores, fondoGuardado } from './fondo';
 import { Presencia } from './transiciones';
 import { createRoot } from 'react-dom/client';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -53,12 +54,16 @@ function useKeepAwake(active: boolean) {
   }, [active]);
 }
 
+const guardados = read<Partial<Prefs>>('ajustes', {});
+const theme = fondoGuardado(guardados.theme);
+if (guardados.theme && guardados.theme !== theme) keep('ajustes', { ...guardados, theme });
+
 function App() {
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [panel, setPanel] = useState(false);
   const [focus, setFocus] = useState(false);
   const [message, setMessage] = useState('');
-  const [prefs, setPrefs] = useState<Prefs>(() => ({ ...defaults, ...read('ajustes', {}) }));
+  const [prefs, setPrefs] = useState<Prefs>(() => ({ ...defaults, ...guardados, theme }));
   const [marks, setMarks] = useState<Position[]>(() => read('marcas', []));
   const timeout = useRef(0);
   const notify = useCallback((text: string) => {
@@ -96,17 +101,14 @@ function App() {
   useKeepAwake(focus);
   useLayoutEffect(() => {
     const root = document.documentElement;
-    root.classList.toggle('azul', prefs.theme === 'azul');
-    root.classList.toggle('noche', prefs.theme === 'noche');
+    for (const id of Object.keys(colores)) root.classList.toggle(id, prefs.theme === id);
     root.classList.toggle('just', prefs.align === 'justify');
     root.classList.toggle('misa', focus);
     root.style.setProperty('--fs', String(prefs.scale));
     root.style.setProperty('--tlh', String(prefs.line));
-    document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = {
-      azul: '#13243A',
-      claro: '#FAF6EF',
-      noche: '#0E151F',
-    }[prefs.theme];
+    document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = colores[prefs.theme];
+    document.querySelector<HTMLMetaElement>('meta[name=color-scheme]')!.content =
+      prefs.theme === 'noche' ? 'dark' : 'light';
     if (anchor.current?.node.isConnected)
       window.scrollBy(0, anchor.current.node.getBoundingClientRect().top - anchor.current.top);
     anchor.current = null;

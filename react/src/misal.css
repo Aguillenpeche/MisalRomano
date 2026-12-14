@@ -20,12 +20,6 @@ html.noche{
   --line:rgba(236,229,217,.12);--line2:rgba(236,229,217,.06);--cons:rgba(226,184,102,.10);--gold:#E2B866;
   color-scheme:dark;
 }
-html.azul{
-  --accent:#F2C470;--tint:#344257;--banner:#203B5D;--action:#F1C16C;--on-action:#13243A;
-  --paper:#13243A;--card:#1B2F4B;--ink:#F2ECE0;--ink2:#D8D1C3;--soft:#B2C1D3;--red:#EE907C;--red-bg:rgba(238,144,124,.14);
-  --line:rgba(242,236,224,.13);--line2:rgba(242,236,224,.06);--cons:rgba(226,184,102,.12);--gold:#E2B866;
-  color-scheme:dark;
-}
 *,*:before,*:after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:calc(16px * var(--fs));background:var(--paper)}
 button,input,select,textarea{font-family:inherit}
@@ -93,7 +87,7 @@ h1,h2,h3{margin:0;font-weight:normal}
 .row.sub:before{left:calc(16px + var(--number) + 14px)!important}
 .row.sub .t:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin:0 9px 2px 0;vertical-align:middle}
 .dot{flex:none;display:inline-block;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
-html.noche .dot,html.azul .dot{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+html.noche .dot{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .list.inc .t{font-style:italic}
 .list .row .t i{font-style:italic}
 .inst{font:400 14px/1.45 var(--fu);color:var(--soft);margin:22px 6px 0;text-align:center}
@@ -172,7 +166,7 @@ p.post:after{content:"";flex:1;height:1px;background:var(--line);margin-left:6px
 p.postleg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 .4rem}
 p.postleg span{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 var(--fu);letter-spacing:.1em;text-transform:uppercase;color:var(--red);background:var(--red-bg);border-radius:20px;padding:6px 11px 6px 8px}
 p.postleg img{width:18px;height:18px}
-html.noche p.post img,html.noche p.postleg img,html.azul p.post img,html.azul p.postleg img{filter:brightness(1.55) saturate(.8)}
+html.noche p.post img,html.noche p.postleg img{filter:brightness(1.55) saturate(.8)}
 ul.bul{list-style:none;margin:0 0 .7rem;padding:0}
 ul.bul li{position:relative}
 ul.bul li:before{content:"";position:absolute;left:calc(var(--col) - 15px);top:.62em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
@@ -269,7 +263,7 @@ p.vr.lxf{margin-top:1rem}
 /* ---------- escuchar las lecturas ---------- */
 .voz{margin:6px 0 4px}
 .vgo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;border:0;border-radius:14px;background:var(--gold);color:#13243A;font:600 16.5px/1 var(--fu);cursor:pointer;-webkit-appearance:none;appearance:none}
-html:not(.azul) .vgo{background:var(--navy);color:#F7F1E6}
+html .vgo{background:var(--navy);color:#F7F1E6}
 .vgo svg,.vbar svg,.vdesde svg{width:18px;height:18px;fill:currentColor}
 .vsel{display:flex;align-items:center;gap:10px;margin:10px 2px 0;font:500 14px/1 var(--fu);color:var(--soft)}
 .vsel[hidden]{display:none}
@@ -292,14 +286,7 @@ html:not(.azul) .vgo{background:var(--navy);color:#F7F1E6}
   .ph h1{font-size:2.8rem}
 }
 
-/* ---------- tema azul (predeterminado) ---------- */
-html.azul .btn{background:var(--gold);color:#13243A}
-html.azul p.sigue a{background:var(--gold);color:#13243A}
-html.azul p.sigue a:after{border-color:#13243A}
 
-html.azul .lectp.min .btn{background:transparent;color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}
-html.azul .list,html.azul .groups,html.azul .pn a,html.azul nav.recog,html.azul nav.mini.pfb,html.azul .lectp{box-shadow:0 0 0 1px var(--line)}
-html.azul ::selection{background:rgba(226,184,102,.35)}
 
 
 /* ===== repaso del Misal: títulos, tablas y márgenes con letra grande ===== */

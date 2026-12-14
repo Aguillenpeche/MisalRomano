@@ -1,3 +1,24 @@
+/* El blanco es independiente del marfil del modo Claro. */
+html.blanco {
+  color-scheme: light;
+  --paper: #fff;
+  --card: #fff;
+  --ink: #13243a;
+  --ink2: #34465b;
+  --soft: #536477;
+  --accent: #805719;
+  --gold: #805719;
+  --action: #f1c16c;
+  --on-action: #13243a;
+  --banner: #eff4f9;
+  --tint: #fbf1dc;
+  --line: #16263c26;
+  --line2: #16263c10;
+}
+html.blanco :is(.list, .groups, .pn a, nav.recog, nav.mini.pfb, .lectp) {
+  box-shadow: 0 0 0 1px var(--line);
+}
+
 /* El texto de las lecturas se representa como texto plano, incluidos los versos. */
 .lx .verso,
 .lx .pueblo {

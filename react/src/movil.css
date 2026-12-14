@@ -202,7 +202,7 @@ body {
   translate: 0 6px;
   pointer-events: none;
 }
-html:not(.azul):not(.noche) .enmisa:not([aria-pressed='true']) {
+html:not(.noche) .enmisa:not([aria-pressed='true']) {
   color: var(--ink);
 }
 /* Mantener los dos botones en el mismo sitio con cualquier fecha o título. */

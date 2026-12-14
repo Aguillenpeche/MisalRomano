@@ -48,7 +48,7 @@ self.addEventListener('fetch', (event) => {
   const href = url.href === base + 'index.html' ? base : url.href;
   if (
     !urls.includes(href) &&
-    !/^arranque-\d+x\d+\.png$/.test(href.slice(base.length))
+    !/^arranque-blanco-\d+x\d+\.png$/.test(href.slice(base.length))
   )
     return;
   event.respondWith(

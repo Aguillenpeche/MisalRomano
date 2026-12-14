@@ -109,7 +109,7 @@ export function Ajustes({
       </div>
       <p>Fondo</p>
       <div className="row">
-        {button('Azul', prefs.theme === 'azul', { theme: 'azul' })}
+        {button('Blanco', prefs.theme === 'blanco', { theme: 'blanco' })}
         {button('Claro', prefs.theme === 'claro', { theme: 'claro' })}
         {button('Noche', prefs.theme === 'noche', { theme: 'noche' })}
       </div>

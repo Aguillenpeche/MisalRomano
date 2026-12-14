@@ -4,6 +4,8 @@
 
 El Misal funciona como aplicación web instalable en el móvil. En iPhone, abre el enlace en Safari y elige **Compartir → Añadir a pantalla de inicio**. En Android, abre el menú de Chrome y elige **Instalar aplicación** o **Añadir a pantalla de inicio**.
 
+En **Aa → Fondo**, elige **Blanco**, **Claro** (marfil) o **Noche**. La aplicación se abre con una imagen blanca. Quienes usaban Azul pasan a Blanco y las demás preferencias se conservan.
+
 ## Qué comparte con el Misal original
 
 - La compilación extrae los capítulos, prefacios y plegarias de `../index.html` y copia los iconos del repositorio. Los textos se actualizan en la edición original.
