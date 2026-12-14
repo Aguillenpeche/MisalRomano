@@ -1,6 +1,6 @@
 {
-  "name": "Misal Romano · Prueba React",
-  "short_name": "Misal · Prueba",
+  "name": "Misal Romano",
+  "short_name": "Misal",
   "description": "Misal para seguir la Misa: Ordinario, prefacios, plegarias eucarísticas y lecturas del día.",
   "lang": "es",
   "start_url": "./",

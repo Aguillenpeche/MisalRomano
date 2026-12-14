@@ -2,6 +2,7 @@ import './lectura/gestos.js';
 import './misal.css';
 import './movil.css';
 import './react.css';
+import { Presencia } from './transiciones';
 import { createRoot } from 'react-dom/client';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -291,7 +292,9 @@ function App() {
         panel={panel}
         toggle={() => setPanel(!panel)}
       />
-      {panel && <Ajustes prefs={prefs} change={change} advanced={() => open('advanced')} />}
+      <Presencia>
+        {panel && <Ajustes prefs={prefs} change={change} advanced={() => open('advanced')} />}
+      </Presencia>
       <main id="contenido" tabIndex={-1}>
         <section
           key={key === 'lecturas' ? day + '-' + prefs.source : key}
@@ -325,11 +328,13 @@ function App() {
       <div className="emaviso" role="status" aria-live="polite" id="aviso">
         {message}
       </div>
-      {dialog && (
-        <Dialogo name={dialog} close={close}>
-          {content()}
-        </Dialogo>
-      )}
+      <Presencia>
+        {dialog && (
+          <Dialogo name={dialog} close={close}>
+            {content()}
+          </Dialogo>
+        )}
+      </Presencia>
     </div>
   );
 }

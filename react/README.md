@@ -1,14 +1,14 @@
-# Misal Romano · Prueba con React
+# Misal Romano
 
-[Abrir la prueba](https://aguillenpeche.github.io/MisalRomano/react/) · [Abrir la portada original](https://aguillenpeche.github.io/MisalRomano/)
+[Abrir la aplicación](https://aguillenpeche.github.io/MisalRomano/react/) · [Abrir la portada original](https://aguillenpeche.github.io/MisalRomano/)
 
-La prueba funciona como aplicación web instalable en el móvil. En iPhone, abre el enlace en Safari y elige **Compartir → Añadir a pantalla de inicio**. En Android, abre el menú de Chrome y elige **Instalar aplicación** o **Añadir a pantalla de inicio**.
+El Misal funciona como aplicación web instalable en el móvil. En iPhone, abre el enlace en Safari y elige **Compartir → Añadir a pantalla de inicio**. En Android, abre el menú de Chrome y elige **Instalar aplicación** o **Añadir a pantalla de inicio**.
 
 ## Qué comparte con el Misal original
 
 - La compilación extrae los capítulos, prefacios y plegarias de `../index.html` y copia los iconos del repositorio. Los textos se actualizan en la edición original.
 - La aplicación consulta `../lecturas.json`, que ya publica la tarea diaria de GitHub Pages. El primer acceso requiere conexión. Solo se puede consultar sin conexión lo que se haya descargado en ese dispositivo.
-- La prueba guarda sus propios ajustes, marcadores, última posición y preparación de la Misa. El servicio sin conexión se limita a la carpeta `react/`. La voz disponible depende del teléfono y del navegador.
+- Esta versión guarda sus propios ajustes, marcadores, última posición y preparación de la Misa. El servicio sin conexión se limita a la carpeta `react/`. La voz disponible depende del teléfono y del navegador.
 
 ## Desarrollo
 

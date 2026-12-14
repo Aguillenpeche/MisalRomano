@@ -133,8 +133,8 @@ export function Instalar({
           : 'Sin lecturas diarias guardadas.'}
       </p>
       <p className="lead">
-        Misal Romano · Prueba React 0.1. Los marcadores y los ajustes de esta prueba se guardan por
-        separado en este dispositivo.
+        Los marcadores y los ajustes se guardan en este dispositivo, por separado de la edición
+        original.
       </p>
       <Button style="btn principal full" action={close} icon="check">
         Entendido

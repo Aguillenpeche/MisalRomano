@@ -1,3 +1,4 @@
+import { changePage, reveal, toggleDetails } from './transiciones';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { book, keep, parseRoute, read, routes, type Route, type Position } from './modelo';
 import { plain, formatDate, clamp } from './lectura/utilidades.js';
@@ -125,7 +126,7 @@ export function useNavigation(today: string, daily: unknown, source: string, onL
     positions.set(key, scrollY);
     history.replaceState({ ...history.state, top: scrollY }, '', location.href);
   }
-  function go(path: string, mode: Mode = 'forward') {
+  function go(path: string, mode: Exclude<Mode, 'first'> = 'forward') {
     if (!/^[a-z0-9/-]+$/i.test(path) || !Object.hasOwn(routes, path.split('/')[0])) return;
     motion.cancel();
     motion.clearSelection();
@@ -143,7 +144,9 @@ export function useNavigation(today: string, daily: unknown, source: string, onL
       return;
     }
     const restore = (mode === 'back' || mode === 'tab') && !target.anchor && target.key !== 'lecturas';
-    setVisit({ hash: '#' + path, mode, top: restore ? positions.get(target.key) : undefined });
+    const apply = () =>
+      setVisit({ hash: '#' + path, mode, top: restore ? positions.get(target.key) : undefined });
+    changePage(key === 'lecturas' && target.key === key && target.day < day ? 'back' : mode, apply);
   }
   function backToParent() {
     if (!back) return;
@@ -162,6 +165,11 @@ export function useNavigation(today: string, daily: unknown, source: string, onL
       !(e.target instanceof Element)
     )
       return;
+    const summary = e.target.closest<HTMLElement>('details.grp > summary,details.latin > summary');
+    if (summary && toggleDetails(summary)) {
+      e.preventDefault();
+      return;
+    }
     const a = e.target.closest<HTMLAnchorElement>('a[href^="#"]');
     if (!a) {
       if (e.target.closest('main') && !e.target.closest('button,input,select,summary'))
@@ -183,7 +191,8 @@ export function useNavigation(today: string, daily: unknown, source: string, onL
       if ((location.hash || '#index') === visit.hash && history.state?.top == null) return;
       motion.cancel();
       life.current.onLeave();
-      setVisit({ hash: location.hash, mode: 'back', top: history.state?.top });
+      const next = { hash: location.hash, mode: 'back' as const, top: history.state?.top };
+      changePage('back', () => setVisit(next));
     }
     const hide = () => life.current.save();
     const visibility = () => {
@@ -250,7 +259,6 @@ export function useNavigation(today: string, daily: unknown, source: string, onL
     });
     if (reading) prepareText(section);
     points.current = reading ? nodes() : [];
-    const update = trackSections();
     const same = previousPage.current === address;
     let cancelled = false;
     if (!same || visit.mode === 'back' || lastVisit.current === visit) {
@@ -266,12 +274,10 @@ export function useNavigation(today: string, daily: unknown, source: string, onL
         }
       } else if (!same) window.scrollTo(0, 0);
       if (!same && visit.mode !== 'first' && !motion.quiet()) {
-        const style =
-          visit.mode === 'back' ? 'af-vuelve' : visit.mode === 'tab' ? 'af-fundido' : 'af-entra';
-        section.classList.add(style);
-        section.addEventListener('animationend', () => section.classList.remove(style), { once: true });
+        reveal(section, visit.mode);
       }
     }
+    const update = trackSections();
     previousPage.current = address;
     lastVisit.current = visit;
     let frame = 0,

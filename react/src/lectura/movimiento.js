@@ -24,20 +24,33 @@ export function createMotion(view, currentPage, settled) {
       view.scrollTo(0, end);
       return;
     }
-    // En los saltos largos evitamos el paso acelerado de muchas páginas.
-    if (Math.abs(distance) > 1.35 * view.innerHeight) {
-      view.scrollTo(0, end);
-      fade = currentPage().animate?.([{ opacity: 0.48 }, { opacity: 1 }], {
-        duration: 230,
-        easing: 'ease-out',
+    // Saltos de varias pantallas: cambiar de punto cuando la tinta está
+    // atenuada. La barra fija permanece fuera de la transición.
+    if (Math.abs(distance) > 1.15 * view.innerHeight) {
+      const section = currentPage();
+      const begin = view.performance.now();
+      fade = section.animate?.([{ opacity: 1 }, { opacity: 0.09, offset: 0.3 }, { opacity: 1 }], {
+        duration: 315,
+        easing: 'linear',
       });
+      const jump = (now) => {
+        if (now - begin < 92) {
+          frame = view.requestAnimationFrame(jump);
+          return;
+        }
+        frame = null;
+        if (section !== currentPage()) return;
+        view.scrollTo(0, end);
+        settled();
+      };
+      frame = view.requestAnimationFrame(jump);
       return;
     }
-    const duration = Math.min(340, 190 + Math.abs(distance) * 0.2);
+    const duration = Math.min(415, 240 + Math.abs(distance) * 0.22);
     const begin = view.performance.now();
     function step(now) {
-      const t = Math.max(0, Math.min((now - begin) / duration, 1));
-      const eased = t * t * (3 - 2 * t);
+      const t = Math.min((now - begin) / duration, 1);
+      const eased = 1 - (1 - t) ** 3 * (1 + 2.4 * t);
       view.scrollTo(0, start + distance * eased);
       frame = t < 1 ? view.requestAnimationFrame(step) : null;
       if (!moving()) settled();
