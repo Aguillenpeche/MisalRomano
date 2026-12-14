@@ -51,10 +51,27 @@ self.addEventListener('fetch', (event) => {
     ? base + 'arranque-blanco-' + portada[1] + '.png'
     : url.href === base + 'index.html' ? base : url.href;
   if (!portada && !urls.includes(href)) return;
+  // La página y las imágenes de arranque se piden primero a la red: iOS guarda la imagen
+  // de arranque al añadir la app, y una copia antigua de la caché la dejaba en blanco.
+  const fresca = portada || href === base || href.endsWith('.html');
   event.respondWith(
     (async () => {
       try {
         const cache = await caches.open(name);
+        if (fresca) {
+          try {
+            const red = await Promise.race([
+              fetch(href, { cache: 'no-cache', credentials: 'omit' }),
+              new Promise((_, fallo) => setTimeout(() => fallo(Error('lenta')), 3500)),
+            ]);
+            if (red.ok) {
+              try {
+                await cache.put(href, red.clone());
+              } catch {}
+              return red;
+            }
+          } catch {}
+        }
         const saved = await cache.match(href);
         if (saved) return saved;
         const reply = portada
