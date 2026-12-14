@@ -2,6 +2,8 @@
 
 [Abrir la aplicación](https://aguillenpeche.github.io/MisalRomano/react/) · [Abrir la portada original](https://aguillenpeche.github.io/MisalRomano/)
 
+[Instalar en iPhone con el icono blanco](https://aguillenpeche.github.io/MisalRomano/react/iphone.html). En Safari, pulsa **Compartir → Añadir a pantalla de inicio** y activa **Abrir como app web**. Si ya hay otro icono instalado, consérvalo mientras compruebas el nuevo. Las dos instalaciones pueden tener datos locales distintos.
+
 El Misal funciona como aplicación web instalable en el móvil. En iPhone, abre el enlace en Safari y elige **Compartir → Añadir a pantalla de inicio**. En Android, abre el menú de Chrome y elige **Instalar aplicación** o **Añadir a pantalla de inicio**.
 
 En **Aa → Fondo**, elige **Blanco**, **Claro** (marfil) o **Noche**. Al abrir la aplicación aparece el logotipo sobre blanco. La portada lo sustituye en cuanto está lista, sin temporizador, con el fondo elegido. Quienes usaban Azul pasan a Blanco y las demás preferencias se conservan.

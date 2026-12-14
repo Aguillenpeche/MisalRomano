@@ -2,6 +2,7 @@
 // también la portada, el manifiesto y los iconos que conservan la misma URL.
 import { createHash } from 'node:crypto';
 import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import './iphone.mjs';
 const all = readdirSync('dist', { recursive: true, withFileTypes: true })
   .filter((x) => x.isFile())
   .map((x) => (x.parentPath + '/' + x.name).replaceAll('\\', '/').replace(/^dist\//, ''))

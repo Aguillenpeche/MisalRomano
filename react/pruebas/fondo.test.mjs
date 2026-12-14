@@ -59,3 +59,36 @@ test('El logotipo aparece antes del lector sin esperar a React, fuentes ni imág
   for (const link of document.querySelectorAll('link[rel=apple-touch-startup-image]'))
     assert.ok(link.getAttribute('href').endsWith('?v=logo'));
 });
+
+test('Las imágenes de la raíz y de ambas entradas de React coinciden en cada resolución', () => {
+  const entrada = (path) => parseHTML(readFileSync(path, 'utf8')).document;
+  const recoger = (doc) => new Map(Array.from(doc.querySelectorAll('link[rel=apple-touch-startup-image]'),
+    (el) => [el.getAttribute('media'), el.getAttribute('href').split('?')[0]]));
+  const raiz = entrada('../index.html');
+  const habitual = entrada('dist/index.html');
+  const iphone = entrada('dist/iphone.html');
+  const antiguas = recoger(raiz);
+  const imagenes = recoger(habitual);
+  assert.deepEqual(recoger(iphone), imagenes);
+  assert.equal(antiguas.size, imagenes.size);
+  assert.equal(raiz.querySelector('[name=theme-color]').getAttribute('content'), '#ffffff');
+  for (const [media, archivo] of imagenes) {
+    const anterior = antiguas.get(media);
+    assert.equal(anterior, archivo.replace('arranque-blanco-', 'arranque-'));
+    assert.deepEqual(readFileSync('../' + anterior), readFileSync('dist/' + archivo));
+  }
+  assert.equal(iphone.querySelector('[rel=apple-touch-icon]').getAttribute('href'), './iphone-180.png');
+  assert.equal(iphone.querySelector('[rel=manifest]').getAttribute('href'), './iphone.webmanifest');
+  const man = JSON.parse(readFileSync('dist/iphone.webmanifest', 'utf8'));
+  assert.equal(man.start_url, './iphone.html');
+  assert.equal(man.scope, './');
+  assert.equal(man.id, './');
+  assert.equal(man.background_color, '#ffffff');
+  assert.equal(man.theme_color, '#ffffff');
+  for (const {src, sizes} of [...man.icons, {src: 'iphone-180.png', sizes: '180x180'}]) {
+    const png = readFileSync('dist/' + src);
+    assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), sizes);
+  }
+  assert.equal(iphone.querySelector('script[src]').getAttribute('src'),
+    habitual.querySelector('script[src]').getAttribute('src'));
+});
