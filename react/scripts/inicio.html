@@ -1,16 +1,14 @@
 <style>
   html.blanco { background: #fff }
-  #inicio {
+  #marca-inicial {
     position: fixed;
     inset: 0;
-    z-index: 10000;
     display: grid;
     place-items: center;
     background: #fff;
-    touch-action: none;
   }
-  #inicio > svg { display: block; width: min(70vmin, 392px); height: auto }
-  #inicio > a {
+  #marca-inicial > svg { display: block; width: min(70vmin, 392px); height: auto }
+  #marca-inicial > a {
     position: absolute;
     top: 84%;
     padding: 12px;
@@ -21,13 +19,7 @@
   }
   @keyframes ofrecer-reintento { to { visibility: visible } }
 </style>
-<div id="inicio">
+<div id="marca-inicial">
   <!-- logotipo -->
   <a href="">Volver a intentar</a>
 </div>
-<script>
-  requestAnimationFrame((t) => {
-    const inicio = document.getElementById('inicio');
-    if (inicio) inicio.dataset.desde = String(t);
-  });
-</script>

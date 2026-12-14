@@ -45,26 +45,28 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   url.hash = '';
   url.search = '';
-  const href = url.href === base + 'index.html' ? base : url.href;
-  if (
-    !urls.includes(href) &&
-    !/^arranque-blanco-\d+x\d+\.png$/.test(href.slice(base.length))
-  )
-    return;
+  // Un único registro en la caché para la ruta original y la actual.
+  const portada = /^arranque-(?:blanco-)?(\d+x\d+)\.png$/.exec(url.href.slice(base.length));
+  const href = portada
+    ? base + 'arranque-blanco-' + portada[1] + '.png'
+    : url.href === base + 'index.html' ? base : url.href;
+  if (!portada && !urls.includes(href)) return;
   event.respondWith(
     (async () => {
       try {
         const cache = await caches.open(name);
         const saved = await cache.match(href);
         if (saved) return saved;
-        const reply = await fetch(event.request);
+        const reply = portada
+          ? await fetch(url.href, { cache: 'reload', credentials: 'omit' })
+          : await fetch(event.request);
         if (reply.ok)
           try {
             await cache.put(href, reply.clone());
           } catch {}
         return reply;
       } catch {
-        return fetch(event.request);
+        return fetch(portada ? href : event.request);
       }
     })(),
   );

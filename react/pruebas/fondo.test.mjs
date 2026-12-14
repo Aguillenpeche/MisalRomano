@@ -22,7 +22,7 @@ test('El arranque coincide con el fondo blanco y con la escala de cada pantalla'
   assert.equal(manifest.theme_color, colores.blanco);
   assert.equal(manifest.background_color, colores.blanco);
   const links = Array.from(document.querySelectorAll('link[rel=apple-touch-startup-image]'));
-  const png = readdirSync('dist').filter((file) => file.startsWith('arranque-')).sort();
+  const png = readdirSync('dist').filter((file) => file.startsWith('arranque-blanco-')).sort();
   assert.ok(png.includes('arranque-blanco-1179x2556.png'));
   assert.ok(png.includes('arranque-blanco-828x1792.png'));
   assert.deepEqual(links.map((link) => link.getAttribute('href').split('?')[0]).sort(), png);
@@ -36,6 +36,8 @@ test('El arranque coincide con el fondo blanco y con la escala de cada pantalla'
     const archivo = link.getAttribute('href').split('?')[0];
     assert.equal(archivo, `arranque-blanco-${ancho * escala}x${alto * escala}.png`);
     const contenido = readFileSync('dist/' + archivo);
+    const anterior = archivo.replace('arranque-blanco-', 'arranque-');
+    assert.deepEqual(readFileSync('dist/' + anterior), contenido);
     assert.equal(contenido.readUInt32BE(16), ancho * escala);
     assert.equal(contenido.readUInt32BE(20), alto * escala);
   }
@@ -46,12 +48,14 @@ test('El logotipo aparece antes del lector sin esperar a React, fuentes ni imág
   const { document } = parseHTML(html);
   const logo = readFileSync('scripts/logotipo.svg', 'utf8').trim();
   assert.ok(html.includes(logo));
-  assert.equal(document.querySelectorAll('#inicio > svg').length, 1);
-  assert.ok(!document.querySelector('#inicio svg image, #inicio svg text, #inicio img'));
+  assert.equal(document.querySelectorAll('#marca-inicial > svg').length, 1);
+  assert.ok(!document.querySelector('#marca-inicial svg image, #marca-inicial svg text, #marca-inicial img'));
   assert.ok(html.indexOf(logo) < html.indexOf('rel="stylesheet"'));
-  assert.ok(html.indexOf('rel="stylesheet"') < html.indexOf('id="root"'));
-  assert.ok(document.querySelector('#root'));
-  assert.ok(!document.querySelector('#root #inicio'));
+  // Al montar React desaparece el logotipo. No debe superponerse al lector.
+  assert.ok(document.querySelector('#root > #marca-inicial'));
+  assert.equal(document.querySelectorAll('#marca-inicial').length, 1);
+  assert.ok(!document.querySelector('[inert], #inicio'));
+  assert.doesNotMatch(html, /dataset\.desde|retirarInicio/);
   for (const link of document.querySelectorAll('link[rel=apple-touch-startup-image]'))
     assert.ok(link.getAttribute('href').endsWith('?v=logo'));
 });

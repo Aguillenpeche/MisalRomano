@@ -3,7 +3,6 @@ import './misal.css';
 import './movil.css';
 import './react.css';
 import { colores, fondoGuardado } from './fondo';
-import { retirarInicio } from './inicio';
 import { Presencia } from './transiciones';
 import { createRoot } from 'react-dom/client';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -60,7 +59,6 @@ const theme = fondoGuardado(guardados.theme);
 if (guardados.theme && guardados.theme !== theme) keep('ajustes', { ...guardados, theme });
 
 function App() {
-  useLayoutEffect(retirarInicio, []);
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [panel, setPanel] = useState(false);
   const [focus, setFocus] = useState(false);

@@ -36,7 +36,8 @@ export default defineConfig({
               return link.replace('rel="stylesheet"', 'rel="preload" as="style"');
             })
             .replace('<!-- arranque-ios -->', enlaces.join('\n'))
-            .replace('<!-- inicio -->', inicio + estilos.join('\n'));
+            .replace('<!-- inicio -->', inicio)
+            .replace('<!-- estilos-lector -->', estilos.join('\n'));
         },
       },
     },
