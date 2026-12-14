@@ -1,0 +1,28 @@
+/* El texto de las lecturas se representa como texto plano, incluidos los versos. */
+.lx .verso,
+.lx .pueblo {
+  white-space: pre-line;
+}
+body * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body input:enabled,
+body textarea:enabled {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+a,
+img,
+svg {
+  -webkit-user-drag: none;
+}
+input,
+select {
+  font-size: max(16px, 1rem);
+}
+.lx {
+  overflow-wrap: anywhere;
+}

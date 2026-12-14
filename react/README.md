@@ -1,0 +1,30 @@
+# Misal Romano · Prueba con React
+
+[Abrir la prueba](https://aguillenpeche.github.io/MisalRomano/react/) · [Abrir la portada original](https://aguillenpeche.github.io/MisalRomano/)
+
+La prueba funciona como aplicación web instalable en el móvil. En iPhone, abre el enlace en Safari y elige **Compartir → Añadir a pantalla de inicio**. En Android, abre el menú de Chrome y elige **Instalar aplicación** o **Añadir a pantalla de inicio**.
+
+## Qué comparte con el Misal original
+
+- La compilación extrae los capítulos, prefacios y plegarias de `../index.html` y copia los iconos del repositorio. Los textos se actualizan en la edición original.
+- La aplicación consulta `../lecturas.json`, que ya publica la tarea diaria de GitHub Pages. El primer acceso requiere conexión. Solo se puede consultar sin conexión lo que se haya descargado en ese dispositivo.
+- La prueba guarda sus propios ajustes, marcadores, última posición y preparación de la Misa. El servicio sin conexión se limita a la carpeta `react/`. La voz disponible depende del teléfono y del navegador.
+
+## Desarrollo
+
+Se necesitan el repositorio completo y Node.js 24. Desde la raíz del proyecto, ejecuta
+
+```sh
+cd react
+npm ci --ignore-scripts
+npm test
+npm run dev
+```
+
+El servidor local de Vite consulta el archivo de lecturas publicado en GitHub Pages. El servicio sin conexión solo se activa en la versión compilada. Para probarlo en local, ejecuta `npm run preview` después de `npm test`.
+
+## Publicación
+
+GitHub Actions ejecuta `npm test`, que genera los datos del libro, comprueba los tipos de TypeScript, prepara la aplicación con Vite y ejecuta las pruebas. Después copia `dist/` a `_site/react/`. No hay que subir los archivos generados ni mantener otro servidor.
+
+Los textos del Misal Romano y del Leccionario conservan la atribución de la edición original a la Conferencia Episcopal Española. Las licencias de Manrope y Cardo se incluyen en [licencias.txt](public/licencias.txt).

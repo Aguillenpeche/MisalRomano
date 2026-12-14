@@ -1,0 +1,337 @@
+import './lectura/gestos.js';
+import './misal.css';
+import './movil.css';
+import './react.css';
+import { createRoot } from 'react-dom/client';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  read,
+  keep,
+  defaults,
+  audio,
+  type Plan,
+  type Prefs,
+  type Position,
+  type DialogName,
+} from './modelo';
+import { formatDate } from './lectura/utilidades.js';
+import { preferred, useDays } from './dias';
+import { useNavigation } from './navegacion';
+import { Ajustes, Cabecera, Navegacion } from './ui/barras';
+import { Capitulo, Lecturas, Portada } from './ui/paginas';
+import { Button, LinkRow } from './ui/elementos';
+import { Calendario, Preparar, Buscar, Indice, Marcadores, Dialogo } from './ui/dialogos';
+import { useVoice, Reproductor, VozAvanzada } from './ui/voz';
+import { Instalar, useInstall } from './ui/instalar';
+
+function useKeepAwake(active: boolean) {
+  useEffect(() => {
+    if (!active || !navigator.wakeLock) return;
+    let lock: WakeLockSentinel | undefined,
+      pending = false,
+      cancelled = false;
+    const request = async () => {
+      if (document.hidden || pending || (lock && !lock.released)) return;
+      pending = true;
+      try {
+        lock = await navigator.wakeLock.request('screen');
+        if (cancelled) void lock.release();
+      } catch {
+        /* El ahorro de batería puede impedir mantener la pantalla encendida. */
+      } finally {
+        pending = false;
+      }
+    };
+    void request();
+    document.addEventListener('visibilitychange', request);
+    return () => {
+      cancelled = true;
+      void lock?.release();
+      document.removeEventListener('visibilitychange', request);
+    };
+  }, [active]);
+}
+
+function App() {
+  const [dialog, setDialog] = useState<DialogName | null>(null);
+  const [panel, setPanel] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const [message, setMessage] = useState('');
+  const [prefs, setPrefs] = useState<Prefs>(() => ({ ...defaults, ...read('ajustes', {}) }));
+  const [marks, setMarks] = useState<Position[]>(() => read('marcas', []));
+  const timeout = useRef(0);
+  const notify = useCallback((text: string) => {
+    clearTimeout(timeout.current);
+    setMessage(text);
+    if (text) timeout.current = window.setTimeout(() => setMessage(''), 3200);
+  }, []);
+  const { today, days, loading, refresh } = useDays(notify);
+  const [prepared, setPrepared] = useState<Plan>(() =>
+    read('preparacion', { day: today, pf: '', pe: '' }),
+  );
+  const plan = prepared.day === today ? prepared : { day: today, pf: '', pe: '' };
+  const voice = useVoice(prefs, notify, () => {
+    setPanel(false);
+    setDialog('screen');
+  });
+  const app = useInstall();
+  function open(name: DialogName | null) {
+    voice.player.stopPreview();
+    setPanel(false);
+    setDialog(name);
+    notify('');
+  }
+  const close = () => open(null);
+  const nav = useNavigation(today, days, prefs.source, () => {
+    close();
+    voice.player.stop();
+  });
+  const { key, day, route, reading } = nav.current;
+  const daily = preferred(days, day, prefs.source);
+  const subtitle = preferred(days, today, prefs.source)?.titulo || 'Primera lectura, salmo y Evangelio';
+  const position = dialog === 'more' && reading ? nav.point() : null;
+  const saved = marks.some((item) => item.href === position?.href);
+  const anchor = useRef<{ node: HTMLElement; top: number } | null>(null);
+  useKeepAwake(focus);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('azul', prefs.theme === 'azul');
+    root.classList.toggle('noche', prefs.theme === 'noche');
+    root.classList.toggle('just', prefs.align === 'justify');
+    root.classList.toggle('misa', focus);
+    root.style.setProperty('--fs', String(prefs.scale));
+    root.style.setProperty('--tlh', String(prefs.line));
+    document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = {
+      azul: '#13243A',
+      claro: '#FAF6EF',
+      noche: '#0E151F',
+    }[prefs.theme];
+    if (anchor.current?.node.isConnected)
+      window.scrollBy(0, anchor.current.node.getBoundingClientRect().top - anchor.current.top);
+    anchor.current = null;
+  }, [prefs, focus]);
+  useEffect(() => {
+    const click = (e: PointerEvent) => {
+      if (e.target instanceof Element && !e.target.closest('#ajustes,.aa')) setPanel(false);
+    };
+    const handle = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !dialog) {
+        if (panel) setPanel(false);
+        else if (voice.player.active()) voice.player.stop();
+        else setFocus(false);
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        open('search');
+      }
+    };
+    document.addEventListener('pointerdown', click);
+    document.addEventListener('keydown', handle);
+    return () => {
+      document.removeEventListener('pointerdown', click);
+      document.removeEventListener('keydown', handle);
+    };
+  }, [dialog, panel, voice.player]);
+  function change(values: Partial<Prefs>) {
+    const node = reading && nav.top();
+    if (node) anchor.current = { node, top: node.getBoundingClientRect().top };
+    if ('voice' in values || 'source' in values || 'rate' in values) voice.player.stop();
+    const settings = { ...prefs, ...values };
+    setPrefs(settings);
+    if (!keep('ajustes', settings)) notify('No se pudieron guardar los ajustes.');
+  }
+  function savePlan(value: Plan, begin: boolean) {
+    setPrepared(value);
+    close();
+    const stored = keep('preparacion', value);
+    if (begin) {
+      setFocus(true);
+      nav.go('c02');
+    }
+    if (!stored) notify('Sin espacio para guardar la preparación.');
+    else if (!begin) notify('Accesos guardados para hoy.');
+  }
+  function store(items: Position[]) {
+    setMarks(items);
+    return keep('marcas', items);
+  }
+  function toggleMark() {
+    if (!position) return;
+    close();
+    const ok = store(
+      saved ? marks.filter((item) => item.href !== position.href) : [position, ...marks],
+    );
+    notify(
+      !ok ? 'No se ha podido guardar el cambio.' : saved ? 'Marcador eliminado' : 'Marcador guardado',
+    );
+  }
+  const toggleFocus = () => {
+    setFocus(!focus);
+    notify(
+      focus
+        ? 'Modo «En Misa» desactivado.'
+        : navigator.wakeLock
+          ? 'Modo «En Misa» activado.'
+          : 'Modo «En Misa» activado. La pantalla puede bloquearse.',
+    );
+  };
+  function listen(id?: string) {
+    if (voice.player.active() && !id) voice.player.pause();
+    else voice.player.play(id);
+  }
+  const reload = () => {
+    close();
+    void refresh(true);
+  };
+  function menu() {
+    return (
+      <>
+        <Button action={() => open('search')} icon="search">
+          Buscar en el misal
+        </Button>
+        {reading && (
+          <Button action={toggleMark} icon={saved ? 'bookmark-check' : 'bookmark'}>
+            {saved ? 'Quitar marcador' : 'Guardar marcador'}
+          </Button>
+        )}
+        {!reading && nav.last.current && (
+          <LinkRow to={nav.last.current.href}>Continuar en {nav.last.current.label}</LinkRow>
+        )}
+        <Button action={() => open('saved')} icon="bookmark">
+          Marcadores
+        </Button>
+        <Button action={() => open('jump')} icon="list">
+          Índice de la Misa
+        </Button>
+        {reading && audio && (key !== 'lecturas' || daily) && (
+          <Button
+            action={() => {
+              close();
+              voice.player.play('');
+            }}
+            icon="volume-2"
+          >
+            {voice.player.active() ? 'Detener la lectura' : 'Escuchar desde aquí'}
+          </Button>
+        )}
+        <Button action={() => open('calendar')} icon="calendar-days">
+          Calendario de lecturas
+        </Button>
+        <Button action={() => open('plan')} icon="book-marked">
+          Preparar la Misa
+        </Button>
+        <Button action={() => open('install')} icon="download">
+          Instalación y uso sin conexión
+        </Button>
+      </>
+    );
+  }
+  function content() {
+    switch (dialog) {
+      case 'more':
+        return menu();
+      case 'saved':
+        return (
+          <Marcadores
+            items={marks}
+            last={nav.last.current}
+            remove={(href) => store(marks.filter((item) => item.href !== href))}
+          />
+        );
+      case 'jump':
+        return <Indice plan={plan} title={nav.title} open={open} />;
+      case 'calendar':
+        return (
+          <Calendario
+            current={day}
+            today={today}
+            days={days}
+            source={prefs.source}
+            go={nav.go}
+            refresh={reload}
+          />
+        );
+      case 'plan':
+        return <Preparar subtitle={subtitle} plan={plan} save={savePlan} />;
+      case 'advanced':
+        return <VozAvanzada prefs={prefs} change={change} voice={voice} close={close} />;
+      case 'search':
+        return <Buscar day={daily} date={day} />;
+      case 'screen':
+        return (
+          <>
+            <p className="lead">
+              Desliza dos dedos hacia abajo desde el borde superior de la pantalla.
+            </p>
+            <article className="texto-voz" lang="es-ES">
+              {voice.screen.paragraphs.map((t, i) => (
+                <p key={i}>{t}</p>
+              ))}
+            </article>
+            {voice.screen.sample && (
+              <Button style="btn full" icon="chevron-left" action={() => open('advanced')}>
+                Volver a los ajustes
+              </Button>
+            )}
+          </>
+        );
+      case 'install':
+        return <Instalar app={app} latest={Object.keys(days).sort().at(-1)} close={close} />;
+    }
+  }
+  return (
+    <div onClick={nav.follow}>
+      <a className="skip" href="#contenido">
+        Ir al contenido
+      </a>
+      <Cabecera
+        title={nav.title}
+        back={nav.back}
+        open={open}
+        panel={panel}
+        toggle={() => setPanel(!panel)}
+      />
+      {panel && <Ajustes prefs={prefs} change={change} advanced={() => open('advanced')} />}
+      <main id="contenido" tabIndex={-1}>
+        <section
+          key={key === 'lecturas' ? day + '-' + prefs.source : key}
+          id={'p-' + key}
+          data-key={key}
+          className={'pg on ' + (key === 'index' ? 'home' : reading ? 'chapter' : '')}
+        >
+          {key === 'index' ? (
+            <Portada today={today} subtitle={subtitle} open={open} installed={app.installed} />
+          ) : key === 'lecturas' ? (
+            <Lecturas
+              date={day}
+              today={today}
+              day={daily}
+              loading={loading}
+              source={prefs.source}
+              mcd={daily ? days[day]?.mcd === daily : prefs.source === 'mcd'}
+              calendar={() => open('calendar')}
+              go={nav.go}
+              listen={listen}
+              playback={voice.playback}
+              refresh={reload}
+            />
+          ) : (
+            <Capitulo id={key} plan={plan} subtitle={subtitle || formatDate(today)} />
+          )}
+        </section>
+      </main>
+      <Navegacion home={key === 'index'} current={route.cur} focus={focus} toggle={toggleFocus} />
+      <Reproductor voice={voice} />
+      <div className="emaviso" role="status" aria-live="polite" id="aviso">
+        {message}
+      </div>
+      {dialog && (
+        <Dialogo name={dialog} close={close}>
+          {content()}
+        </Dialogo>
+      )}
+    </div>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(<App />);

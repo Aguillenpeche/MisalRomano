@@ -1,0 +1,28 @@
+{
+  "name": "misal-romano-react",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "prepare:book": "node scripts/libro.mjs",
+    "dev": "npm run prepare:book && vite",
+    "build": "npm run prepare:book && tsc --noEmit && vite build && node scripts/offline.mjs",
+    "test": "npm run build && node --test pruebas/*.test.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "linkedom": "0.18.15",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

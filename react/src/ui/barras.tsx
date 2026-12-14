@@ -1,0 +1,196 @@
+import type { DialogName, Prefs } from '../modelo';
+import { clamp } from '../lectura/utilidades.js';
+import { Icon } from './elementos';
+
+type HeaderProps = {
+  title: string;
+  back: string[] | null;
+  panel: boolean;
+  toggle: () => void;
+  open: (name: DialogName) => void;
+};
+export function Cabecera({ title, back, panel, toggle, open }: HeaderProps) {
+  return (
+    <header id="barra" className="bar">
+      <a className="marca" href="#index" aria-label="Misal Romano, portada">
+        <svg
+          viewBox="0 0 42 39"
+          width="38"
+          height="36"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M2 14v19q10-2 19 3 9-5 19-3V14" strokeWidth="2.3" />
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M5 10q8-1 14.8 4.5V32Q14 28 5 29zm32 0q-8-1-14.8 4.5V32Q28 28 37 29z"
+          />
+          <path d="M21 1v10m-4-7h8" stroke="var(--accent)" strokeWidth="2.6" />
+        </svg>
+        <span>
+          Misal <strong>Romano</strong>
+        </span>
+      </a>
+      {back && (
+        <a className="back" href={'#' + back[0]}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+          <span>{back[1]}</span>
+        </a>
+      )}
+      <span className="bt">{title}</span>
+      <div className="acciones">
+        <button
+          className="opciones"
+          onClick={() => open('more')}
+          aria-label="Más opciones y búsqueda"
+          aria-haspopup="dialog"
+        >
+          <Icon name="ellipsis" />
+        </button>
+        <button
+          className="aa"
+          onClick={toggle}
+          aria-expanded={panel}
+          aria-controls="ajustes"
+          aria-label="Tamaño de letra y fondo"
+        >
+          <span>Aa</span>
+        </button>
+      </div>
+    </header>
+  );
+}
+export type Change = (values: Partial<Prefs>) => void;
+export function Ajustes({
+  prefs,
+  change,
+  advanced,
+}: {
+  prefs: Prefs;
+  change: Change;
+  advanced: () => void;
+}) {
+  const button = (
+    label: string,
+    on: boolean,
+    values: Partial<Prefs>,
+    attrs: Record<string, string | number> = {},
+  ) => (
+    <button
+      key={label}
+      {...attrs}
+      onClick={() => change(values)}
+      aria-pressed={on}
+      className={on ? 'on' : ''}
+    >
+      {'data-f' in attrs ? 'A' : label}
+    </button>
+  );
+  return (
+    <div id="ajustes" className="panel" role="group" aria-label="Ajustes de lectura">
+      <p>Tamaño de letra</p>
+      <div className="row">
+        {[-1, 0, 1].map((n) => {
+          const label = ['Letra más pequeña', 'Tamaño normal', 'Letra más grande'][n + 1];
+          return button(
+            label,
+            Math.sign(prefs.scale - 1) === n,
+            { scale: n ? clamp(Math.round(100 * prefs.scale + n * 8) / 100, 0.88, 1.56) : 1 },
+            { 'data-f': n, 'aria-label': label },
+          );
+        })}
+      </div>
+      <p>Fondo</p>
+      <div className="row">
+        {button('Azul', prefs.theme === 'azul', { theme: 'azul' })}
+        {button('Claro', prefs.theme === 'claro', { theme: 'claro' })}
+        {button('Noche', prefs.theme === 'noche', { theme: 'noche' })}
+      </div>
+      <p>Lecturas</p>
+      <div className="row">
+        {button('Misa de cada día', prefs.source === 'mcd', { source: 'mcd' }, { 'data-lf': 'mcd' })}
+        {button('Ciudad Redonda', prefs.source === 'cr', { source: 'cr' }, { 'data-lf': 'cr' })}
+      </div>
+      <p>Texto</p>
+      <div className="row">
+        {button('Justificado', prefs.align === 'justify', { align: 'justify' })}
+        {button('A la izquierda', prefs.align === 'left', { align: 'left' })}
+      </div>
+      <button className="avanzado" onClick={advanced}>
+        Interlineado y voz <span aria-hidden="true">›</span>
+      </button>
+    </div>
+  );
+}
+const tabs = [
+  ['index', 'Misa', 'M12 3v18M7.5 8h9M5 21h14'],
+  [
+    'lecturas',
+    'Lecturas',
+    'M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4zM20 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z',
+  ],
+  [
+    'prefacios',
+    'Prefacios',
+    'M12 21c4.5-3 7-6.3 7-10a7 7 0 0 0-14 0c0 3.7 2.5 7 7 10zM12 7.5v6M9 10.5h6',
+  ],
+  [
+    'plegarias',
+    'Plegarias',
+    'M12 3c-3 0-5 2-5 4.5h10C17 5 15 3 12 3zM7 7.5l1.6 9.5h6.8L17 7.5M9.5 21h5M12 17v4',
+  ],
+];
+export function Navegacion({
+  current,
+  focus,
+  home,
+  toggle,
+}: {
+  current: string;
+  focus: boolean;
+  home: boolean;
+  toggle: () => void;
+}) {
+  return (
+    <>
+      <nav className="tabs" aria-label="Secciones">
+        {tabs.map(([href, t, d]) => (
+          <a
+            href={'#' + href}
+            className={current === href ? 'on' : ''}
+            aria-current={current === href ? 'page' : undefined}
+            key={href}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={d} />
+            </svg>
+            <span>{t}</span>
+          </a>
+        ))}
+      </nav>
+      <div className="modo">
+        <button
+          className="enmisa"
+          id="focus"
+          onClick={toggle}
+          aria-pressed={focus}
+          hidden={home && !focus}
+          aria-label={focus ? 'Salir del modo En Misa' : 'En Misa'}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3c1.6 2.2 2.4 3.8 2.4 5a2.4 2.4 0 0 1-4.8 0c0-1.2.8-2.8 2.4-5zM9.5 12h5v9h-5zM7 21h10" />
+          </svg>
+          <span>
+            En Misa<small hidden={!focus}> · Salir</small>
+          </span>
+        </button>
+      </div>
+    </>
+  );
+}
