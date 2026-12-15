@@ -2,6 +2,9 @@ import './lectura/gestos.js';
 import './misal.css';
 import './movil.css';
 import './react.css';
+import './copias.css';
+import { Copias } from './Copias.jsx';
+import { copiasMisal } from './copiasMisal.js';
 import { colores, fondoGuardado } from './fondo';
 import { Presencia } from './transiciones';
 import { createRoot } from 'react-dom/client';
@@ -10,13 +13,14 @@ import {
   read,
   keep,
   defaults,
+  prefix,
   audio,
   type Plan,
   type Prefs,
   type Position,
   type DialogName,
 } from './modelo';
-import { formatDate } from './lectura/utilidades.js';
+import { formatDate, now } from './lectura/utilidades.js';
 import { preferred, useDays } from './dias';
 import { useNavigation } from './navegacion';
 import { Ajustes, Cabecera, Navegacion } from './ui/barras';
@@ -92,6 +96,22 @@ function App() {
     close();
     voice.player.stop();
   });
+  const [copias] = useState(() => copiasMisal(prefix, defaults, now,
+    (d: { ajustes: Prefs; marcas: Position[]; preparacion: Plan; ultima: Position | null }) => {
+      voice.player.stop();
+      setPrefs(d.ajustes);
+      setMarks(d.marcas);
+      setPrepared(d.preparacion);
+      nav.last.current = d.ultima;
+    }));
+  useEffect(() => {
+    const limpiar = copias.iniciar();
+    window.addEventListener('misal-guardado', copias.automatica);
+    return () => {
+      limpiar();
+      window.removeEventListener('misal-guardado', copias.automatica);
+    };
+  }, [copias]);
   const { key, day, route, reading } = nav.current;
   const daily = preferred(days, day, prefs.source);
   const subtitle = preferred(days, today, prefs.source)?.titulo || 'Primera lectura, salmo y Evangelio';
@@ -223,6 +243,9 @@ function App() {
         <Button action={() => open('plan')} icon="book-marked">
           Preparar la Misa
         </Button>
+        <Button action={() => open('copias')} icon="clock-3">
+          Copias de seguridad
+        </Button>
         <Button action={() => open('install')} icon="download">
           Instalación y uso sin conexión
         </Button>
@@ -233,6 +256,8 @@ function App() {
     switch (dialog) {
       case 'more':
         return menu();
+      case 'copias':
+        return <Copias servicio={copias} contenido="Cada día que uses el Misal, la copia se actualizará al guardar marcadores, ajustes, la preparación de la Misa o la última posición de lectura." />;
       case 'saved':
         return (
           <Marcadores

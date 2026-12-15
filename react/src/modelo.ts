@@ -25,7 +25,7 @@ export type Prefs = {
   source: 'cr' | 'mcd';
 };
 export type DialogName =
-  'more' | 'calendar' | 'search' | 'plan' | 'saved' | 'advanced' | 'screen' | 'install' | 'jump';
+  'more' | 'copias' | 'calendar' | 'search' | 'plan' | 'saved' | 'advanced' | 'screen' | 'install' | 'jump';
 export const book: {
   chapters: Record<string, Page>;
   prefaces: Link[];
@@ -53,7 +53,7 @@ export function parseRoute(hash: string, today: string) {
   };
 }
 export type Route = ReturnType<typeof parseRoute>;
-const prefix = 'misal-react-1:' + new URL('./', location.href).pathname + ':';
+export const prefix = 'misal-react-1:' + new URL('./', location.href).pathname + ':';
 export function read<T>(key: string, fallback: T): T {
   try {
     return JSON.parse(localStorage.getItem(prefix + key) ?? 'null') ?? fallback;
@@ -63,7 +63,10 @@ export function read<T>(key: string, fallback: T): T {
 }
 export function keep(key: string, value: unknown) {
   try {
-    localStorage.setItem(prefix + key, JSON.stringify(value));
+    const texto = JSON.stringify(value);
+    if (localStorage.getItem(prefix + key) === texto) return true;
+    localStorage.setItem(prefix + key, texto);
+    if (key !== 'dias') window.dispatchEvent(new Event('misal-guardado'));
     return true;
   } catch {
     return false;

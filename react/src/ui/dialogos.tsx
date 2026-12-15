@@ -16,6 +16,7 @@ import { Icon, Tool, Button, LinkRow } from './elementos';
 
 const titles: Record<DialogName, string> = {
   more: 'Misal Romano',
+  copias: 'Copias de seguridad',
   search: 'Buscar en el misal',
   calendar: 'Calendario de lecturas',
   saved: 'Marcadores',

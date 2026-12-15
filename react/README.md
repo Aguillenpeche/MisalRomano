@@ -37,3 +37,9 @@ El servidor local de Vite consulta el archivo de lecturas publicado en GitHub Pa
 GitHub Actions ejecuta `npm test`, que genera los datos del libro, comprueba los tipos de TypeScript, prepara la aplicación con Vite y ejecuta las pruebas. Después copia `dist/` a `_site/react/`. No hay que subir los archivos generados ni mantener otro servidor.
 
 Los textos del Misal Romano y del Leccionario conservan la atribución de la edición original a la Conferencia Episcopal Española. Las licencias de Manrope y Cardo se incluyen en [licencias.txt](public/licencias.txt).
+
+## Copias de seguridad
+
+En **Más opciones (…) → Copias de seguridad** puedes crear una copia, descargarla o restaurar una fecha. Incluye ajustes de lectura y voz, marcadores, la preparación de la Misa con su fecha y la última posición. Las lecturas que se actualizan por internet se conservan por separado.
+
+La copia del día se actualiza al usar la app y guardar cambios. Este dispositivo conserva 12 días de uso, 12 copias manuales, el cambio anterior y 3 copias previas a restaurar. Antes de borrar la app o cambiar de móvil, elige **Descargar copia** y guarda el archivo en un lugar privado. En la nueva instalación, pulsa **Abrir archivo** y confirma la restauración.
