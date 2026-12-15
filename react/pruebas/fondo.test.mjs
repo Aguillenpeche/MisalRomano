@@ -60,6 +60,23 @@ test('El logotipo aparece antes del lector sin esperar a React, fuentes ni imág
     assert.ok(link.getAttribute('href').endsWith('?v=logo'));
 });
 
+test('El borde de iOS se mantiene fuera de React sin mover la barra ni interceptar toques', () => {
+  for (const archivo of ['dist/index.html', 'dist/iphone.html']) {
+    const { document } = parseHTML(readFileSync(archivo, 'utf8'));
+    const borde = document.querySelector('body > #color-estado[aria-hidden="true"]');
+    assert.ok(borde);
+    assert.equal(borde.textContent, '');
+    assert.equal(borde.nextElementSibling, document.getElementById('root'));
+    const estilo = [...document.querySelectorAll('head style')]
+      .find((el) => el.textContent.includes('#color-estado'))?.textContent ?? '';
+    assert.match(estilo, /display-mode:\s*standalone/);
+    assert.match(estilo, /position:\s*fixed/);
+    assert.match(estilo, /pointer-events:\s*none/);
+    assert.match(estilo, /background-clip:\s*text/);
+    assert.doesNotMatch(estilo, /--(?:top|bar-inset|bar-height)\s*:|(?:margin|padding)[\w-]*\s*:/);
+  }
+});
+
 test('Las imágenes de la raíz y de ambas entradas de React coinciden en cada resolución', () => {
   const entrada = (path) => parseHTML(readFileSync(path, 'utf8')).document;
   const recoger = (doc) => new Map(Array.from(doc.querySelectorAll('link[rel=apple-touch-startup-image]'),
