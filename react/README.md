@@ -15,6 +15,10 @@ En **Aa → Fondo**, elige **Blanco**, **Claro** (marfil) o **Noche**. Al abrir 
 - La aplicación consulta `../lecturas.json`, que ya publica la tarea diaria de GitHub Pages. El primer acceso requiere conexión. Solo se puede consultar sin conexión lo que se haya descargado en ese dispositivo.
 - Esta versión guarda sus propios ajustes, marcadores, última posición y preparación de la Misa. El servicio sin conexión se limita a la carpeta `react/`. La voz disponible depende del teléfono y del navegador.
 
+## Actualizaciones
+
+Cuando hay una versión nueva lista, al abrir la app o volver a ella puedes elegir **Actualizar ahora** o **Más tarde**. Si lo dejas para más tarde, seguirás usando la misma versión aunque cierres la app. Se te volverá a preguntar al abrirla. La primera instalación no muestra este aviso. Las lecturas del día se renuevan por separado.
+
 ## Desarrollo
 
 Se necesitan el repositorio completo y Node.js 24. Desde la raíz del proyecto, ejecuta

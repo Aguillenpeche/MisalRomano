@@ -1,3 +1,4 @@
+import { vigilarActualizaciones } from '../actualizaciones.js';
 import { useEffect, useState } from 'react';
 import { formatDate } from '../lectura/utilidades.js';
 import { Button } from './elementos';
@@ -39,19 +40,8 @@ export function useInstall() {
     window.addEventListener('beforeinstallprompt', offer);
     window.addEventListener('appinstalled', done);
     const service = navigator.serviceWorker;
-    let controlled = Boolean(service?.controller?.scriptURL === new URL('./sw.js', location.href).href);
-    const update = () => {
-      prepararArranque();
-      if (
-        controlled &&
-        !document.hidden &&
-        document.body.classList.contains('home') &&
-        !document.querySelector('dialog[open],#ajustes') &&
-        !scrollY
-      )
-        location.reload();
-      controlled = true;
-    };
+    let salir: (() => void) | undefined;
+    let vigente = true;
     const register = async () => {
       if (!service || !window.isSecureContext || import.meta.env.DEV) {
         setStatus(
@@ -60,9 +50,11 @@ export function useInstall() {
         return;
       }
       try {
-        service.addEventListener('controllerchange', update);
+        service.addEventListener('controllerchange', prepararArranque);
         prepararArranque();
         const registration = await service.register('./sw.js', { scope: './', updateViaCache: 'none' });
+        if (!vigente) return;
+        salir = vigilarActualizaciones(registration, 'Misal Romano');
         const check = async () => {
           if (registration.active?.state !== 'activated') return;
           const channel = new MessageChannel();
@@ -90,9 +82,11 @@ export function useInstall() {
     };
     void register();
     return () => {
+      vigente = false;
+      salir?.();
       window.removeEventListener('beforeinstallprompt', offer);
       window.removeEventListener('appinstalled', done);
-      service?.removeEventListener('controllerchange', update);
+      service?.removeEventListener('controllerchange', prepararArranque);
     };
   }, []);
   return {

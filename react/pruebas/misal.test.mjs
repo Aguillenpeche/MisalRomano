@@ -142,6 +142,7 @@ test('El manifiesto y la caché se limitan a esta edición, también sin conexi�
       }),
     keys: () => Array.from(cached, (url) => new Request(url)),
     match: (url) => (cached.has(url) ? 'local' : null),
+    put: (url) => assert.equal(url, scope + '__version-local__'),
   };
   const self = {
     registration: { scope },
@@ -155,7 +156,7 @@ test('El manifiesto y la caché se limitan a esta edición, también sin conexi�
     keys: () => [old, 'misa1-original', 'misal-movil:prueba', 'cesta-clara'],
     delete: (key) => deleted.push(key),
   };
-  runInNewContext(readFileSync('dist/sw.js', 'utf8'), { URL, Request, self, caches });
+  runInNewContext(readFileSync('dist/sw.js', 'utf8'), { URL, Request, Response, self, caches });
   let pending;
   const waitUntil = (p) => (pending = p);
   events.install({ waitUntil });
