@@ -26,7 +26,7 @@ import { useNavigation } from './navegacion';
 import { Ajustes, Cabecera, Navegacion } from './ui/barras';
 import { Capitulo, Lecturas, Portada } from './ui/paginas';
 import { Button, LinkRow } from './ui/elementos';
-import { Calendario, Preparar, Buscar, Indice, Marcadores, Dialogo } from './ui/dialogos';
+import { CalendarioLecturas, Preparar, Buscar, Indice, Marcadores, Dialogo } from './ui/dialogos';
 import { useVoice, Reproductor, VozAvanzada } from './ui/voz';
 import { Instalar, useInstall } from './ui/instalar';
 
@@ -243,7 +243,7 @@ function App() {
         <Button action={() => open('plan')} icon="book-marked">
           Preparar la Misa
         </Button>
-        <Button action={() => open('copias')} icon="clock-3">
+        <Button action={() => open('copias')} icon="clock-3" style="indice-link abrir-copias">
           Copias de seguridad
         </Button>
         <Button action={() => open('install')} icon="download">
@@ -270,7 +270,7 @@ function App() {
         return <Indice plan={plan} title={nav.title} open={open} />;
       case 'calendar':
         return (
-          <Calendario
+          <CalendarioLecturas
             current={day}
             today={today}
             days={days}

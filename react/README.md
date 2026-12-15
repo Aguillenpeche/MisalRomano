@@ -40,6 +40,8 @@ Los textos del Misal Romano y del Leccionario conservan la atribución de la edi
 
 ## Copias de seguridad
 
-En **Más opciones (…) → Copias de seguridad** puedes crear una copia, descargarla o restaurar una fecha. Incluye ajustes de lectura y voz, marcadores, la preparación de la Misa con su fecha y la última posición. Las lecturas que se actualizan por internet se conservan por separado.
+En **Más opciones (…) → Copias de seguridad** puedes crear una copia, descargarla o restaurarla. Elige un día de la lista o usa el calendario y pulsa **Ir**. Verás la hora, el tipo de copia y cuántos marcadores contiene. Pulsa una copia para revisarla antes de confirmar la restauración. Con **Todas las fechas** vuelves al historial.
+
+Cada copia incluye ajustes de lectura y voz, marcadores, la preparación de la Misa con su fecha y la última posición. Las lecturas que se actualizan por internet se conservan por separado.
 
 La copia del día se actualiza al usar la app y guardar cambios. Este dispositivo conserva 12 días de uso, 12 copias manuales, el cambio anterior y 3 copias previas a restaurar. Antes de borrar la app o cambiar de móvil, elige **Descargar copia** y guarda el archivo en un lugar privado. En la nueva instalación, pulsa **Abrir archivo** y confirma la restauración.

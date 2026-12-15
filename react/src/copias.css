@@ -2,7 +2,7 @@
   --hist-suave: var(--soft, var(--sub));
   --hist-fondo: var(--card, #fff);
   --hist-tinta: var(--ink, var(--text));
-  --hist-color: var(--gold, var(--green));
+
   display: grid;
   gap: 12px;
   min-width: 0;
@@ -12,11 +12,12 @@
   letter-spacing: normal;
   line-height: 1.45;
 }
-.historial p, .historial .hist-dato span {
+.historial p,
+.historial .hist-dato span {
   margin: 0;
   font: inherit;
   color: var(--hist-suave);
-  font-size: .89em;
+  font-size: 0.89em;
   line-height: 1.5;
 }
 .historial h3 {
@@ -25,7 +26,7 @@
   font-weight: 800;
   line-height: 1.3;
   color: inherit;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
   text-transform: none;
 }
 .historial button {
@@ -36,39 +37,205 @@
   background: var(--hist-fondo);
   border-radius: 14px;
   font: inherit;
-  font-size: .89em;
+  font-size: 0.89em;
   font-weight: 750;
   text-align: center;
   cursor: pointer;
-  transition: opacity .16s ease;
 }
-.historial button:active, .historial button:disabled { opacity: .57; }
+[data-dialogo='copias'] button:disabled {
+  opacity: 0.57;
+  cursor: default;
+}
 .historial .hist-principal {
-  background: var(--action,var(--dorado,var(--green)));
-  color: var(--on-action,var(--frente,#fff));
+  background: var(--action, var(--dorado, var(--green)));
+  color: var(--on-action, var(--frente, #fff));
   border-color: transparent;
   min-height: 48px;
   font-size: 1em;
 }
-.hist-archivos { display: flex; gap: 9px; flex-wrap: wrap; }
-.hist-archivos button { flex: 1 1 8em; padding-inline: 5px; }
-.historial input[hidden] { display: none; }
-.hist-titulo, .hist-fila {
+.hist-archivos {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  gap: 9px;
   flex-wrap: wrap;
-  gap: 6px;
 }
-.hist-titulo { margin: 3px 0 -12px; }
-.hist-titulo button { color: var(--hist-color); padding-inline: 2px; border: 0; background: transparent; }
-.hist-fila { padding: 13px 0; border-bottom: 1px solid var(--line); }
-.hist-fila button { padding-inline: 10px; }
-.hist-dato { display: grid; flex: 1 1 10.8em; min-width: 0; gap: 3px; }
-.hist-dato strong { font-size: .93em; font-variant-numeric: tabular-nums; }
-.historial [role="alert"], .historial [role="status"] {
+.hist-archivos button {
+  flex: 1 1 8em;
+  padding-inline: 5px;
+}
+.historial input[hidden] {
+  display: none;
+}
+.hist-dato {
+  display: grid;
+  flex: 1 1 10.8em;
+  min-width: 0;
+  gap: 3px;
+}
+.hist-dato strong {
+  font-size: 0.93em;
+  font-variant-numeric: tabular-nums;
+}
+.historial [role='alert'],
+.historial [role='status'] {
   padding: 11px 14px;
   border-radius: 13px;
-  background: var(--banner, var(--tint,var(--mint)));
+  background: var(--banner, var(--tint, var(--mint)));
   color: inherit;
+}
+.hist-dato span {
+  text-wrap: pretty;
+}
+
+/* Las acciones de las copias quedan a mano al desplazar el historial. */
+[data-dialogo='copias']:has(#pickday) .modal-content,
+[data-dialogo='copias'] .dias-calendario {
+  flex: 1;
+}
+[data-dialogo='copias'] .dias-calendario {
+  display: flex;
+  flex-direction: column;
+  scroll-padding-bottom: 132px;
+}
+[data-dialogo='copias'] .dias-calendario > * {
+  flex: none;
+}
+.dias-calendario .volver-fechas {
+  color: var(--accent);
+}
+.fecha-copias {
+  margin: 14px 0 2px;
+  font: 800 17px/1.35 var(--fu);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-align: left;
+  text-transform: none;
+}
+.aviso-copias {
+  margin: 12px 0 0;
+  padding: 11px 14px;
+  background: var(--banner, var(--tint));
+  color: var(--ink);
+  border-radius: 12px;
+  font: 600 15px/1.45 var(--fu);
+}
+.ayuda-copias {
+  color: var(--soft);
+  font: 500 14.5px/1.5 var(--fu);
+  margin-bottom: 4px;
+}
+[data-dialogo='copias'] .dias-calendario .btn.full {
+  margin-bottom: 4px;
+}
+.ayuda-copias summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+  padding-block: 8px;
+  min-height: 44px;
+  font-weight: 650;
+  color: var(--ink2);
+}
+.ayuda-copias summary::-webkit-details-marker {
+  display: none;
+}
+.ayuda-copias summary .ico {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+.ayuda-copias[open] summary .ico {
+  transform: rotate(90deg);
+}
+.ayuda-copias p {
+  margin: 0 0 12px;
+}
+.acciones-copias {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 14px 0 2px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  gap: 10px;
+}
+.acciones-copias .hist-archivos button {
+  flex-basis: 110px;
+}
+@media (max-height: 540px) {
+  .acciones-copias {
+    position: static;
+  }
+  [data-dialogo='copias'] .dias-calendario {
+    scroll-padding-bottom: 0;
+  }
+}
+
+/* La pulsación se marca al tocar. Solo se anima la vuelta al soltar. */
+:is(
+  [data-dialogo='copias'] button,
+  .abrir-copias,
+  .ayuda-copias summary,
+  [data-dialogo='copias'] .fecha-visible
+) {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 230ms cubic-bezier(0.2, 1.35, 0.36, 1),
+    box-shadow 180ms ease-out,
+    background-color 180ms ease-out,
+    opacity 150ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is([data-dialogo='copias'] button:enabled, .abrir-copias, .ayuda-copias summary):hover,
+  [data-dialogo='copias'] #pickday:enabled:hover + .fecha-visible {
+    box-shadow: inset 0 0 0 2px var(--line);
+  }
+}
+:is([data-dialogo='copias'] button:enabled, .abrir-copias, .ayuda-copias summary):active,
+[data-dialogo='copias'] #pickday:enabled:active + .fecha-visible {
+  transition-duration: 0s;
+  box-shadow:
+    inset 0 2px 6px #0002,
+    inset 0 0 0 6em #0000001a;
+}
+:is(
+  .dias-calendario .day-option:enabled,
+  .volver-fechas:enabled,
+  .abrir-copias,
+  .ayuda-copias summary
+):active,
+[data-dialogo='copias'] #pickday:enabled:active + .fecha-visible {
+  background-color: var(--tint);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.historial button, [data-dialogo='copias'] .btn, .abrir-copias):enabled:active,
+  .ayuda-copias summary:active {
+    transform: scale(0.966);
+  }
+  :is([data-dialogo='copias'] .selector-dia button, [data-dialogo='copias'] .tool):enabled:active {
+    transform: scale(0.91);
+  }
+  /* La fila conserva sus bordes y la fecha se mantiene inmóvil. */
+  .day-option > span,
+  .day-option > .ico,
+  .volver-fechas .ico,
+  .ayuda-copias summary .ico {
+    transition: transform 230ms var(--curva-lector);
+  }
+  .day-option:enabled:active > span {
+    transform: translateX(5px);
+    transition-duration: 0s;
+  }
+  .day-option:enabled:active > .ico,
+  .volver-fechas:enabled:active .ico {
+    transform: translateX(-4px);
+    transition-duration: 0s;
+  }
+  .modal-content > .historial,
+  [data-dialogo='copias']
+    .dias-calendario
+    > :is(.day-option, .fecha-copias, .volver-fechas, .aviso-copias, .lead) {
+    animation: aparecer 180ms ease-out;
+  }
 }

@@ -11,6 +11,7 @@ import {
   type DialogName,
 } from '../modelo';
 import { adjacent, formatDate, fold } from '../lectura/utilidades.js';
+import { Calendario, OpcionCalendario } from './Calendario';
 import { preferred } from '../dias';
 import { Icon, Tool, Button, LinkRow } from './elementos';
 
@@ -79,6 +80,7 @@ export function Dialogo({
   return (
     <dialog
       id="dialogo"
+      data-dialogo={name}
       aria-labelledby="modal-heading"
       ref={ref}
       onCancel={(e) => {
@@ -109,62 +111,27 @@ type CalendarProps = {
   go: (path: string) => void;
   refresh: () => void;
 };
-export function Calendario({ current, today, days, source, go, refresh }: CalendarProps) {
-  const [picked, setPicked] = useState(current);
+export function CalendarioLecturas({ current, today, days, source, go, refresh }: CalendarProps) {
   const tomorrow = adjacent(today, 1);
   const dates = [...new Set([current, ...Object.keys(days), today, tomorrow])].sort().reverse();
   return (
-    <>
-      <form
-        id="calendario-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          go('lecturas/' + picked);
-        }}
-      >
-        <label htmlFor="pickday">Ir a una fecha</label>
-        <div className="selector-dia">
-          <div className="campo-fecha">
-            <input
-              type="date"
-              id="pickday"
-              min="1900-01-01"
-              max="2099-12-31"
-              required
-              value={picked}
-              onChange={(e) => setPicked(e.target.value)}
-            />
-            <span className="fecha-visible" aria-hidden="true">
-              <span id="valor-fecha">
-                {picked ? picked.split('-').reverse().join('/') : 'dd/mm/aaaa'}
-              </span>
-              <Icon name="calendar-days" />
-            </span>
-          </div>
-          <button type="submit">Ir</button>
-        </div>
-      </form>
-      <div className="dias-calendario" role="region" aria-label="Fechas de las lecturas">
-        {dates.map((k) => (
-          <a
-            key={k}
-            href={'#lecturas/' + k}
-            className="day-option"
-            aria-current={k === current ? 'date' : undefined}
-          >
-            <span>
-              {k === today ? 'Hoy · ' : k === tomorrow ? 'Mañana · ' : ''}
-              {formatDate(k)}
-              <small>{preferred(days, k, source)?.titulo || 'Pendiente de actualizar'}</small>
-            </span>
-            <Icon name="chevron-right" />
-          </a>
-        ))}
-        <Button icon="refresh-cw" style="btn full" action={refresh}>
-          Actualizar lecturas
-        </Button>
-      </div>
-    </>
+    <Calendario
+      current={current}
+      label="Fechas de las lecturas"
+      go={(fecha) => go('lecturas/' + fecha)}
+      refresh={refresh}
+      refreshLabel="Actualizar lecturas"
+    >
+      {dates.map((k) => (
+        <OpcionCalendario
+          key={k}
+          href={'#lecturas/' + k}
+          current={k === current}
+          title={(k === today ? 'Hoy · ' : k === tomorrow ? 'Mañana · ' : '') + formatDate(k)}
+          detail={preferred(days, k, source)?.titulo || 'Pendiente de actualizar'}
+        />
+      ))}
+    </Calendario>
   );
 }
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rotar, diaLocal } from '../src/historial.js';
+import { rotar, diaLocal, agruparPorFecha } from '../src/historial.js';
 import { escribirConjunto } from '../src/personales.js';
 
 test('La rotación mantiene 12 días distintos, el cambio anterior, 12 manuales y tres de seguridad', () => {
@@ -74,4 +74,22 @@ test('Solo se restauran ajustes y destinos internos válidos, sin sustituir el l
   assert.throws(() =>
     validarMisal({ ...base, preparacion: { ...base.preparacion, day: '2026-02-31' } }),
   );
+});
+
+test('El calendario agrupa por día local y conserva todas las copias, incluso a la misma hora', () => {
+  const antes = new Date(2026, 11, 31, 23, 59, 59).getTime();
+  const despues = antes + 1000;
+  const filas = [
+    { id: 1, fecha: antes, tipo: 'automatica' },
+    { id: 2, fecha: despues, tipo: 'manual' },
+    { id: 3, fecha: despues, tipo: 'seguridad' },
+    { id: 4, fecha: despues + 1000, tipo: 'automatica' },
+  ];
+  const dias = agruparPorFecha(filas);
+  assert.deepEqual([...dias.keys()], ['2027-01-01', '2026-12-31']);
+  assert.deepEqual(dias.get('2027-01-01').map((f) => f.id), [4, 3, 2]);
+  assert.deepEqual(dias.get('2026-12-31'), [filas[0]]);
+  assert.equal(dias.has('2027-01-02'), false);
+  assert.equal(agruparPorFecha([]).size, 0);
+  assert.deepEqual(filas.map((f) => f.id), [1, 2, 3, 4]);
 });

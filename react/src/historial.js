@@ -6,6 +6,17 @@ export function diaLocal(fecha) {
     .map((n) => String(n).padStart(2, '0'))
     .join('-');
 }
+// Usa el mismo día local que muestra la hora de la copia, también al cambiar de zona horaria.
+export function agruparPorFecha(filas) {
+  const grupos = new Map();
+  for (const fila of [...filas].sort((a, b) => b.fecha - a.fecha || b.id - a.id)) {
+    const dia = diaLocal(fila.fecha);
+    if (!grupos.has(dia)) grupos.set(dia, []);
+    grupos.get(dia).push(fila);
+  }
+  return grupos;
+}
+
 export function rotar(filas, nueva) {
   const anteriores = filas.filter((f) => f.tipo === 'automatica' && f.dia === nueva.dia);
   const previa = nueva.tipo === 'automatica' ? anteriores.at(-1) : null;
