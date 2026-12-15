@@ -1,3 +1,4 @@
+import { version } from '../../package.json';
 import { Indicador } from '../transiciones';
 import type { DialogName, Prefs } from '../modelo';
 import { clamp } from '../lectura/utilidades.js';
@@ -126,6 +127,7 @@ export function Ajustes({
       <button className="avanzado" onClick={advanced}>
         Interlineado y voz <span aria-hidden="true">›</span>
       </button>
+      <small className="version-app">Versión {version}</small>
     </div>
   );
 }

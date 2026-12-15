@@ -164,6 +164,14 @@ body {
   padding: 0 3px;
   height: 40px;
 }
+.panel .version-app {
+  display: block;
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
 .panel .avanzado span {
   font-size: 23px;
   color: var(--accent);
