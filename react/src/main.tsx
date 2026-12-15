@@ -1,3 +1,4 @@
+import './borde-ios.js';
 import './lectura/gestos.js';
 import './misal.css';
 import './movil.css';

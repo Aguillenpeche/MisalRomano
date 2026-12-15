@@ -20,9 +20,12 @@
       /* Mantener el color del borde superior desde el arranque y durante
          los cambios de página. El recorte al texto del elemento vacío
          evita que el fondo tape el título o los controles. */
+      .color-estado-dialogo { display: none; }
       @supports (-webkit-touch-callout: none) and (-webkit-background-clip: text) {
         @media (display-mode: standalone) {
+          .color-estado-dialogo,
           #color-estado {
+            display: block;
             position: fixed;
             inset: 0 0 auto;
             height: 12px;
