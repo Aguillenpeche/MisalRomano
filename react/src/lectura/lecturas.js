@@ -2,6 +2,7 @@
 import { fullDate } from './utilidades.js';
 // El repositorio original publica cada día una selección fechada.
 export const feed = '../lecturas.json';
+export const defaultSource = 'mcd';
 export const validDay = (x) =>
   x &&
   (!x.titulo || typeof x.titulo === 'string') &&
@@ -16,7 +17,7 @@ export const validDay = (x) =>
       i.texto.length > 0 &&
       i.texto.every((t) => typeof t === 'string' || typeof t?.r === 'string'),
   );
-export function chooseDay(cache, k, source) {
+export function chooseDay(cache, k, source = defaultSource) {
   const d = cache[k];
   return source === 'mcd' && validDay(d?.mcd)
     ? d.mcd

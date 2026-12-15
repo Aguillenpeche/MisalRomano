@@ -1,5 +1,6 @@
 import type { Fondo } from './fondo';
 import rawBook from './generado/libro.json?raw';
+import { defaultSource } from './lectura/lecturas.js';
 import { routeInfo } from './lectura/rutas.js';
 import { fullDate, fold, plain } from './lectura/utilidades.js';
 import { SCREEN_READER } from './lectura/voz.js';
@@ -80,7 +81,7 @@ export const audio = Boolean(hasSpeech || apple);
 export const defaults: Prefs = {
   theme: 'blanco',
   align: 'justify',
-  source: 'cr',
+  source: defaultSource,
   scale: 1,
   line: 1.62,
   rate: 1,

@@ -50,6 +50,18 @@ test('Cada acceso y cada marcador tienen un destino único', () => {
   }
 });
 
+test('El Misal empieza con Misa de cada día y respeta la selección de Ciudad Redonda', () => {
+  const date = '2026-12-15';
+  const cr = { titulo: 'Ciudad Redonda', lecturas: [{ tipo: 'Salmo', texto: ['Uno'] }] };
+  const mcd = { titulo: 'Misa de cada día', lecturas: [{ tipo: 'Salmo', texto: ['Dos'] }] };
+  const items = { [date]: { ...cr, mcd } };
+  assert.equal(chooseDay(items, date), mcd);
+  assert.equal(chooseDay(items, date, 'cr'), items[date]);
+  assert.equal(chooseDay({ [date]: cr }, date), cr);
+  assert.equal(chooseDay({ [date]: { ...cr, mcd: { lecturas: [] } } }, date).titulo, cr.titulo);
+  assert.equal(document.querySelector('#lectfb a.btn').getAttribute('href'), 'https://www.misadecadadia.es/read.html');
+});
+
 test('Las lecturas conservan la segunda fuente y las fechas con marcador', () => {
   const day = { titulo: 'Día', lecturas: [{ tipo: 'Salmo', texto: ['Texto'] }] };
   const items = { '2024-01-01': day };

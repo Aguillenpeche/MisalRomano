@@ -10,6 +10,7 @@ En **Aa → Fondo**, elige **Blanco**, **Claro** (marfil) o **Noche**. Al abrir 
 
 ## Qué comparte con el Misal original
 
+- Las nuevas instalaciones usan **Misa de cada día**. Puedes elegir **Ciudad Redonda** en **Aa → Lecturas**. Si falta la edición elegida para una fecha, se muestra la disponible sin cambiar tu preferencia.
 - La compilación extrae los capítulos, prefacios y plegarias de `../index.html` y copia los iconos del repositorio. Los textos se actualizan en la edición original.
 - La aplicación consulta `../lecturas.json`, que ya publica la tarea diaria de GitHub Pages. El primer acceso requiere conexión. Solo se puede consultar sin conexión lo que se haya descargado en ese dispositivo.
 - Esta versión guarda sus propios ajustes, marcadores, última posición y preparación de la Misa. El servicio sin conexión se limita a la carpeta `react/`. La voz disponible depende del teléfono y del navegador.
