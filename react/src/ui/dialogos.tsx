@@ -110,8 +110,17 @@ type CalendarProps = {
   source: string;
   go: (path: string) => void;
   refresh: () => void;
+  loading: boolean;
 };
-export function CalendarioLecturas({ current, today, days, source, go, refresh }: CalendarProps) {
+export function CalendarioLecturas({
+  current,
+  today,
+  days,
+  source,
+  go,
+  refresh,
+  loading,
+}: CalendarProps) {
   const tomorrow = adjacent(today, 1);
   const dates = [...new Set([current, ...Object.keys(days), today, tomorrow])].sort().reverse();
   return (
@@ -120,7 +129,8 @@ export function CalendarioLecturas({ current, today, days, source, go, refresh }
       label="Fechas de las lecturas"
       go={(fecha) => go('lecturas/' + fecha)}
       refresh={refresh}
-      refreshLabel="Actualizar lecturas"
+      refreshing={loading}
+      refreshLabel={loading ? 'Actualizando…' : 'Actualizar lecturas'}
     >
       {dates.map((k) => (
         <OpcionCalendario

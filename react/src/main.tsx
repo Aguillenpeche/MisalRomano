@@ -203,7 +203,7 @@ function App() {
     else voice.player.play(id);
   }
   const reload = () => {
-    close();
+    notify('');
     void refresh(true);
   };
   function menu() {
@@ -277,6 +277,7 @@ function App() {
             source={prefs.source}
             go={nav.go}
             refresh={reload}
+            loading={loading}
           />
         );
       case 'plan':
@@ -353,12 +354,17 @@ function App() {
       <Navegacion home={key === 'index'} current={route.cur} focus={focus} toggle={toggleFocus} />
       <Reproductor voice={voice} />
       <div className="emaviso" role="status" aria-live="polite" id="aviso">
-        {message}
+        {dialog !== 'calendar' && message}
       </div>
       <Presencia>
         {dialog && (
           <Dialogo name={dialog} close={close}>
             {content()}
+            {dialog === 'calendar' && (
+              <div className="emaviso" role="status">
+                {message}
+              </div>
+            )}
           </Dialogo>
         )}
       </Presencia>

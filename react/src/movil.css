@@ -1,7 +1,7 @@
 /* Controles táctiles, cabeceras y adaptación a los márgenes de pantalla. */
 [hidden],
 #icons,
-#aviso:empty {
+.emaviso:empty {
   display: none !important;
 }
 :root {
@@ -197,8 +197,12 @@ body {
 .contextual .row .ch {
   border-color: var(--gold);
 }
-#aviso {
+.emaviso {
   pointer-events: none;
+}
+#dialogo .emaviso {
+  position: absolute;
+  bottom: calc(108px + var(--bottom));
 }
 .enmisa {
   transition:

@@ -42,6 +42,7 @@ type CalendarProps = {
   go: (date: string) => void;
   refresh: () => void;
   refreshLabel: string;
+  refreshing?: boolean;
   busy?: boolean;
   message?: string;
   children: ReactNode;
@@ -54,6 +55,7 @@ export function Calendario({
   go,
   refresh,
   refreshLabel,
+  refreshing = false,
   busy = false,
   message,
   children,
@@ -61,6 +63,18 @@ export function Calendario({
 }: CalendarProps) {
   const [picked, setPicked] = useState(current);
   const list = useRef<HTMLDivElement>(null);
+  const endPosition = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    // Si llegan más fechas, conserva el final salvo que el lector se haya desplazado.
+    if (refreshing) {
+      endPosition.current =
+        el.scrollTop > 0 && el.scrollHeight - el.clientHeight - el.scrollTop < 2 ? el.scrollTop : null;
+    } else if (el.scrollTop === endPosition.current) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [refreshing]);
   useLayoutEffect(() => {
     setPicked(current);
     if (list.current) list.current.scrollTop = 0;
@@ -115,7 +129,7 @@ export function Calendario({
       </form>
       <div ref={list} className="dias-calendario" role="region" aria-label={label} aria-busy={busy}>
         {children}
-        <button type="button" className="btn full" disabled={busy} onClick={update}>
+        <button type="button" className="btn full" disabled={busy || refreshing} onClick={update}>
           <Icon name="refresh-cw" /> {refreshLabel}
         </button>
         {footer}
