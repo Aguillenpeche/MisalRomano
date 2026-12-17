@@ -16,8 +16,8 @@ export function Cabecera({ title, back, panel, toggle, open }: HeaderProps) {
     <header id="barra" className="bar">
       <a className="marca" href="#index" aria-label="Misal Romano, portada">
         <svg
-          viewBox="0 0 42 39"
-          width="38"
+          viewBox="20 5 60 88"
+          width="25"
           height="36"
           aria-hidden="true"
           fill="none"
@@ -25,13 +25,9 @@ export function Cabecera({ title, back, panel, toggle, open }: HeaderProps) {
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          <path d="M2 14v19q10-2 19 3 9-5 19-3V14" strokeWidth="2.3" />
-          <path
-            fill="currentColor"
-            stroke="none"
-            d="M5 10q8-1 14.8 4.5V32Q14 28 5 29zm32 0q-8-1-14.8 4.5V32Q28 28 37 29z"
-          />
-          <path d="M21 1v10m-4-7h8" stroke="var(--accent)" strokeWidth="2.6" />
+          <circle cx="50" cy="20" r="11" fill="var(--accent)" stroke="none" />
+          <path d="M27 38H73C73 58 63 66 50 66S27 58 27 38Z" strokeWidth="8" />
+          <path d="M50 66v16m-14 4h28" strokeWidth="8" />
         </svg>
         <span>
           Misal <strong>Romano</strong>
