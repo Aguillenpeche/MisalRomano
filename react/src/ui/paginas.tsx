@@ -1,4 +1,4 @@
-import { createElement, Fragment, memo, type ReactNode } from 'react';
+import { createElement, Fragment, memo, type ReactNode } from "react";
 import {
   book,
   audio,
@@ -8,47 +8,34 @@ import {
   type DialogName,
   type Verse,
   type Position,
-} from '../modelo';
-import { coloresMuestra, diaLiturgico, nombreColor, type DiaLiturgico } from '../calendario';
-import { adjacent, formatDate } from '../lectura/utilidades.js';
-import { referido } from '../guia';
-import { BuscadorPrefacios } from './Prefacios';
-import { psalm } from '../lectura/lecturas.js';
-import { Icon, Tool, Shortcut, Button } from './elementos';
+} from "../modelo";
+import {
+  coloresMuestra,
+  diaLiturgico,
+  nombreColor,
+  type DiaLiturgico,
+} from "../calendario";
+import { adjacent, formatDate } from "../lectura/utilidades.js";
+import { referido } from "../guia";
+import { BuscadorPrefacios } from "./Prefacios";
+import { psalm } from "../lectura/lecturas.js";
+import { Icon, Tool, Shortcut, Button } from "./elementos";
+import { escenaPortada } from "../escena";
 
 type Open = (name: DialogName) => void;
 
-const etiqueta = (href?: string) => book.prefaces.find((x) => x.href === href)?.label;
+const etiqueta = (href?: string) =>
+  book.prefaces.find((x) => x.href === href)?.label;
 
 function Vidriera({ color }: { color: string }) {
   return (
-    <svg className={'vidriera ' + color} aria-hidden="true" viewBox="0 0 170 204" fill="none">
-      <defs>
-        <clipPath id="arco">
-          <path d="M25 210V85a60 60 0 0 1 120 0v125Z" />
-        </clipPath>
-      </defs>
-      <path d="M13 210V85a72 72 0 0 1 144 0v125" stroke="currentColor" opacity=".23" strokeWidth="2" />
-      <g clipPath="url(#arco)">
-        <rect width="170" height="210" fill="currentColor" opacity=".12" />
-        <path
-          d="M85 91 0 33v60ZM85 91 49 18l34-12ZM85 91l86-58v61ZM85 91l28-73-28-12Z"
-          fill="currentColor"
-          opacity=".17"
-        />
-        <path d="m85 91-46 88L0 142Zm0 0 50 88 35-37Z" fill="currentColor" opacity=".14" />
-        <circle cx="85" cy="90" r="44" stroke="#fff9ed" strokeWidth="2" />
-        <circle cx="85" cy="90" r="35" fill="#ffdd91" />
-        <circle cx="85" cy="90" r="29" stroke="#fff4d8" strokeWidth="1.6" />
-        <path d="M85 51v105M56 82h58" stroke="#fff7df" strokeWidth="12" />
-        <path d="M85 51v105M56 82h58" stroke="currentColor" strokeWidth="6" />
-        <path d="M0 180Q82 87 170 160v55H0" fill="#f3c369" />
-        <path d="M0 187Q66 163 170 115v99H0" fill="currentColor" opacity=".72" />
-        <path d="M0 127Q70 131 170 203v11H0" fill="currentColor" />
-        <path d="M0 142Q76 148 145 210" stroke="#ffedcc" opacity=".7" strokeWidth="2" />
-      </g>
-      <path d="M25 210V85a60 60 0 0 1 120 0v125" stroke="currentColor" opacity=".55" strokeWidth="3" />
-    </svg>
+    <svg
+      className={"vidriera " + color}
+      aria-hidden="true"
+      viewBox="0 0 360 200"
+      preserveAspectRatio="xMaxYMax slice"
+      dangerouslySetInnerHTML={{ __html: escenaPortada }}
+    />
   );
 }
 
@@ -67,8 +54,11 @@ export function Portada({
   installed: boolean;
   last: Position | null;
 }) {
-  const prefacio = liturgia.sinMisa ? 'Hoy no se celebra la Misa' : etiqueta(liturgia.prefacios[0]);
-  const seguir = last?.dia === today && !last.href.startsWith('guia') ? last : null;
+  const prefacio = liturgia.sinMisa
+    ? "Hoy no se celebra la Misa"
+    : etiqueta(liturgia.prefacios[0]);
+  const seguir =
+    last?.dia === today && !last.href.startsWith("guia") ? last : null;
   return (
     <>
       <section className="hero portada-misal">
@@ -76,8 +66,8 @@ export function Portada({
           <Vidriera color={coloresMuestra(liturgia.color)[0]} />
           <button
             id="fecha-inicio"
-            onClick={() => open('calendar')}
-            aria-label={formatDate(today, true) + '. Abrir el calendario'}
+            onClick={() => open("calendar")}
+            aria-label={formatDate(today, true) + ". Abrir el calendario"}
             aria-haspopup="dialog"
           >
             <Icon name="calendar-days" />
@@ -103,7 +93,7 @@ export function Portada({
           </div>
         </div>
         {!liturgia.sinMisa && (
-          <a className="iniciar-guia" href={'#' + referido(today)}>
+          <a className="iniciar-guia" href={"#" + referido(today)}>
             <Icon name="cross" />
             Seguir la Santa Misa
             <Icon name="chevron-right" />
@@ -114,7 +104,11 @@ export function Portada({
             <Icon name="book-open" />
             Lecturas de hoy
           </a>
-          <button onClick={() => open('plan')} aria-label="Preparar la Misa" aria-haspopup="dialog">
+          <button
+            onClick={() => open("plan")}
+            aria-label="Preparar la Misa"
+            aria-haspopup="dialog"
+          >
             <Icon name="book-marked" />
             Preparar
           </button>
@@ -122,11 +116,11 @@ export function Portada({
       </section>
       <div className="cabecera-lista">
         <h2 className="lh">La Misa, paso a paso</h2>
-        <Tool label="Marcadores" icon="bookmark" action={() => open('saved')} />
+        <Tool label="Marcadores" icon="bookmark" action={() => open("saved")} />
       </div>
       {seguir && (
         <div className="list contextual seguir">
-          <a className="row" href={'#' + seguir.href}>
+          <a className="row" href={"#" + seguir.href}>
             <span className="t">
               Seguir donde lo dejaste
               <small>{seguir.label}</small>
@@ -139,10 +133,15 @@ export function Portada({
       )}
       <div className="list">
         {book.home.map(({ href, number, title, hint: pista }) => {
-          const hint = href === 'prefacios' && prefacio ? 'Hoy: ' + prefacio : pista;
+          const hint =
+            href === "prefacios" && prefacio ? "Hoy: " + prefacio : pista;
           return (
-            <a key={href} className={number ? 'row' : 'row sub'} href={'#' + href}>
-              <span className={number === '✠' ? 'n x' : 'n'}>{number}</span>
+            <a
+              key={href}
+              className={number ? "row" : "row sub"}
+              href={"#" + href}
+            >
+              <span className={number === "✠" ? "n x" : "n"}>{number}</span>
               <span className="t">
                 {title}
                 {hint && <small>{hint}</small>}
@@ -154,12 +153,12 @@ export function Portada({
           );
         })}
       </div>
-      {import.meta.env.VITE_PREVIA === '1' && (
+      {import.meta.env.VITE_PREVIA === "1" && (
         <p className="nota-previa">Prueba privada · Datos independientes</p>
       )}
       {!installed && (
         <p className="inst" id="inst">
-          <button onClick={() => open('install')}>
+          <button onClick={() => open("install")}>
             <Icon name="download" />
             Instalación y uso sin conexión
           </button>
@@ -188,40 +187,48 @@ export const Capitulo = memo(function Capitulo({
     ? undefined
     : book.prefaces.find((x) => x.href === liturgia.prefacios[0]);
   function render(node: NodeData, index: number): ReactNode {
-    if (typeof node === 'string') return node;
+    if (typeof node === "string") return node;
     const [tag, attrs, children] = node;
-    const item = createElement(tag, { ...attrs, key: index }, ...children.map(render));
-    if (attrs.id === 'c03-h1')
+    const item = createElement(
+      tag,
+      { ...attrs, key: index },
+      ...children.map(render),
+    );
+    if (attrs.id === "c03-h1")
       return (
         <Fragment key={index}>
           {item}
           <Shortcut
-            to={fecha ? 'lecturas/' + fecha : 'lecturas'}
-            title={fecha ? 'Lecturas del día' : 'Lecturas de hoy'}
+            to={fecha ? "lecturas/" + fecha : "lecturas"}
+            title={fecha ? "Lecturas del día" : "Lecturas de hoy"}
             hint={subtitle}
           />
         </Fragment>
       );
     const choice =
-      attrs.id === 'l05-prefacio'
+      attrs.id === "l05-prefacio"
         ? book.prefaces.find((x) => x.href === plan.pf)
-        : attrs.id === 'l05-pe'
+        : attrs.id === "l05-pe"
           ? book.prayers.find((x) => x.href === plan.pe)
           : undefined;
     if (choice)
       return (
         <Fragment key={index}>
-          <Shortcut to={choice.href} title={choice.label} hint="Elección guardada para hoy" />
+          <Shortcut
+            to={choice.href}
+            title={choice.label}
+            hint="Elección guardada para hoy"
+          />
           {item}
         </Fragment>
       );
-    if (attrs.id === 'l05-prefacio' && propuesto)
+    if (attrs.id === "l05-prefacio" && propuesto)
       return (
         <Fragment key={index}>
           <Shortcut
             to={propuesto.href}
             title={propuesto.label}
-            hint={'Propuesto para hoy · ' + liturgia.titulo}
+            hint={"Propuesto para hoy · " + liturgia.titulo}
           />
           {item}
         </Fragment>
@@ -230,13 +237,13 @@ export const Capitulo = memo(function Capitulo({
   }
   return (
     <>
-      {id === 'prefacios' && <BuscadorPrefacios />}
-      {id === 'prefacios' && propuesto && (
+      {id === "prefacios" && <BuscadorPrefacios />}
+      {id === "prefacios" && propuesto && (
         <div className="propuesto-hoy">
           <Shortcut
             to={propuesto.href}
             title={propuesto.label}
-            hint={'Propuesto para hoy · ' + liturgia.titulo}
+            hint={"Propuesto para hoy · " + liturgia.titulo}
           />
         </div>
       )}
@@ -270,10 +277,10 @@ export function Lecturas({
   source,
   refresh,
 }: DailyProps) {
-  const origin = mcd ? 'La Misa de cada día' : 'Ciudad Redonda';
+  const origin = mcd ? "La Misa de cada día" : "Ciudad Redonda";
   let paragraph = 0;
-  const next = () => 'v-' + date + '-' + paragraph++;
-  const text = (verse: Verse) => (typeof verse === 'string' ? verse : verse.r);
+  const next = () => "v-" + date + "-" + paragraph++;
+  const text = (verse: Verse) => (typeof verse === "string" ? verse : verse.r);
   const response = (verse: Verse, key: number) => (
     <p key={key} id={next()} className="vr pueblo">
       <span className="m" role="img" aria-label="Todos">
@@ -286,30 +293,36 @@ export function Lecturas({
     <>
       <div id="lect">
         <header className="lxh">
-          <p className="k">{date === today ? 'Lecturas de hoy' : 'Lecturas del día'}</p>
+          <p className="k">
+            {date === today ? "Lecturas de hoy" : "Lecturas del día"}
+          </p>
           <div className="dia-control">
             <Tool
               icon="chevron-left"
               label="Día anterior"
-              action={() => go('lecturas/' + adjacent(date, -1))}
+              action={() => go("lecturas/" + adjacent(date, -1))}
             />
-            <button className="date-button" aria-haspopup="dialog" onClick={calendar}>
+            <button
+              className="date-button"
+              aria-haspopup="dialog"
+              onClick={calendar}
+            >
               <time dateTime={date}>{formatDate(date, true)}</time>
               <Icon name="chevron-down" />
             </button>
             <Tool
               icon="chevron-right"
               label="Día siguiente"
-              action={() => go('lecturas/' + adjacent(date, 1))}
+              action={() => go("lecturas/" + adjacent(date, 1))}
             />
           </div>
-          <h1>{day?.titulo || 'Lecturas de la Misa'}</h1>
+          <h1>{day?.titulo || "Lecturas de la Misa"}</h1>
         </header>
         {!day ? (
           <p className="intro" id="day-status" role="status">
             {loading
-              ? 'Buscando lecturas…'
-              : 'No hay lecturas guardadas para esta fecha. Puedes elegir otro día o volver a intentarlo con conexión.'}
+              ? "Buscando lecturas…"
+              : "No hay lecturas guardadas para esta fecha. Puedes elegir otro día o volver a intentarlo con conexión."}
           </p>
         ) : null}
         {!day && !loading && diaLiturgico(date).citas && (
@@ -322,20 +335,25 @@ export function Lecturas({
               ))}
             </ul>
             <p className="nota">
-              Según el Calendario Litúrgico-Pastoral de la Conferencia Episcopal Española.
+              Según el Calendario Litúrgico-Pastoral de la Conferencia Episcopal
+              Española.
             </p>
           </section>
         )}
         {day && (
           <>
-            {(source === 'mcd') !== mcd && (
-              <p className="intro">Para este día se muestra la versión disponible de {origin}.</p>
+            {(source === "mcd") !== mcd && (
+              <p className="intro">
+                Para este día se muestra la versión disponible de {origin}.
+              </p>
             )}
             <nav className="mini" aria-label="Lecturas del día">
               <ol>
                 {day.lecturas.map((v, i) => (
                   <li key={i}>
-                    <a href={'#lecturas/l-' + date + '-' + i}>{v.tipo.replace(' responsorial', '')}</a>
+                    <a href={"#lecturas/l-" + date + "-" + i}>
+                      {v.tipo.replace(" responsorial", "")}
+                    </a>
                   </li>
                 ))}
               </ol>
@@ -344,39 +362,50 @@ export function Lecturas({
               <div className="voz">
                 <Button
                   action={() => listen()}
-                  icon={playback === 'playing' ? 'pause' : 'play'}
+                  icon={playback === "playing" ? "pause" : "play"}
                   style="vgo"
                 >
-                  {playback === 'playing'
-                    ? 'Pausar la lectura'
-                    : playback === 'paused'
-                      ? 'Seguir escuchando'
-                      : 'Escuchar las lecturas'}
+                  {playback === "playing"
+                    ? "Pausar la lectura"
+                    : playback === "paused"
+                      ? "Seguir escuchando"
+                      : "Escuchar las lecturas"}
                 </Button>
               </div>
             )}
             {day.lecturas.map((v, i) => {
-              const id = 'l-' + date + '-' + i;
-              const salmo = v.tipo.startsWith('Salmo');
+              const id = "l-" + date + "-" + i;
+              const salmo = v.tipo.startsWith("Salmo");
               const lines: Verse[] = salmo ? psalm(v.texto) : v.texto;
               return (
                 <section className="lx" id={id} key={id}>
-                  <h2 id={'h-' + id}>{v.tipo}</h2>
+                  <h2 id={"h-" + id}>{v.tipo}</h2>
                   {v.cita && (
                     <p className="lxc cita" id={next()}>
                       {v.cita}
                     </p>
                   )}
                   {audio && (
-                    <Button action={() => listen(id)} icon="play" style="vdesde">
+                    <Button
+                      action={() => listen(id)}
+                      icon="play"
+                      style="vdesde"
+                    >
                       Escuchar desde aquí
                     </Button>
                   )}
                   {lines.map((line, j) =>
-                    typeof line === 'string' ? (
+                    typeof line === "string" ? (
                       <p
                         key={j}
-                        className={'tx' + (salmo ? ' st verso' : line.includes('\n') ? ' vs verso' : '')}
+                        className={
+                          "tx" +
+                          (salmo
+                            ? " st verso"
+                            : line.includes("\n")
+                              ? " vs verso"
+                              : "")
+                        }
                         id={next()}
                       >
                         {line}
@@ -394,7 +423,9 @@ export function Lecturas({
                         {v.fin}
                       </p>
                       {response(
-                        v.fin.includes('Señor') ? 'Gloria a ti, Señor Jesús.' : 'Te alabamos, Señor.',
+                        v.fin.includes("Señor")
+                          ? "Gloria a ti, Señor Jesús."
+                          : "Te alabamos, Señor.",
                         lines.length,
                       )}
                     </>
@@ -406,12 +437,12 @@ export function Lecturas({
         )}
         <p className="lxr">
           {date !== today && (
-            <Button style="lxre" action={() => go('lecturas')}>
+            <Button style="lxre" action={() => go("lecturas")}>
               Hoy
             </Button>
           )}
           <Button style="lxre" action={() => refresh()}>
-            {loading ? 'Actualizando…' : 'Volver a cargar las lecturas'}
+            {loading ? "Actualizando…" : "Volver a cargar las lecturas"}
           </Button>
         </p>
       </div>
@@ -421,8 +452,8 @@ export function Lecturas({
             className="btn"
             href={
               mcd
-                ? 'https://www.misadecadadia.es/read.html'
-                : 'https://www.ciudadredonda.org/evangelio-lecturas-hoy/'
+                ? "https://www.misadecadadia.es/read.html"
+                : "https://www.ciudadredonda.org/evangelio-lecturas-hoy/"
             }
             target="_blank"
             rel="noopener"
@@ -435,20 +466,25 @@ export function Lecturas({
       <h2 className="lh lh-lect">Durante la Misa</h2>
       <div className="list">
         {!!day && !diaLiturgico(date).sinMisa && (
-          <a className="row continuar-evangelio" href={'#' + referido(date, 'c03-h4')}>
+          <a
+            className="row continuar-evangelio"
+            href={"#" + referido(date, "c03-h4")}
+          >
             <span className="n">
               <Icon name="cross" />
             </span>
             <span className="t">
-              Continuar tras el Evangelio<small>Homilía y siguientes partes de la Misa</small>
+              Continuar tras el Evangelio
+              <small>Homilía y siguientes partes de la Misa</small>
             </span>
             <Icon name="chevron-right" />
           </a>
         )}
-        <a className="row" href={'#c03/' + date}>
+        <a className="row" href={"#c03/" + date}>
           <span className="n">02</span>
           <span className="t">
-            Liturgia de la Palabra<small>Lo que respondemos en cada lectura</small>
+            Liturgia de la Palabra
+            <small>Lo que respondemos en cada lectura</small>
           </span>
           <span className="ch" aria-hidden="true">
             ›

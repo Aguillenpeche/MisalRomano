@@ -18,13 +18,45 @@ html .home .hero.portada-misal {
   overflow: hidden;
 }
 .vidriera {
-  height: 94%;
-  width: 35%;
   position: absolute;
-  bottom: -1px;
-  right: 1%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: -1;
   color: #45658c;
+}
+.vidriera.blanco {
+  color: #b08d4c;
+}
+.vidriera.azul {
+  color: #3d6a9e;
+}
+.vidriera.negro {
+  color: #3b3d44;
+}
+/* texto claro sobre la ilustración oscura */
+.portada-misal .cab-dia {
+  background: #0c1424;
+  color: #fff;
+}
+.portada-misal
+  .cab-dia
+  :is(
+    #fecha-inicio,
+    .ttl,
+    #celebracion-hoy,
+    .color-dia,
+    .opcion-dia,
+    .opcion-dia span
+  ) {
+  color: #fff;
+  text-shadow: 0 1px 10px #0c142480;
+}
+.portada-misal .cab-dia :is(#celebracion-hoy, .color-dia, .opcion-dia) {
+  color: #e6e9f2;
+}
+.portada-misal .cab-dia #fecha-inicio .ico {
+  color: #f0c46a;
 }
 .vidriera.morado {
   color: #65507e;
@@ -174,7 +206,15 @@ html .home .list .row .n:not(.x) {
     font-size: 14px;
   }
 }
-:is(.guia-misa, .mensual, .barra-guia, .buscar-pf, .momentos, .prefacio-plan, .lista-pf)
+:is(
+    .guia-misa,
+    .mensual,
+    .barra-guia,
+    .buscar-pf,
+    .momentos,
+    .prefacio-plan,
+    .lista-pf
+  )
   button:not(.btn, .tool, .iniciar-guia) {
   border: none;
   background: transparent;
@@ -183,7 +223,16 @@ html .home .list .row .n:not(.x) {
   font: inherit;
   cursor: pointer;
 }
-:is(.mensual, .guia-misa, .barra-guia, .buscar-pf, .momentos, .lista-pf, .prefacio-plan) button:active,
+:is(
+    .mensual,
+    .guia-misa,
+    .barra-guia,
+    .buscar-pf,
+    .momentos,
+    .lista-pf,
+    .prefacio-plan
+  )
+  button:active,
 .iniciar-guia:active {
   filter: brightness(0.9);
   transform: scale(0.982);
@@ -264,12 +313,12 @@ html .home .list .row .n:not(.x) {
 .mensual .mes-dias button[aria-current] {
   box-shadow: inset 0 0 0 1.5px var(--gold);
 }
-.mensual .mes-dias button[aria-pressed='true'] {
+.mensual .mes-dias button[aria-pressed="true"] {
   background: var(--navy);
   color: white;
   box-shadow: none;
 }
-.noche .mensual .mes-dias button[aria-pressed='true'] {
+.noche .mensual .mes-dias button[aria-pressed="true"] {
   background: #365372;
 }
 .mensual .muestra {
@@ -306,7 +355,7 @@ html .home .list .row .n:not(.x) {
 }
 .noche .mes-dias .ico,
 .noche .mes-leyenda .ico,
-.mes-dias button[aria-pressed='true'] .ico {
+.mes-dias button[aria-pressed="true"] .ico {
   color: #8edbc3;
 }
 .mes-leyenda {
@@ -622,12 +671,12 @@ html .mensual .mes-leyenda button {
   color: var(--accent);
   margin: 1rem auto 0;
 }
-.guia-misa button.opcional[aria-expanded='true'] {
+.guia-misa button.opcional[aria-expanded="true"] {
   font-size: 0.81rem;
   font-weight: 570;
   color: var(--soft);
 }
-.opcional[aria-expanded='true'] .ico {
+.opcional[aria-expanded="true"] .ico {
   transform: rotate(180deg);
 }
 .guia-misa .opcional .ico {
@@ -694,7 +743,7 @@ html .mensual .mes-leyenda button {
   font: 400 18px/1 var(--fm);
   color: var(--accent);
 }
-.barra-guia button[aria-pressed='true']:not(.btn, .tool, .iniciar-guia) {
+.barra-guia button[aria-pressed="true"]:not(.btn, .tool, .iniciar-guia) {
   background: var(--tint);
   color: var(--accent);
 }
