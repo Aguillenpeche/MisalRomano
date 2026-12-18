@@ -106,10 +106,15 @@ export function Ajustes({
       </div>
       <p>Fondo</p>
       <div className="row">
-        {button('Auto', prefs.theme === 'auto', { theme: 'auto' }, {
-          'aria-label': 'Automático: claro u oscuro según el iPhone',
-          title: 'Claro u oscuro según el iPhone',
-        })}
+        {button(
+          'Auto',
+          prefs.theme === 'auto',
+          { theme: 'auto' },
+          {
+            'aria-label': 'Automático: claro u oscuro según el iPhone',
+            title: 'Claro u oscuro según el iPhone',
+          },
+        )}
         {button('Blanco', prefs.theme === 'blanco', { theme: 'blanco' })}
         {button('Claro', prefs.theme === 'claro', { theme: 'claro' })}
         {button('Noche', prefs.theme === 'noche', { theme: 'noche' })}
@@ -127,7 +132,10 @@ export function Ajustes({
       <button className="avanzado" onClick={advanced}>
         Interlineado y voz <span aria-hidden="true">›</span>
       </button>
-      <small className="version-app">Versión {version}</small>
+      <small className="version-app">
+        Versión {version}
+        {import.meta.env.VITE_PREVIA === '1' ? ' · Prueba privada' : ''}
+      </small>
     </div>
   );
 }
@@ -151,11 +159,13 @@ const tabs = [
 ];
 export function Navegacion({
   current,
+  day,
   focus,
   home,
   toggle,
 }: {
   current: string;
+  day?: string;
   focus: boolean;
   home: boolean;
   toggle: () => void;
@@ -165,7 +175,7 @@ export function Navegacion({
       <nav className="tabs" aria-label="Secciones">
         {tabs.map(([href, t, d]) => (
           <a
-            href={'#' + href}
+            href={'#' + href + (href === 'lecturas' && day ? '/' + day : '')}
             className={current === href ? 'on' : ''}
             aria-current={current === href ? 'page' : undefined}
             key={href}

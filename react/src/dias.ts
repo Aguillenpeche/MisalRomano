@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { now } from './lectura/utilidades.js';
-import { feed, merge, chooseDay } from './lectura/lecturas.js';
+import { feed, merge, chooseDay, resultadoLecturas } from './lectura/lecturas.js';
 import { keep, read, type Days, type Position, type Day } from './modelo';
 
 export function useDays(notify: (text: string) => void) {
@@ -10,13 +10,13 @@ export function useDays(notify: (text: string) => void) {
   const request = useRef<AbortController | null>(null);
   const updated = useRef(0);
   const refresh = useCallback(
-    async (manual = false) => {
+    async (manual = false, fecha = now(), source = 'mcd') => {
       if (request.current) return;
       const controller = (request.current = new AbortController());
       const timeout = setTimeout(() => controller.abort(), 11000);
       setLoading(true);
       try {
-        const response = await fetch(feed, {
+        const response = await fetch(import.meta.env.VITE_LECTURAS_URL || feed, {
           cache: 'no-store',
           credentials: 'omit',
           signal: controller.signal,
@@ -30,7 +30,7 @@ export function useDays(notify: (text: string) => void) {
           const stored = keep('dias', saved);
           setDays((current) => (JSON.stringify(saved) === JSON.stringify(current) ? current : saved));
           if (!stored) notify('No hay espacio para guardar las lecturas sin conexión.');
-          else if (manual) notify('Lecturas actualizadas.');
+          else if (manual) notify(resultadoLecturas(data.dias, saved, fecha, source));
         }
       } catch {
         if (manual) notify('No se pudo actualizar. Se conservan las lecturas guardadas.');

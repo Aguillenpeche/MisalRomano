@@ -4,22 +4,24 @@ import {
   choice,
   searchIndex,
   type Link,
-  type Days,
   type Day,
   type Position,
   type Plan,
   type DialogName,
 } from '../modelo';
-import { adjacent, formatDate, fold } from '../lectura/utilidades.js';
-import { Calendario, OpcionCalendario } from './Calendario';
-import { preferred } from '../dias';
+import { formatDate, fold } from '../lectura/utilidades.js';
+import { BuscadorPrefacios } from './Prefacios';
+
 import { Icon, Tool, Button, LinkRow } from './elementos';
 
 const titles: Record<DialogName, string> = {
   more: 'Misal Romano',
   copias: 'Copias de seguridad',
   search: 'Buscar en el misal',
-  calendar: 'Calendario de lecturas',
+  calendar: 'Calendario litúrgico',
+  momentos: 'Ir a un momento',
+  elegirPF: 'Elegir prefacio',
+  elegirPE: 'Elegir plegaria',
   saved: 'Marcadores',
   plan: 'Preparar la Misa',
   jump: 'Índice de la Misa',
@@ -105,48 +107,6 @@ export function Dialogo({
   );
 }
 
-type CalendarProps = {
-  current: string;
-  today: string;
-  days: Days;
-  source: string;
-  go: (path: string) => void;
-  refresh: () => void;
-  loading: boolean;
-};
-export function CalendarioLecturas({
-  current,
-  today,
-  days,
-  source,
-  go,
-  refresh,
-  loading,
-}: CalendarProps) {
-  const tomorrow = adjacent(today, 1);
-  const dates = [...new Set([current, ...Object.keys(days), today, tomorrow])].sort().reverse();
-  return (
-    <Calendario
-      current={current}
-      label="Fechas de las lecturas"
-      go={(fecha) => go('lecturas/' + fecha)}
-      refresh={refresh}
-      refreshing={loading}
-      refreshLabel={loading ? 'Actualizando…' : 'Actualizar lecturas'}
-    >
-      {dates.map((k) => (
-        <OpcionCalendario
-          key={k}
-          href={'#lecturas/' + k}
-          current={k === current}
-          title={(k === today ? 'Hoy · ' : k === tomorrow ? 'Mañana · ' : '') + formatDate(k)}
-          detail={preferred(days, k, source)?.titulo || 'Pendiente de actualizar'}
-        />
-      ))}
-    </Calendario>
-  );
-}
-
 export function Preparar({
   subtitle,
   plan,
@@ -157,6 +117,18 @@ export function Preparar({
   save: (value: Plan, begin: boolean) => void;
 }) {
   const [draft, setDraft] = useState(plan);
+  const [searching, setSearching] = useState(false);
+  if (searching)
+    return (
+      <BuscadorPrefacios
+        seleccion={draft.pf}
+        cancelar={() => setSearching(false)}
+        elegir={(pf) => {
+          setDraft({ ...draft, pf });
+          setSearching(false);
+        }}
+      />
+    );
   const select = (key: 'pf' | 'pe', label: string, list: Link[]) => (
     <label>
       {label}
@@ -177,7 +149,13 @@ export function Preparar({
   return (
     <>
       <p className="lead">{subtitle}</p>
-      {select('pf', 'Prefacio', book.prefaces)}
+      <div className="prefacio-plan">
+        Prefacio
+        <button id="sel-pf" onClick={() => setSearching(true)}>
+          {book.prefaces.find((x) => x.href === draft.pf)?.label || 'Buscar prefacios'}
+          <Icon name="search" />
+        </button>
+      </div>
       {select('pe', 'Plegaria eucarística', book.prayers)}
       <p className="lead">
         Si conoces los textos que se usarán hoy, deja aquí tus accesos directos. Los encontrarás en la

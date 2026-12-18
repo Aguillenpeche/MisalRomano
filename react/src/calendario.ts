@@ -21,6 +21,7 @@ type Oficial = { c: string; t?: string; r?: string; o?: { t: string; r: string }
 const cee = oficial as Record<string, Oficial>;
 export type DiaLiturgico = {
   titulo: string;
+  rango?: string;
   tiempo: Tiempo;
   // Puede traer dos colores, como «morado o rosa» o «blanco o azul».
   color: Color | string;
@@ -145,16 +146,16 @@ function delTiempo(t: number): DiaLiturgico & { privilegiado: boolean; domingo: 
   const bau = bautismo(y);
   if (t <= bau) {
     if (t === bau)
-      return { ...base, titulo: 'Bautismo del Señor', tiempo: 'navidad', color: 'blanco', prefacios: ['pf08/pf-bausen'] };
+      return { ...base, rango: 'fiesta', titulo: 'Bautismo del Señor', tiempo: 'navidad', color: 'blanco', prefacios: ['pf08/pf-bausen'] };
     if (t > utc(y, 1, 6))
       return { ...base, titulo: nombre + ' después de la Epifanía', tiempo: 'navidad', color: 'blanco', prefacios: ['pf02/pf-epi', ...NAV] };
     return { ...base, titulo: dom ? 'Domingo II después de Navidad' : nombre + ' del tiempo de Navidad', tiempo: 'navidad', color: 'blanco', prefacios: NAV };
   }
   if (t >= utc(y, 12, 25)) {
     if (t === utc(y, 12, 25))
-      return { ...base, privilegiado: true, titulo: 'Natividad del Señor', tiempo: 'navidad', color: 'blanco', prefacios: NAV };
+      return { ...base, privilegiado: true, rango: 'solemnidad', titulo: 'Natividad del Señor', tiempo: 'navidad', color: 'blanco', prefacios: NAV };
     if (t === sagradaFamilia(y))
-      return { ...base, titulo: 'La Sagrada Familia de Jesús, María y José', tiempo: 'navidad', color: 'blanco', prefacios: NAV };
+      return { ...base, rango: 'fiesta', titulo: 'La Sagrada Familia de Jesús, María y José', tiempo: 'navidad', color: 'blanco', prefacios: NAV };
     return { ...base, privilegiado: true, titulo: 'Octava de Navidad', tiempo: 'navidad', color: 'blanco', prefacios: NAV };
   }
   if (t >= adv) {
@@ -200,15 +201,15 @@ function delTiempo(t: number): DiaLiturgico & { privilegiado: boolean; domingo: 
   }
   if (t >= P && t <= pentecostes) {
     if (t === P)
-      return { ...base, privilegiado: true, titulo: 'Domingo de Pascua de la Resurrección del Señor', tiempo: 'pascua',
+      return { ...base, privilegiado: true, rango: 'solemnidad', titulo: 'Domingo de Pascua de la Resurrección del Señor', tiempo: 'pascua',
         color: 'blanco', prefacios: ['pf05/pf-pas1p'] };
     if (t < P + 7 * DIA)
       return { ...base, privilegiado: true, titulo: nombre + ' de la Octava de Pascua', tiempo: 'pascua', color: 'blanco',
         prefacios: ['pf05/pf-pas1p'] };
     if (t === pentecostes)
-      return { ...base, privilegiado: true, titulo: 'Domingo de Pentecostés', tiempo: 'pascua', color: 'rojo', prefacios: ['pf09/pf-pent'] };
+      return { ...base, privilegiado: true, rango: 'solemnidad', titulo: 'Domingo de Pentecostés', tiempo: 'pascua', color: 'rojo', prefacios: ['pf09/pf-pent'] };
     if (t === P + 42 * DIA)
-      return { ...base, privilegiado: true, titulo: 'La Ascensión del Señor', tiempo: 'pascua', color: 'blanco',
+      return { ...base, privilegiado: true, rango: 'solemnidad', titulo: 'La Ascensión del Señor', tiempo: 'pascua', color: 'blanco',
         prefacios: ['pf06/pf-asc1', 'pf06/pf-asc2'] };
     const n = Math.floor((t - P) / DIA / 7) + 1;
     const despues = t > P + 42 * DIA;
@@ -223,14 +224,14 @@ function delTiempo(t: number): DiaLiturgico & { privilegiado: boolean; domingo: 
   if (t < ceniza) n = Math.floor((t - bau) / DIA / 7) + 1;
   else n = 34 - Math.floor((adv - DIA - t) / DIA / 7);
   if (t === P + 56 * DIA)
-    return { ...base, titulo: 'La Santísima Trinidad', tiempo: 'ordinario', color: 'blanco', prefacios: ['pf08/pf-trin'], privilegiado: true };
+    return { ...base, rango: 'solemnidad', titulo: 'La Santísima Trinidad', tiempo: 'ordinario', color: 'blanco', prefacios: ['pf08/pf-trin'], privilegiado: true };
   if (t === P + 63 * DIA)
-    return { ...base, titulo: 'El Santísimo Cuerpo y Sangre de Cristo', tiempo: 'ordinario', color: 'blanco',
+    return { ...base, rango: 'solemnidad', titulo: 'El Santísimo Cuerpo y Sangre de Cristo', tiempo: 'ordinario', color: 'blanco',
       prefacios: ['pf10/pf-euc1', 'pf10/pf-euc2', 'pf10/pf-euc3'], privilegiado: true };
   if (t === P + 68 * DIA)
-    return { ...base, titulo: 'El Sagrado Corazón de Jesús', tiempo: 'ordinario', color: 'blanco', prefacios: ['pf08/pf-scor'], privilegiado: true };
+    return { ...base, rango: 'solemnidad', titulo: 'El Sagrado Corazón de Jesús', tiempo: 'ordinario', color: 'blanco', prefacios: ['pf08/pf-scor'], privilegiado: true };
   if (t === adv - 7 * DIA)
-    return { ...base, titulo: 'Nuestro Señor Jesucristo, Rey del Universo', tiempo: 'ordinario', color: 'blanco',
+    return { ...base, rango: 'solemnidad', titulo: 'Nuestro Señor Jesucristo, Rey del Universo', tiempo: 'ordinario', color: 'blanco',
       prefacios: ['pf08/pf-cristorey'], privilegiado: true };
   if (dom)
     return { ...base, titulo: 'Domingo ' + romano(n) + ' del tiempo ordinario', tiempo: 'ordinario', color: 'verde', prefacios: TO };
@@ -286,6 +287,7 @@ export function diaLiturgico(fecha: string): DiaLiturgico {
   return {
     ...calculo,
     titulo: celebra ? o.t! : calculo.titulo,
+    rango: o.r || calculo.rango,
     color: o.c || calculo.color,
     prefacios: o.p && (celebra || generico) ? o.p : calculo.prefacios,
     ...(o.o?.length ? { opciones: o.o } : {}),
@@ -299,26 +301,28 @@ export function calcular(fecha: string): DiaLiturgico {
   const t = utc(y, m, d);
   if (joseAnticipado(t)) {
     const f = FIJAS['03-19'];
-    return { titulo: f.titulo + ' (anticipada)', tiempo: 'cuaresma', color: f.color, prefacios: f.prefacios };
+    return { rango: 'solemnidad', titulo: f.titulo + ' (anticipada)', tiempo: 'cuaresma', color: f.color, prefacios: f.prefacios };
   }
   const propio = delTiempo(t);
   const fija = FIJAS[fecha.slice(5)];
+  const rango = fija?.rango === 'solemnidad' ? 'solemnidad' : 'fiesta';
   const salida = (x: DiaLiturgico): DiaLiturgico => ({
+    ...(x.rango ? { rango: x.rango } : {}),
     titulo: x.titulo, tiempo: x.tiempo, color: x.color, prefacios: x.prefacios, ...(x.sinMisa ? { sinMisa: true } : {}),
   });
   if (fija) {
     if (fija.rango === 'solemnidad' && !excluyeSolemnidad(propio))
-      return { titulo: fija.titulo, tiempo: propio.tiempo, color: fija.color, prefacios: fija.prefacios };
+      return { rango, titulo: fija.titulo, tiempo: propio.tiempo, color: fija.color, prefacios: fija.prefacios };
     // Las fiestas del Señor ocupan el domingo del tiempo ordinario (NUALC 59, n. 5).
     if (fija.rango === 'fiesta-senor' && (!propio.domingo || propio.tiempo === 'ordinario') && !propio.privilegiado)
-      return { titulo: fija.titulo, tiempo: propio.tiempo, color: fija.color, prefacios: fija.prefacios };
+      return { rango, titulo: fija.titulo, tiempo: propio.tiempo, color: fija.color, prefacios: fija.prefacios };
     // Las demás fiestas ceden ante los domingos y los días privilegiados.
     if (fija.rango === 'fiesta' && !propio.domingo && (!propio.privilegiado || propio.tiempo === 'navidad'))
-      return { titulo: fija.titulo, tiempo: propio.tiempo, color: fija.color, prefacios: fija.prefacios };
+      return { rango, titulo: fija.titulo, tiempo: propio.tiempo, color: fija.color, prefacios: fija.prefacios };
   }
   const movida = !propio.domingo || propio.tiempo === 'ordinario' ? trasladada(t) : undefined;
   if (movida && !excluyeSolemnidad(propio))
-    return { titulo: movida.titulo + ' (trasladada)', tiempo: propio.tiempo, color: movida.color, prefacios: movida.prefacios };
+    return { rango: 'solemnidad', titulo: movida.titulo + ' (trasladada)', tiempo: propio.tiempo, color: movida.color, prefacios: movida.prefacios };
   return salida(propio);
 }
 

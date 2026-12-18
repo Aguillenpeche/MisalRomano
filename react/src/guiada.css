@@ -1,0 +1,772 @@
+/* Portada */
+html .home .hero.portada-misal {
+  position: relative;
+  overflow: hidden;
+  padding: 0 16px 15px;
+  align-items: stretch;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 14px #13243a07;
+}
+.cab-dia {
+  position: relative;
+  isolation: isolate;
+  text-align: left;
+  background: var(--banner);
+  margin: 0 -16px 15px;
+  padding: 15px clamp(15px, 4.7vw, 32px) 20px;
+  overflow: hidden;
+}
+.vidriera {
+  height: 94%;
+  width: 35%;
+  position: absolute;
+  bottom: -1px;
+  right: 1%;
+  z-index: -1;
+  color: #45658c;
+}
+.vidriera.morado {
+  color: #65507e;
+}
+.vidriera.rojo {
+  color: #9e4134;
+}
+.vidriera.verde {
+  color: #267265;
+}
+.vidriera.rosa {
+  color: #a65576;
+}
+.portada-misal #fecha-inicio {
+  display: inline-flex;
+  min-height: 36px;
+  margin: 0 0 9px;
+  justify-content: flex-start;
+  max-width: 100%;
+  text-align: left;
+  color: var(--ink2);
+  font-size: clamp(12px, 3.35vw, 15px);
+}
+.portada-misal #fecha-inicio .ico:first-child {
+  color: var(--accent);
+  width: 16px;
+}
+.portada-misal .celebracion {
+  width: 67%;
+  display: block;
+}
+.portada-misal .ttl {
+  font-size: clamp(25px, 6.98vw, 39px);
+  line-height: 1.13;
+  margin: 0;
+  text-align: left;
+}
+.portada-misal #celebracion-hoy {
+  font-size: clamp(14px, 3.9vw, 18px);
+  font-weight: 620;
+  margin: 8px 0 0;
+  text-align: left;
+  line-height: 1.34;
+  text-wrap: pretty;
+}
+.portada-misal .color-dia,
+.portada-misal .opcion-dia {
+  justify-content: flex-start;
+  text-align: left;
+}
+.iniciar-guia {
+  border: none;
+  background: var(--navy);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  font: 760 clamp(15px, 4vw, 17px) / 1.3 var(--fu);
+  transition:
+    transform 0.18s,
+    filter 0.18s;
+}
+.iniciar-guia .ico:first-child {
+  color: #f5ca7f;
+}
+.iniciar-guia .ico:last-child {
+  width: 17px;
+}
+html.noche .iniciar-guia {
+  color: var(--ink);
+  background: #294461;
+}
+.portada-misal .accesos {
+  margin: 10px 0 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+}
+.portada-misal .accesos > * {
+  padding: 9px 5px;
+  min-height: 45px;
+  font-size: clamp(13px, 3.72vw, 16px);
+  gap: 6px;
+}
+.portada-misal .accesos .lect {
+  color: var(--ink);
+  background: var(--card);
+  border-color: var(--line);
+}
+.portada-misal .accesos .ico,
+.continuar-evangelio .ico {
+  color: var(--accent);
+}
+.home .cabecera-lista {
+  margin-top: 19px;
+}
+.home .row .t small {
+  line-height: 1.48;
+}
+html .home .list .row .n:not(.x) {
+  color: var(--accent);
+  background: var(--tint);
+}
+@media (min-width: 640px) {
+  html .home .hero.portada-misal {
+    display: grid;
+    grid-template-columns: 1fr 0.95fr;
+    align-items: center;
+    gap: 0 22px;
+    padding: 0;
+  }
+  .portada-misal .cab-dia {
+    margin: 0;
+    height: 100%;
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px;
+  }
+  .portada-misal .ttl {
+    font-size: clamp(25px, 3.95vw, 32px);
+  }
+  .portada-misal #fecha-inicio {
+    font-size: 13px;
+  }
+  .portada-misal .iniciar-guia,
+  .portada-misal .accesos {
+    width: calc(100% - 22px);
+  }
+  .portada-misal .iniciar-guia {
+    align-self: end;
+    margin-top: 22px;
+  }
+  .portada-misal .accesos {
+    align-self: start;
+    margin-bottom: 22px;
+    gap: 7px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .portada-misal .accesos > * {
+    font-size: 14px;
+  }
+}
+:is(.guia-misa, .mensual, .barra-guia, .buscar-pf, .momentos, .prefacio-plan, .lista-pf)
+  button:not(.btn, .tool, .iniciar-guia) {
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+:is(.mensual, .guia-misa, .barra-guia, .buscar-pf, .momentos, .lista-pf, .prefacio-plan) button:active,
+.iniciar-guia:active {
+  filter: brightness(0.9);
+  transform: scale(0.982);
+}
+/* Calendario */
+.mes-cab,
+.mes-leyenda,
+.botones-mes,
+.cuenta-pf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mes-cab {
+  margin: 0 0 8px;
+}
+.mensual label.fecha-mes {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 780;
+  font-size: 17px;
+  text-transform: none;
+  margin: 0;
+  min-height: 44px;
+}
+.mensual .fecha-mes .ico {
+  width: 16px;
+  color: var(--accent);
+}
+.fecha-mes input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.fecha-mes input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.fecha-mes:focus-within {
+  outline: 2px solid var(--accent);
+}
+.mes-dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 2px;
+}
+.mes-dias > span {
+  text-align: center;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 780;
+  margin-bottom: 5px;
+}
+.mensual .mes-dias button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 4px;
+  flex-direction: column;
+  min-width: 0;
+  height: clamp(41px, 5.75svh, 51px);
+  font-size: 16px;
+  font-weight: 670;
+  border-radius: 12px;
+  line-height: 1.1;
+}
+.mensual .mes-dias button[aria-current] {
+  box-shadow: inset 0 0 0 1.5px var(--gold);
+}
+.mensual .mes-dias button[aria-pressed='true'] {
+  background: var(--navy);
+  color: white;
+  box-shadow: none;
+}
+.noche .mensual .mes-dias button[aria-pressed='true'] {
+  background: #365372;
+}
+.mensual .muestra {
+  display: inline-flex;
+  vertical-align: middle;
+  overflow: hidden;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 0 0 1px #8f8c8966;
+}
+.mensual .muestra span {
+  flex: 1;
+}
+.mes-dias .muestra {
+  width: 14px;
+  height: 5px;
+  border-radius: 5px;
+}
+.mes-dias .ico,
+.mes-leyenda .ico {
+  height: 13px;
+  width: 13px;
+  stroke-width: 3;
+  color: #23725c;
+}
+.mes-dias .ico {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  width: 11px;
+}
+.noche .mes-dias .ico,
+.noche .mes-leyenda .ico,
+.mes-dias button[aria-pressed='true'] .ico {
+  color: #8edbc3;
+}
+.mes-leyenda {
+  font-size: 13px;
+  font-weight: 610;
+  color: var(--soft);
+  margin-top: 5px;
+}
+.mensual .mes-leyenda button,
+.cuenta-pf button {
+  color: var(--accent);
+  font-weight: 780;
+  min-width: 44px;
+  min-height: 38px;
+}
+.detalle-dia {
+  background: var(--banner);
+  color: var(--ink2);
+  border-radius: 16px;
+  padding: 13px 15px;
+  font-size: 13px;
+  line-height: 1.38;
+}
+.detalle-dia h3 {
+  margin: 4px 0 6px;
+  font-size: 17px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.detalle-dia p {
+  margin: 6px 0 0;
+  font-weight: 600;
+}
+.botones-mes {
+  margin-top: 12px;
+}
+.botones-mes .btn {
+  min-height: 44px;
+  flex: 1;
+  padding: 10px 4px;
+  gap: 6px;
+  font-size: 14px;
+  min-width: 0;
+}
+html .botones-mes .btn:last-child {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+html .mensual .mes-leyenda button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+}
+.mensual .mes-leyenda button .ico {
+  color: inherit;
+  width: 15px;
+  height: 15px;
+  stroke-width: 2;
+}
+.mes-agenda {
+  height: clamp(240px, 36svh, 320px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mensual .mes-agenda button {
+  display: grid;
+  grid-template-columns: 24px 12px 1fr 18px;
+  gap: 9px;
+  align-items: center;
+  padding: 11px 0;
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.32;
+  font-weight: 670;
+}
+.mes-agenda small {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 510;
+  margin-top: 3px;
+}
+.mes-agenda .ico {
+  color: var(--accent);
+  width: 16px;
+}
+@media (max-height: 700px) {
+  .mes-cab {
+    margin-bottom: 2px;
+  }
+  .mensual .mes-dias button {
+    height: 38px;
+  }
+  .detalle-dia {
+    padding: 10px 12px;
+  }
+  .detalle-dia p {
+    margin: 4px 0 0;
+  }
+}
+@media (max-width: 355px) {
+  .mes-leyenda {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .mes-leyenda button:last-child {
+    min-width: 28px;
+  }
+}
+/* Prefacios */
+#p-prefacios .buscar-pf {
+  padding-top: 18px;
+}
+#p-prefacios:has(.cuenta-pf) > :not(.buscar-pf) {
+  display: none;
+}
+.campo-pf,
+#sel-pf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 0 12px;
+  min-height: 48px;
+  color: var(--soft);
+}
+.campo-pf input {
+  color: var(--ink);
+  background: transparent;
+  outline: 0;
+  min-width: 0;
+  flex: 1;
+  font: 550 16px/1.35 var(--fu);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-height: 46px;
+}
+.campo-pf input::-webkit-search-cancel-button {
+  display: none;
+}
+.campo-pf:focus-within {
+  border-color: var(--accent);
+}
+.campo-pf button {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  width: 34px;
+}
+.cuenta-pf {
+  color: var(--soft);
+  font-size: 14px;
+  margin: 8px 0;
+}
+.lista-pf > a,
+.lista-pf > button:not(.btn, .tool, .iniciar-guia) {
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+  padding: 14px 0;
+  color: var(--ink);
+  font: 680 16px/1.32 var(--fu);
+}
+.lista-pf small,
+.eleccion-guia small {
+  display: block;
+  color: var(--soft);
+  font-size: 0.875em;
+  font-weight: 530;
+  margin-top: 4px;
+}
+.lista-pf .ico,
+#sel-pf .ico {
+  color: var(--accent);
+}
+.modal-content .buscar-pf .lista-pf {
+  max-height: min(53svh, 440px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.prefacio-plan {
+  font: 600 14px/1.4 var(--fu);
+  margin: 12px 0 18px;
+}
+.prefacio-plan #sel-pf {
+  padding: 10px 12px;
+  justify-content: space-between;
+  font-size: 16px;
+  text-align: left;
+  font-weight: 500;
+  line-height: 1.35;
+  margin-top: 7px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+/* Lectura continua */
+#p-guia {
+  padding-bottom: calc(95px + var(--bottom));
+}
+#p-guia .ph .kk {
+  font-size: 12px;
+  line-height: 1.55;
+  letter-spacing: 0.11em;
+}
+#p-guia .ph h1 {
+  font-size: clamp(23px, 6.35vw, 34px);
+  line-height: 1.17;
+}
+.guia-misa {
+  overflow-wrap: anywhere;
+  overflow-anchor: none;
+}
+.guia-misa .parte-guia {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2.2rem 0 1.4rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.3rem;
+  font: 790 clamp(18px, 1.15rem, 25px) / 1.28 var(--fu);
+  letter-spacing: -0.03em;
+}
+.guia-misa .parte-guia span {
+  display: inline-grid;
+  place-items: center;
+  min-height: 34px;
+  min-width: 34px;
+  border-radius: 11px;
+  background: var(--tint);
+  color: var(--accent);
+  font: 800 0.78em/1 var(--fu);
+}
+.guia-misa #ritos .parte-guia {
+  margin-top: 16px;
+  padding-top: 0;
+  border: 0;
+}
+.nota-previa {
+  text-align: center;
+  color: var(--soft);
+  font-size: 14px;
+  margin: 20px auto;
+}
+#p-guia .guia-misa p.vr,
+#p-guia .guia-misa.respuestas p.tx,
+#p-guia .guia-misa .pueblo {
+  -webkit-hyphens: none;
+  hyphens: none;
+  word-spacing: normal;
+  text-align: left !important;
+}
+.guia-misa #santo p {
+  margin: 1rem 0;
+}
+.guia-misa .lx {
+  padding: 0;
+  border: none;
+}
+.guia-misa .lx h2 {
+  margin-bottom: 1.2rem;
+}
+.guia-misa p.pista {
+  color: var(--soft);
+  font-size: 0.87em;
+  margin: 1.28rem 0 0.4rem;
+  line-height: 1.45;
+}
+.guia-misa.respuestas .tx {
+  font-weight: 680;
+}
+.guia-misa.respuestas h2 {
+  font-size: 1.33rem;
+}
+.guia-misa .pendiente {
+  border-radius: 16px;
+  background: var(--banner);
+  padding: 16px;
+  margin-bottom: 24px;
+  color: var(--ink2);
+  font: 550 0.95rem/1.5 var(--fu);
+}
+.guia-misa .pendiente p {
+  margin: 0 0 8px;
+}
+.guia-misa .pendiente button {
+  min-height: 36px;
+  font-weight: 730;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guia-misa button.opcional {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 700 0.93rem/1.3 var(--fu);
+  color: var(--accent);
+  margin: 1rem auto 0;
+}
+.guia-misa button.opcional[aria-expanded='true'] {
+  font-size: 0.81rem;
+  font-weight: 570;
+  color: var(--soft);
+}
+.opcional[aria-expanded='true'] .ico {
+  transform: rotate(180deg);
+}
+.guia-misa .opcional .ico {
+  width: 17px;
+}
+.guia-misa button.eleccion-guia {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 760;
+  font-size: 1rem;
+  padding: 15px 16px;
+  width: 100%;
+  margin: 1.3rem 0;
+  text-align: left;
+  line-height: 1.45;
+  border-radius: 15px;
+  background: var(--banner);
+  border: 1px solid var(--line2);
+}
+.guia-misa .eleccion-guia small {
+  font-weight: 610;
+  margin: 0 0 3px;
+  color: var(--accent);
+}
+.guia-misa .dar-gracias,
+.terminar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  margin: 24px auto 0;
+  max-width: 400px;
+}
+.dar-gracias {
+  color: var(--accent);
+  font-weight: 730;
+}
+.barra-guia {
+  position: fixed;
+  z-index: 23;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  gap: clamp(3px, 1.5vw, 16px);
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  padding: 7px var(--side-safe) calc(7px + var(--bottom));
+}
+.barra-guia button:not(.btn, .tool, .iniciar-guia) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 clamp(12px, 3.55vw, 15px) / 1.3 var(--fu);
+  gap: 6px;
+  min-height: 44px;
+  border-radius: 14px;
+  padding: 0 clamp(6px, 2.4vw, 16px);
+}
+.barra-guia button span {
+  font: 400 18px/1 var(--fm);
+  color: var(--accent);
+}
+.barra-guia button[aria-pressed='true']:not(.btn, .tool, .iniciar-guia) {
+  background: var(--tint);
+  color: var(--accent);
+}
+.barra-guia .ico {
+  width: 18px;
+  height: 18px;
+}
+html.misa body:has(.barra-guia) .vbar {
+  bottom: calc(68px + var(--bottom));
+}
+body:has(.vbar:not([hidden])) #p-guia {
+  padding-bottom: calc(160px + var(--bottom));
+}
+.momentos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 5px 0 12px;
+}
+.momentos button:not(.btn, .tool, .iniciar-guia) {
+  background: var(--banner);
+  color: var(--ink);
+  font: 670 14px/1.27 var(--fu);
+  border-radius: 11px;
+  padding: 10px 6px;
+  min-height: 46px;
+}
+@media (max-width: 355px) {
+  .portada-misal .accesos {
+    grid-template-columns: 1.22fr 1fr;
+  }
+  .portada-misal .accesos .ico {
+    width: 15px;
+  }
+  .cab-dia .ttl {
+    font-size: 23px;
+  }
+  .mes-dias .ico {
+    right: 1px;
+    width: 9px;
+  }
+  .botones-mes .btn {
+    font-size: 13px;
+  }
+  .barra-guia button:not(.btn, .tool, .iniciar-guia) {
+    padding: 0 6px;
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .detalle-dia,
+  .guia-misa .pista,
+  .lista-pf {
+    animation: mostrar-guia 0.2s ease-out;
+  }
+  .barra-guia button,
+  .opcional .ico,
+  .mensual button,
+  .momentos button {
+    transition:
+      background 0.16s ease,
+      color 0.16s ease,
+      transform 0.15s ease;
+  }
+  @keyframes mostrar-guia {
+    from {
+      opacity: 0.55;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

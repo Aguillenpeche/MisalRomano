@@ -46,7 +46,9 @@ function atTop(points: HTMLElement[]) {
 
 function point({ key, day }: Route, points: HTMLElement[]): Position {
   const node = atTop(points);
-  let title = key === 'lecturas' ? formatDate(day) : book.chapters[key]?.title;
+  const title =
+    key === 'guia' ? 'Santa Misa' : key === 'lecturas' ? formatDate(day) : book.chapters[key]?.title;
+  const dated = key === 'guia' || key === 'c03';
   let h = node?.closest('.lx,.pref')?.querySelector('h2') ?? (node?.matches('h2') ? node : null);
   if (node && !h)
     for (const e of page().querySelectorAll<HTMLElement>('h2[id]'))
@@ -55,7 +57,9 @@ function point({ key, day }: Route, points: HTMLElement[]): Position {
   const text = node === h ? '' : plain(node?.textContent);
   return {
     label: extra && extra !== title ? title + ' · ' + extra : title,
-    href: key + (node?.id ? '/' + node.id : key === 'lecturas' ? '/' + day : ''),
+    href: dated
+      ? key + '/' + day + (node?.id ? '--' + node.id : '')
+      : key + (node?.id ? '/' + node.id : key === 'lecturas' ? '/' + day : ''),
     snippet: text.length > 110 ? text.slice(0, 110) + '…' : text,
   };
 }
@@ -66,13 +70,13 @@ function trackSections() {
   const links = Array.from(nav?.querySelectorAll('a') || []);
   const targets = links.map((a) => document.getElementById(a.hash.split('/').pop()!));
   const btn = document.getElementById('focus')!;
-  btn.classList.remove('retraido');
+  btn?.classList.remove('retraido');
   let lastY = scrollY,
     selected = -1;
   return () => {
     const dy = scrollY - lastY;
     if (Math.abs(dy) > 6 || scrollY < 30) {
-      btn.classList.toggle(
+      btn?.classList.toggle(
         'retraido',
         dy > 0 && scrollY > 95 && scrollY + innerHeight < document.documentElement.scrollHeight - 60,
       );
@@ -117,23 +121,45 @@ export function useNavigation(today: string, daily: unknown, source: string, onL
       ? [previous, 'Volver']
       : route.back;
   const title = key === 'lecturas' && day !== today ? 'Lecturas' : route.t;
-  const getPoint = () => point(current, points.current);
+  const dated = ['guia', 'lecturas', 'c03'].includes(key);
+  const address = dated ? key + day : key;
+  const getPoints = () => (key === 'guia' ? nodes() : points.current);
+  const getPoint = () => point(current, getPoints());
   function save() {
-    if (reading && points.current.length) {
+    if (reading && getPoints().length) {
       last.current = { ...getPoint(), dia: today };
       keep('ultima', last.current);
+      if (key === 'guia' && !page()?.hasAttribute('data-final')) {
+        const node = atTop(getPoints());
+        keep('punto-misa', {
+          dia: today,
+          fecha: day,
+          href: last.current.href,
+          top: node?.getBoundingClientRect().top ?? 0,
+          width: innerWidth,
+          scroll: scrollY,
+        });
+      }
     }
-    positions.set(key, scrollY);
+    positions.set(address, scrollY);
     history.replaceState({ ...history.state, top: scrollY }, '', location.href);
   }
   function go(path: string, mode: Exclude<Mode, 'first'> = 'forward') {
+    if (
+      key === 'c03' &&
+      day !== today &&
+      path.startsWith('c03/') &&
+      !path.includes('--') &&
+      !/^c03\/\d/.test(path)
+    )
+      path = 'c03/' + day + '--' + path.slice(4);
     if (!/^[a-z0-9/-]+$/i.test(path) || !Object.hasOwn(routes, path.split('/')[0])) return;
     motion.cancel();
     motion.clearSelection();
     save();
     onLeave();
     const target = parseRoute(path, today);
-    const same = target.key === key && (key !== 'lecturas' || target.day === day);
+    const same = target.key === key && (!dated || target.day === day);
     if (!same) history.pushState({ from: key }, '', '#' + path);
     else history.replaceState({ ...history.state, top: null }, '', '#' + path);
     if (same) {
@@ -243,9 +269,8 @@ export function useNavigation(today: string, daily: unknown, source: string, onL
       window.removeEventListener('touchcancel', cancel);
     };
   }, []);
-  const address = key === 'lecturas' ? key + day : key;
-  const content = key === 'lecturas' ? daily : null;
-  const edition = key === 'lecturas' ? source : null;
+  const content = key === 'lecturas' || key === 'guia' ? daily : null;
+  const edition = key === 'lecturas' || key === 'guia' ? source : null;
   const lastVisit = useRef<typeof visit | null>(null);
   const previousPage = useRef('');
   useLayoutEffect(() => {
@@ -263,8 +288,42 @@ export function useNavigation(today: string, daily: unknown, source: string, onL
     let cancelled = false;
     if (!same || visit.mode === 'back' || lastVisit.current === visit) {
       const target = anchor ? document.getElementById(anchor) : null;
+      const resume =
+        key === 'guia' && !same && visit.mode !== 'back'
+          ? read<{
+              dia: string;
+              fecha: string;
+              href: string;
+              top: number;
+              width: number;
+              scroll: number;
+            } | null>('punto-misa', null)
+          : null;
+      const resumeId = resume?.href?.split('--')[1];
+      const savedNode = resumeId ? document.getElementById(resumeId) : null;
       if (!same && visit.top != null) window.scrollTo(0, visit.top);
-      else if (target && section.contains(target)) {
+      else if (
+        resume &&
+        resume.dia === today &&
+        resume.fecha === day &&
+        (visit.mode === 'first' || !anchor || resumeId === anchor) &&
+        (savedNode || !resumeId)
+      ) {
+        const restore = () => {
+          if (savedNode)
+            window.scrollBy(
+              0,
+              savedNode.getBoundingClientRect().top -
+                (resume.width === innerWidth ? resume.top : bar().offsetHeight + 14),
+            );
+          else window.scrollTo(0, resume.scroll);
+        };
+        restore();
+        const y = scrollY;
+        void document.fonts.ready.then(() => {
+          if (!cancelled && Math.abs(scrollY - y) < 2) restore();
+        });
+      } else if (target && section.contains(target)) {
         scrollInto(target, same);
         if (visit.mode === 'first' && !same) {
           const initial = scrollY;
@@ -309,5 +368,5 @@ export function useNavigation(today: string, daily: unknown, source: string, onL
       window.removeEventListener('resize', scroll);
     };
   }, [address, visit, content, title, edition]);
-  return { current, title, back, follow, go, last, point: getPoint, top: () => atTop(points.current) };
+  return { current, title, back, follow, go, last, point: getPoint, top: () => atTop(getPoints()) };
 }

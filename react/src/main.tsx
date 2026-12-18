@@ -4,6 +4,9 @@ import './misal.css';
 import './movil.css';
 import './react.css';
 import './copias.css';
+import './guiada.css';
+import { Guiada } from './ui/Guiada';
+import { referido } from './guia';
 import { Copias } from './Copias.jsx';
 import { copiasMisal } from './copiasMisal.js';
 import { colores, fondoEfectivo, fondoGuardado } from './fondo';
@@ -28,7 +31,8 @@ import { useNavigation } from './navegacion';
 import { Ajustes, Cabecera, Navegacion } from './ui/barras';
 import { Capitulo, Lecturas, Portada } from './ui/paginas';
 import { Button, LinkRow } from './ui/elementos';
-import { CalendarioLecturas, Preparar, Buscar, Indice, Marcadores, Dialogo } from './ui/dialogos';
+import { Mes } from './ui/Mes';
+import { Preparar, Buscar, Indice, Marcadores, Dialogo } from './ui/dialogos';
 import { useVoice, Reproductor, VozAvanzada } from './ui/voz';
 import { Instalar, useInstall } from './ui/instalar';
 import { version } from '../package.json';
@@ -81,7 +85,7 @@ if (guardados.theme && guardados.theme !== theme) keep('ajustes', { ...guardados
 function App() {
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [panel, setPanel] = useState(false);
-  const [focus, setFocus] = useState(false);
+  const [simpleFocus, setFocus] = useState(false);
   const [message, setMessage] = useState('');
   const [prefs, setPrefs] = useState<Prefs>(() => ({ ...defaults, ...guardados, theme }));
   const [marks, setMarks] = useState<Position[]>(() => read('marcas', []));
@@ -112,14 +116,20 @@ function App() {
     close();
     voice.player.stop();
   });
-  const [copias] = useState(() => copiasMisal(prefix, defaults, now,
-    (d: { ajustes: Prefs; marcas: Position[]; preparacion: Plan; ultima: Position | null }) => {
-      voice.player.stop();
-      setPrefs(d.ajustes);
-      setMarks(d.marcas);
-      setPrepared(d.preparacion);
-      nav.last.current = d.ultima;
-    }));
+  const [copias] = useState(() =>
+    copiasMisal(
+      prefix,
+      defaults,
+      now,
+      (d: { ajustes: Prefs; marcas: Position[]; preparacion: Plan; ultima: Position | null }) => {
+        voice.player.stop();
+        setPrefs(d.ajustes);
+        setMarks(d.marcas);
+        setPrepared(d.preparacion);
+        nav.last.current = d.ultima;
+      },
+    ),
+  );
   useEffect(() => {
     const limpiar = copias.iniciar();
     window.addEventListener('misal-guardado', copias.automatica);
@@ -129,14 +139,19 @@ function App() {
     };
   }, [copias]);
   const { key, day, route, reading } = nav.current;
+  const guided = key === 'guia';
+  const focus = guided || (simpleFocus && key !== 'index');
+  useLayoutEffect(() => {
+    if (key === 'index' || guided) setFocus(false);
+  }, [key]);
   const daily = preferred(days, day, prefs.source);
   // Manda el calendario de la Conferencia Episcopal Española; sin él, el título que traen
   // las lecturas y, si tampoco lo hay, el del calendario calculado.
-  const liturgia = diaLiturgico(today);
+  const liturgia = diaLiturgico(day);
   const subtitle =
     liturgia.fuente === 'cee'
       ? liturgia.titulo
-      : preferred(days, today, prefs.source)?.titulo || liturgia.titulo;
+      : preferred(days, day, prefs.source)?.titulo || liturgia.titulo;
   const position = dialog === 'more' && reading ? nav.point() : null;
   const saved = marks.some((item) => item.href === position?.href);
   const anchor = useRef<{ node: HTMLElement; top: number } | null>(null);
@@ -192,8 +207,7 @@ function App() {
     close();
     const stored = keep('preparacion', value);
     if (begin) {
-      setFocus(true);
-      nav.go('c02');
+      nav.go(referido(today));
     }
     if (!stored) notify('Sin espacio para guardar la preparación.');
     else if (!begin) notify('Accesos guardados para hoy.');
@@ -205,14 +219,29 @@ function App() {
   function toggleMark() {
     if (!position) return;
     close();
-    const ok = store(
-      saved ? marks.filter((item) => item.href !== position.href) : [position, ...marks],
-    );
+    const ok = store(saved ? marks.filter((item) => item.href !== position.href) : [position, ...marks]);
     notify(
       !ok ? 'No se ha podido guardar el cambio.' : saved ? 'Marcador eliminado' : 'Marcador guardado',
     );
   }
   const toggleFocus = () => {
+    if (!focus && !liturgia.sinMisa && /^(c0[2-6]|lecturas)$/.test(key)) {
+      const punto = nav.top();
+      const destino = key === 'lecturas' ? punto?.closest('.lx')?.id || 'lecturas' : punto?.id;
+      const secciones: Record<string, string> = {
+        c02: 'ritos',
+        c03: 'lecturas',
+        c04: 'ofertorio',
+        c05: 'padrenuestro',
+        c06: 'conclusion',
+      };
+      const id =
+        destino && key === 'c03' && /^c03-h[123]$|^t-c03-([0-9]|1[0-9]|2[0-7])$/.test(destino)
+          ? 'lecturas'
+          : destino;
+      nav.go(referido(day, id || secciones[key]));
+      return;
+    }
     setFocus(!focus);
     notify(
       focus
@@ -226,9 +255,9 @@ function App() {
     if (voice.player.active() && !id) voice.player.pause();
     else voice.player.play(id);
   }
-  const reload = () => {
+  const reload = (fecha = day) => {
     notify('');
-    void refresh(true);
+    void refresh(true, fecha, prefs.source);
   };
   async function buscarVersion() {
     close();
@@ -261,7 +290,7 @@ function App() {
         <Button action={() => open('saved')} icon="bookmark">
           Marcadores
         </Button>
-        <Button action={() => open('jump')} icon="list">
+        <Button action={() => open(guided ? 'momentos' : 'jump')} icon="list">
           Índice de la Misa
         </Button>
         {reading && audio && (key !== 'lecturas' || daily) && (
@@ -298,7 +327,12 @@ function App() {
       case 'more':
         return menu();
       case 'copias':
-        return <Copias servicio={copias} contenido="Cada día que uses el Misal, la copia se actualizará al guardar marcadores, ajustes, la preparación de la Misa o la última posición de lectura." />;
+        return (
+          <Copias
+            servicio={copias}
+            contenido="Cada día que uses el Misal, la copia se actualizará al guardar marcadores, ajustes, la preparación de la Misa o la última posición de lectura."
+          />
+        );
       case 'saved':
         return (
           <Marcadores
@@ -311,7 +345,8 @@ function App() {
         return <Indice plan={plan} title={nav.title} open={open} />;
       case 'calendar':
         return (
-          <CalendarioLecturas
+          <Mes
+            message={message}
             current={day}
             today={today}
             days={days}
@@ -322,7 +357,7 @@ function App() {
           />
         );
       case 'plan':
-        return <Preparar subtitle={subtitle} plan={plan} save={savePlan} />;
+        return <Preparar subtitle={diaLiturgico(today).titulo} plan={plan} save={savePlan} />;
       case 'advanced':
         return <VozAvanzada prefs={prefs} change={change} voice={voice} close={close} />;
       case 'search':
@@ -330,9 +365,7 @@ function App() {
       case 'screen':
         return (
           <>
-            <p className="lead">
-              Desliza dos dedos hacia abajo desde el borde superior de la pantalla.
-            </p>
+            <p className="lead">Desliza dos dedos hacia abajo desde el borde superior de la pantalla.</p>
             <article className="texto-voz" lang="es-ES">
               {voice.screen.paragraphs.map((t, i) => (
                 <p key={i}>{t}</p>
@@ -366,7 +399,7 @@ function App() {
       </Presencia>
       <main id="contenido" tabIndex={-1}>
         <section
-          key={key === 'lecturas' ? day + '-' + prefs.source : key}
+          key={['lecturas', 'c03', 'guia'].includes(key) ? key + day : key}
           id={'p-' + key}
           data-key={key}
           className={'pg on ' + (key === 'index' ? 'home' : reading ? 'chapter' : '')}
@@ -379,6 +412,21 @@ function App() {
               open={open}
               installed={app.installed}
               last={nav.last.current}
+            />
+          ) : guided ? (
+            <Guiada
+              date={day}
+              today={today}
+              liturgia={liturgia}
+              daily={daily}
+              plan={plan}
+              loading={loading}
+              refresh={() => reload()}
+              go={nav.go}
+              stop={() => voice.player.stop()}
+              openIndex={dialog === 'momentos'}
+              open={() => open('momentos')}
+              close={close}
             />
           ) : key === 'lecturas' ? (
             <Lecturas
@@ -395,24 +443,33 @@ function App() {
               refresh={reload}
             />
           ) : (
-            <Capitulo id={key} plan={plan} subtitle={subtitle || formatDate(today)} liturgia={liturgia} />
+            <Capitulo
+              id={key}
+              fecha={day !== today ? day : undefined}
+              plan={plan}
+              subtitle={subtitle || formatDate(today)}
+              liturgia={liturgia}
+            />
           )}
         </section>
       </main>
-      <Navegacion home={key === 'index'} current={route.cur} focus={focus} toggle={toggleFocus} />
+      {!guided && (
+        <Navegacion
+          day={day !== today && key === 'c03' ? day : undefined}
+          home={key === 'index'}
+          current={route.cur}
+          focus={focus}
+          toggle={toggleFocus}
+        />
+      )}
       <Reproductor voice={voice} />
       <div className="emaviso" role="status" aria-live="polite" id="aviso">
         {dialog !== 'calendar' && message}
       </div>
       <Presencia>
-        {dialog && (
+        {dialog && dialog !== 'momentos' && (
           <Dialogo name={dialog} close={close}>
             {content()}
-            {dialog === 'calendar' && (
-              <div className="emaviso" role="status">
-                {message}
-              </div>
-            )}
           </Dialogo>
         )}
       </Presencia>

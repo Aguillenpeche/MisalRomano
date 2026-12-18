@@ -70,3 +70,18 @@ export function psalm(lines) {
   }
   return out;
 }
+
+// La respuesta de red puede ser válida, pero contener solo otras fechas.
+export function resultadoLecturas(recibidas, guardadas, fecha, fuente) {
+  const fechaVisible = fecha.split('-').reverse().join('/');
+  const texto = chooseDay(recibidas, fecha, fuente);
+  if (!texto)
+    return chooseDay(guardadas, fecha, fuente)
+      ? 'Se conserva la copia del ' + fechaVisible + '. No se han recibido textos nuevos.'
+      : 'Las lecturas del ' + fechaVisible + ' aún no están disponibles.';
+  if (!texto.lecturas.some((l) => /evangelio/i.test(l.tipo)) || texto.lecturas.length < 2)
+    return 'Las lecturas del ' + fechaVisible + ' están incompletas.';
+  if (fuente === 'mcd' && texto !== recibidas[fecha].mcd)
+    return 'Para el ' + fechaVisible + ' solo se ha recibido Ciudad Redonda.';
+  return 'Lecturas del ' + fechaVisible + ' actualizadas.';
+}

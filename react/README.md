@@ -8,6 +8,14 @@ El Misal funciona como aplicación web instalable en el móvil. En iPhone, abre 
 
 En **Aa → Fondo**, elige **Blanco**, **Claro** (marfil) o **Noche**. Al abrir la aplicación aparece el logotipo sobre blanco. La portada lo sustituye en cuanto está lista, sin temporizador, con el fondo elegido. Quienes usaban Azul pasan a Blanco y las demás preferencias se conservan.
 
+## Seguir la Santa Misa
+
+Pulsa **Seguir la Santa Misa** para entrar en la guía. **Índice** lleva a un momento de la celebración y **Respuestas** alterna entre el texto completo y las intervenciones de los fieles. **Salir** guarda la posición en el dispositivo para ese día. **Terminar la Misa** permite empezar de nuevo.
+
+La guía intercala las lecturas disponibles en la liturgia de la Palabra. Tras el Evangelio continúa con la homilía. El Gloria y el Credo se pueden mostrar u ocultar. La elección de la plegaria es manual. En **Preparar la Misa** y **Prefacios** se puede buscar por título, celebración o palabras del texto. La preparación se guarda para hoy.
+
+Toca la fecha para abrir el calendario. Cada marca de color indica el color litúrgico. La marca de verificación señala las lecturas guardadas en el dispositivo. **Celebraciones** abre la lista del mes. El calendario de la CEE incluido cubre del 29 de noviembre de 2026 al 31 de diciembre de 2027. Fuera de ese intervalo se muestra el calendario calculado, que puede omitir memorias y fiestas locales.
+
 ## Qué comparte con el Misal original
 
 - Las nuevas instalaciones usan **Misa de cada día**. Puedes elegir **Ciudad Redonda** en **Aa → Lecturas**. Si falta la edición elegida para una fecha, se muestra la disponible sin cambiar tu preferencia.

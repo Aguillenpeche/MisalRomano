@@ -6,7 +6,8 @@ import { fullDate, fold, plain } from './lectura/utilidades.js';
 import { SCREEN_READER } from './lectura/voz.js';
 
 export type NodeData =
-  string | [string, { id?: string; className?: string; [key: string]: unknown }, NodeData[]];
+  | string
+  | [string, { id?: string; className?: string; [key: string]: unknown }, NodeData[]];
 export type Page = { title: string; body: NodeData[] };
 export type Link = { label: string; href: string };
 export type Position = Link & { snippet?: string; dia?: string };
@@ -25,7 +26,19 @@ export type Prefs = {
   source: 'cr' | 'mcd';
 };
 export type DialogName =
-  'more' | 'copias' | 'calendar' | 'search' | 'plan' | 'saved' | 'advanced' | 'screen' | 'install' | 'jump';
+  | 'elegirPF'
+  | 'elegirPE'
+  | 'momentos'
+  | 'more'
+  | 'copias'
+  | 'calendar'
+  | 'search'
+  | 'plan'
+  | 'saved'
+  | 'advanced'
+  | 'screen'
+  | 'install'
+  | 'jump';
 export const book: {
   chapters: Record<string, Page>;
   prefaces: Link[];
@@ -34,10 +47,12 @@ export const book: {
 } = JSON.parse(rawBook);
 export const routes: Record<string, { t: string; cur: string; back: string[] | null }> = routeInfo;
 export function parseRoute(hash: string, today: string) {
-  const [name, anchor = ''] = hash.replace(/^#/, '').split('/');
+  const [name, fragment = ''] = hash.replace(/^#/, '').split('/');
   const key = Object.hasOwn(routes, name) ? name : 'index';
-  const date = anchor.match(/\d{4}-\d\d-\d\d/)?.[0];
-  const day = key === 'lecturas' && date && fullDate(date) ? date : today;
+  const dated = /^(guia|c03)$/.test(key) && /^(\d{4}-\d\d-\d\d)(?:--|$)/.test(fragment);
+  const anchor = dated ? fragment.slice(12) : fragment;
+  const date = fragment.match(/\d{4}-\d\d-\d\d/)?.[0];
+  const day = (dated || key === 'lecturas') && date && fullDate(date) ? date : today;
   const legacy = key === 'lecturas' && /^lx\d+$/.test(anchor);
   const target = legacy
     ? 'l-' + day + '-' + (Number(anchor.slice(2)) - 1)
@@ -49,7 +64,7 @@ export function parseRoute(hash: string, today: string) {
     anchor: target,
     day,
     route: routes[key],
-    reading: key === 'lecturas' || /^(c|pe|pf)\d\d$/.test(key),
+    reading: key === 'guia' || key === 'lecturas' || /^(c|pe|pf)\d\d$/.test(key),
   };
 }
 export type Route = ReturnType<typeof parseRoute>;
@@ -66,15 +81,15 @@ export function keep(key: string, value: unknown) {
     const texto = JSON.stringify(value);
     if (localStorage.getItem(prefix + key) === texto) return true;
     localStorage.setItem(prefix + key, texto);
-    if (key !== 'dias') window.dispatchEvent(new Event('misal-guardado'));
+    if (['ajustes', 'marcas', 'ultima', 'preparacion'].includes(key))
+      window.dispatchEvent(new Event('misal-guardado'));
     return true;
   } catch {
     return false;
   }
 }
 export const apple =
-  /iPad/.test(navigator.userAgent) ||
-  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
     ? 'iPad'
     : /iPhone|iPod/.test(navigator.userAgent)
       ? 'iPhone'

@@ -66,7 +66,7 @@ const home = Array.from(document.querySelectorAll('#p-index .list a.row'), (n) =
   };
 });
 for (const [key, route] of Object.entries(routeInfo)) {
-  if (key === 'lecturas' || key === 'index') continue;
+  if (key === 'lecturas' || key === 'index' || key === 'guia') continue;
   const page = document.getElementById('p-' + key);
   if (!page) throw Error('Falta el capítulo ' + key);
   const title =
