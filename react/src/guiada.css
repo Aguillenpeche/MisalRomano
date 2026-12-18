@@ -127,6 +127,19 @@ html .home .hero.portada-misal {
 .iniciar-guia .ico:first-child {
   color: #f5ca7f;
 }
+/* botón dorado, a juego con la luz de la portada */
+.portada-misal .iniciar-guia {
+  background: linear-gradient(180deg, #f3cd7c, #e0ae52);
+  color: #1b2436;
+  box-shadow: 0 4px 14px #c9952f40, inset 0 1px 0 #fff4d4;
+}
+.portada-misal .iniciar-guia .ico {
+  color: #1b2436;
+}
+html.noche .portada-misal .iniciar-guia {
+  background: linear-gradient(180deg, #e7c174, #cf9d45);
+  color: #141b28;
+}
 .iniciar-guia .ico:last-child {
   width: 17px;
 }
