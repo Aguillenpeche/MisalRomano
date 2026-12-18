@@ -9,7 +9,7 @@ import {
   type Verse,
   type Position,
 } from '../modelo';
-import { nombreColor, type DiaLiturgico } from '../calendario';
+import { coloresMuestra, diaLiturgico, nombreColor, type DiaLiturgico } from '../calendario';
 import { adjacent, formatDate } from '../lectura/utilidades.js';
 import { psalm } from '../lectura/lecturas.js';
 import { Icon, Tool, Shortcut, Button } from './elementos';
@@ -51,9 +51,18 @@ export function Portada({
         <div className="celebracion">
           <h1 className="ttl">La Santa Misa</h1>
           <p id="celebracion-hoy">{subtitle}</p>
+          {liturgia.opciones?.map((x) => (
+            <p key={x.t} className="opcion-dia">
+              o {x.t} <span>({x.r})</span>
+            </p>
+          ))}
           <p className="color-dia">
-            <span className={'muestra ' + liturgia.color} aria-hidden="true" />
-            Color litúrgico: {nombreColor[liturgia.color].toLowerCase()}
+            <span className="muestra" aria-hidden="true">
+              {coloresMuestra(liturgia.color).map((c) => (
+                <span key={c} className={c} />
+              ))}
+            </span>
+            Color litúrgico: {nombreColor(liturgia.color)}
           </p>
         </div>
         <div className="accesos">
@@ -236,7 +245,20 @@ export function Lecturas({
               ? 'Buscando lecturas…'
               : 'No hay lecturas guardadas para esta fecha. Puedes elegir otro día o volver a intentarlo con conexión.'}
           </p>
-        ) : (
+        ) : null}
+        {!day && !loading && diaLiturgico(date).citas && (
+          <section className="citas-dia">
+            <h2>Lecturas de este día</h2>
+            <p className="cel">{diaLiturgico(date).titulo}</p>
+            <ul>
+              {diaLiturgico(date).citas!.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+            <p className="nota">Según el Calendario Litúrgico-Pastoral de la Conferencia Episcopal Española.</p>
+          </section>
+        )}
+        {day && (
           <>
             {(source === 'mcd') !== mcd && (
               <p className="intro">Para este día se muestra la versión disponible de {origin}.</p>

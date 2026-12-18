@@ -129,9 +129,13 @@ function App() {
   }, [copias]);
   const { key, day, route, reading } = nav.current;
   const daily = preferred(days, day, prefs.source);
-  // El título que traen las lecturas manda; si no hay, el del calendario calculado.
+  // Manda el calendario de la Conferencia Episcopal Española; sin él, el título que traen
+  // las lecturas y, si tampoco lo hay, el del calendario calculado.
   const liturgia = diaLiturgico(today);
-  const subtitle = preferred(days, today, prefs.source)?.titulo || liturgia.titulo;
+  const subtitle =
+    liturgia.fuente === 'cee'
+      ? liturgia.titulo
+      : preferred(days, today, prefs.source)?.titulo || liturgia.titulo;
   const position = dialog === 'more' && reading ? nav.point() : null;
   const saved = marks.some((item) => item.href === position?.href);
   const anchor = useRef<{ node: HTMLElement; top: number } | null>(null);

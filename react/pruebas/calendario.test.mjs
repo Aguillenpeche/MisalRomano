@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildSync } from 'esbuild';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -15,7 +15,7 @@ const salida = buildSync({
 });
 const archivo = join(mkdtempSync(join(tmpdir(), 'calendario-')), 'calendario.mjs');
 writeFileSync(archivo, salida.outputFiles[0].text);
-const { diaLiturgico, pascua } = await import(pathToFileURL(archivo).href);
+const { diaLiturgico, pascua, calcular } = await import(pathToFileURL(archivo).href);
 
 const dia = (f) => diaLiturgico(f);
 
@@ -29,9 +29,9 @@ test('la fecha de Pascua coincide con las conocidas', () => {
 
 test('Adviento: ferias privilegiadas desde el 17 de diciembre y el prefacio que toca', () => {
   assert.equal(dia('2026-11-29').titulo, 'Domingo I de Adviento');
-  assert.equal(dia('2026-12-13').color, 'rosa');
+  assert.equal(dia('2026-12-13').color, 'morado o rosa');
   assert.equal(dia('2026-12-16').prefacios[0], 'pf01/pf-adv1');
-  assert.equal(dia('2026-12-18').titulo, 'Feria privilegiada de Adviento: 18 de diciembre');
+  assert.equal(dia('2026-12-18').titulo, 'Viernes de la semana III de Adviento');
   assert.equal(dia('2026-12-18').prefacios[0], 'pf01/pf-adv2');
 });
 
@@ -69,4 +69,24 @@ test('calendario propio de España y tiempo ordinario', () => {
   assert.equal(dia('2026-10-12').prefacios[0], 'pf13/pf-pilar');
   assert.equal(dia('2026-11-22').titulo, 'Nuestro Señor Jesucristo, Rey del Universo');
   assert.equal(dia('2026-11-23').titulo, 'Lunes de la semana XXXIV del tiempo ordinario');
+});
+
+test('para 2026-2027 manda el calendario de la Conferencia Episcopal Española', () => {
+  assert.equal(dia('2026-12-03').titulo, 'San Francisco Javier, presbítero');
+  assert.equal(dia('2026-12-03').color, 'blanco');
+  assert.equal(dia('2026-12-08').color, 'blanco o azul');
+  assert.equal(dia('2026-12-04').opciones[0].r, 'memoria libre');
+  assert.deepEqual(dia('2026-12-01').citas, ['Is 11, 1-10', 'Sal 71', 'Lc 10, 21-24']);
+  assert.equal(dia('2027-04-26').titulo, 'San Isidoro, obispo y doctor de la Iglesia');
+  assert.equal(dia('2027-10-15').prefacios[0], 'pf14/pf-virg');
+  assert.equal(dia('2028-12-03').fuente, 'calculo');
+});
+
+test('el cálculo coincide con el calendario oficial en domingos, solemnidades y colores del tiempo', () => {
+  const oficial = JSON.parse(readFileSync(new URL('../src/generado/calendario-cee.json', import.meta.url)));
+  for (const [f, o] of Object.entries(oficial)) {
+    if (f > '2027-11-27') continue;
+    const c = calcular(f);
+    if (!o.t && o.c && !o.c.includes(' o ')) assert.equal(c.color, o.c, f);
+  }
 });

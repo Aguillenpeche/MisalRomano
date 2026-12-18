@@ -9,16 +9,26 @@
 //   la Epifanía el 6 de enero, Santiago es solemnidad y la Virgen del Pilar, fiesta.
 // - Fecha de Pascua: algoritmo de Meeus/Jones/Butcher para el calendario gregoriano.
 //
-// No incluye las memorias de los santos ni las fiestas propias de cada diócesis o
-// parroquia. Por eso, si las lecturas descargadas traen el título del día, la app
-// muestra ese título y este cálculo queda como respaldo.
+// Para los años que tenemos, manda el Calendario Litúrgico-Pastoral de la Conferencia
+// Episcopal Española (memorias, fiestas de España, color, prefacio y citas de las
+// lecturas), extraído con scripts/calendario-cee.py. El cálculo cubre los demás años.
+// No incluye las fiestas propias de cada diócesis o parroquia.
+import oficial from './generado/calendario-cee.json';
 
 export type Color = 'morado' | 'blanco' | 'rojo' | 'verde' | 'rosa';
 export type Tiempo = 'adviento' | 'navidad' | 'cuaresma' | 'triduo' | 'pascua' | 'ordinario';
+type Oficial = { c: string; t?: string; r?: string; o?: { t: string; r: string }[]; p?: string[]; l?: string[] };
+const cee = oficial as Record<string, Oficial>;
 export type DiaLiturgico = {
   titulo: string;
   tiempo: Tiempo;
-  color: Color;
+  // Puede traer dos colores, como «morado o rosa» o «blanco o azul».
+  color: Color | string;
+  // Memorias libres y conmemoraciones que se pueden celebrar ese día.
+  opciones?: { t: string; r: string }[];
+  // Citas de las lecturas según el calendario de la CEE.
+  citas?: string[];
+  fuente?: 'cee' | 'calculo';
   // Prefacios del libro propuestos para el día, del más habitual al alternativo.
   prefacios: string[];
   // El Viernes Santo no se celebra la Misa.
@@ -156,7 +166,7 @@ function delTiempo(t: number): DiaLiturgico & { privilegiado: boolean; domingo: 
       return { ...base, privilegiado: true, titulo: 'Domingo ' + romano(n) + ' de Adviento', tiempo: 'adviento',
         color: n === 3 ? 'rosa' : 'morado', prefacios };
     if (segunda)
-      return { ...base, privilegiado: true, titulo: 'Feria privilegiada de Adviento: ' + fecha + ' de diciembre',
+      return { ...base, privilegiado: true, titulo: nombre + ' de la semana ' + romano(n) + ' de Adviento',
         tiempo: 'adviento', color: 'morado', prefacios };
     return { ...base, titulo: nombre + ' de la semana ' + romano(n) + ' de Adviento', tiempo: 'adviento', color: 'morado', prefacios };
   }
@@ -267,6 +277,24 @@ function joseAnticipado(t: number) {
 }
 
 export function diaLiturgico(fecha: string): DiaLiturgico {
+  const calculo = calcular(fecha);
+  const o = cee[fecha];
+  if (!o) return { ...calculo, fuente: 'calculo' };
+  // Si el cálculo solo da la feria o el domingo del tiempo, el calendario oficial pone el santo o la fiesta.
+  const generico = /semana|tiempo de Navidad|Octava de Navidad|después de la Epifanía/.test(calculo.titulo);
+  const celebra = Boolean(o.t && generico);
+  return {
+    ...calculo,
+    titulo: celebra ? o.t! : calculo.titulo,
+    color: o.c || calculo.color,
+    prefacios: o.p && (celebra || generico) ? o.p : calculo.prefacios,
+    ...(o.o?.length ? { opciones: o.o } : {}),
+    ...(o.l?.length ? { citas: o.l } : {}),
+    fuente: 'cee',
+  };
+}
+
+export function calcular(fecha: string): DiaLiturgico {
   const [y, m, d] = fecha.split('-').map(Number);
   const t = utc(y, m, d);
   if (joseAnticipado(t)) {
@@ -294,13 +322,10 @@ export function diaLiturgico(fecha: string): DiaLiturgico {
   return salida(propio);
 }
 
-export const nombreColor: Record<Color, string> = {
-  morado: 'Morado',
-  blanco: 'Blanco',
-  rojo: 'Rojo',
-  verde: 'Verde',
-  rosa: 'Rosa o morado',
-};
+export const nombreColor = (c: string) => (c === 'rosa' ? 'rosa o morado' : c);
+// Colores de la muestra: el primero y, si hay dos, el segundo en la otra mitad.
+export const coloresMuestra = (c: string) =>
+  (c === 'rosa' ? 'rosa o morado' : c).split(' o ').map((x) => x.trim());
 export const fechaLarga = (fecha: string) => {
   const [, m, d] = fecha.split('-').map(Number);
   return d + ' de ' + meses[m - 1];
