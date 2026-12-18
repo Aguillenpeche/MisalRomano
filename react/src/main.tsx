@@ -6,7 +6,7 @@ import './react.css';
 import './copias.css';
 import { Copias } from './Copias.jsx';
 import { copiasMisal } from './copiasMisal.js';
-import { colores, fondoGuardado } from './fondo';
+import { colores, fondoEfectivo, fondoGuardado } from './fondo';
 import { Presencia } from './transiciones';
 import { createRoot } from 'react-dom/client';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -23,6 +23,7 @@ import {
 } from './modelo';
 import { formatDate, now } from './lectura/utilidades.js';
 import { preferred, useDays } from './dias';
+import { diaLiturgico } from './calendario';
 import { useNavigation } from './navegacion';
 import { Ajustes, Cabecera, Navegacion } from './ui/barras';
 import { Capitulo, Lecturas, Portada } from './ui/paginas';
@@ -59,8 +60,21 @@ function useKeepAwake(active: boolean) {
   }, [active]);
 }
 
+// Sigue en directo el modo claro u oscuro del iPhone, también con la app abierta.
+function useOscuro() {
+  const consulta = window.matchMedia?.('(prefers-color-scheme: dark)');
+  const [oscuro, setOscuro] = useState(() => Boolean(consulta?.matches));
+  useEffect(() => {
+    if (!consulta) return;
+    const cambio = () => setOscuro(consulta.matches);
+    consulta.addEventListener('change', cambio);
+    return () => consulta.removeEventListener('change', cambio);
+  }, [consulta]);
+  return oscuro;
+}
+
 const guardados = read<Partial<Prefs>>('ajustes', {});
-const theme = fondoGuardado(guardados.theme);
+const theme = guardados.theme === undefined ? defaults.theme : fondoGuardado(guardados.theme);
 if (guardados.theme && guardados.theme !== theme) keep('ajustes', { ...guardados, theme });
 
 function App() {
@@ -115,25 +129,29 @@ function App() {
   }, [copias]);
   const { key, day, route, reading } = nav.current;
   const daily = preferred(days, day, prefs.source);
-  const subtitle = preferred(days, today, prefs.source)?.titulo || 'Primera lectura, salmo y Evangelio';
+  // El título que traen las lecturas manda; si no hay, el del calendario calculado.
+  const liturgia = diaLiturgico(today);
+  const subtitle = preferred(days, today, prefs.source)?.titulo || liturgia.titulo;
   const position = dialog === 'more' && reading ? nav.point() : null;
   const saved = marks.some((item) => item.href === position?.href);
   const anchor = useRef<{ node: HTMLElement; top: number } | null>(null);
   useKeepAwake(focus);
+  const oscuro = useOscuro();
+  const fondo = fondoEfectivo(prefs.theme, oscuro);
   useLayoutEffect(() => {
     const root = document.documentElement;
-    for (const id of Object.keys(colores)) root.classList.toggle(id, prefs.theme === id);
+    for (const id of Object.keys(colores)) root.classList.toggle(id, fondo === id);
     root.classList.toggle('just', prefs.align === 'justify');
     root.classList.toggle('misa', focus);
     root.style.setProperty('--fs', String(prefs.scale));
     root.style.setProperty('--tlh', String(prefs.line));
-    document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = colores[prefs.theme];
+    document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = colores[fondo];
     document.querySelector<HTMLMetaElement>('meta[name=color-scheme]')!.content =
-      prefs.theme === 'noche' ? 'dark' : 'light';
+      fondo === 'noche' ? 'dark' : 'light';
     if (anchor.current?.node.isConnected)
       window.scrollBy(0, anchor.current.node.getBoundingClientRect().top - anchor.current.top);
     anchor.current = null;
-  }, [prefs, focus]);
+  }, [prefs, focus, fondo]);
   useEffect(() => {
     const click = (e: PointerEvent) => {
       if (e.target instanceof Element && !e.target.closest('#ajustes,.aa')) setPanel(false);
@@ -332,7 +350,14 @@ function App() {
           className={'pg on ' + (key === 'index' ? 'home' : reading ? 'chapter' : '')}
         >
           {key === 'index' ? (
-            <Portada today={today} subtitle={subtitle} open={open} installed={app.installed} />
+            <Portada
+              today={today}
+              subtitle={subtitle}
+              liturgia={liturgia}
+              open={open}
+              installed={app.installed}
+              last={nav.last.current}
+            />
           ) : key === 'lecturas' ? (
             <Lecturas
               date={day}
@@ -348,7 +373,7 @@ function App() {
               refresh={reload}
             />
           ) : (
-            <Capitulo id={key} plan={plan} subtitle={subtitle || formatDate(today)} />
+            <Capitulo id={key} plan={plan} subtitle={subtitle || formatDate(today)} liturgia={liturgia} />
           )}
         </section>
       </main>

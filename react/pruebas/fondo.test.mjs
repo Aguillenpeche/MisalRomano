@@ -9,6 +9,7 @@ test('Blanco sustituye a Azul y se mantienen Claro y Noche', () => {
     assert.equal(fondoGuardado(id), 'blanco');
   assert.equal(fondoGuardado('claro'), 'claro');
   assert.equal(fondoGuardado('noche'), 'noche');
+  assert.equal(fondoGuardado('auto'), 'auto');
   assert.deepEqual(colores, { blanco: '#ffffff', claro: '#faf6ef', noche: '#0e151f' });
 });
 

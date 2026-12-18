@@ -19,7 +19,7 @@ export function validarMisal(datos) {
   }
   const { theme, align, source, scale, line, rate, voice } = datos.ajustes;
   comprobar(
-    ['blanco', 'claro', 'noche'].includes(theme) &&
+    ['auto', 'blanco', 'claro', 'noche'].includes(theme) &&
       ['left', 'justify'].includes(align) &&
       ['cr', 'mcd'].includes(source) &&
       Number.isFinite(scale) &&

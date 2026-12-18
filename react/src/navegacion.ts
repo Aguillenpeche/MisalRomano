@@ -120,7 +120,7 @@ export function useNavigation(today: string, daily: unknown, source: string, onL
   const getPoint = () => point(current, points.current);
   function save() {
     if (reading && points.current.length) {
-      last.current = getPoint();
+      last.current = { ...getPoint(), dia: today };
       keep('ultima', last.current);
     }
     positions.set(key, scrollY);

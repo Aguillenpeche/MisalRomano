@@ -7,24 +7,34 @@ import {
   type Plan,
   type DialogName,
   type Verse,
+  type Position,
 } from '../modelo';
+import { nombreColor, type DiaLiturgico } from '../calendario';
 import { adjacent, formatDate } from '../lectura/utilidades.js';
 import { psalm } from '../lectura/lecturas.js';
 import { Icon, Tool, Shortcut, Button } from './elementos';
 
 type Open = (name: DialogName) => void;
 
+const etiqueta = (href?: string) => book.prefaces.find((x) => x.href === href)?.label;
+
 export function Portada({
   today,
   subtitle,
+  liturgia,
   open,
   installed,
+  last,
 }: {
   today: string;
   subtitle: string;
+  liturgia: DiaLiturgico;
   open: Open;
   installed: boolean;
+  last: Position | null;
 }) {
+  const prefacio = liturgia.sinMisa ? 'Hoy no se celebra la Misa' : etiqueta(liturgia.prefacios[0]);
+  const seguir = last?.dia === today && !last.href.startsWith('lecturas') ? last : null;
   return (
     <>
       <section className="hero">
@@ -41,6 +51,10 @@ export function Portada({
         <div className="celebracion">
           <h1 className="ttl">La Santa Misa</h1>
           <p id="celebracion-hoy">{subtitle}</p>
+          <p className="color-dia">
+            <span className={'muestra ' + liturgia.color} aria-hidden="true" />
+            Color litúrgico: {nombreColor[liturgia.color].toLowerCase()}
+          </p>
         </div>
         <div className="accesos">
           <a className="lect" href="#lecturas">
@@ -57,8 +71,23 @@ export function Portada({
         <h2 className="lh">La Misa, paso a paso</h2>
         <Tool label="Marcadores" icon="bookmark" action={() => open('saved')} />
       </div>
+      {seguir && (
+        <div className="list contextual seguir">
+          <a className="row" href={'#' + seguir.href}>
+            <span className="t">
+              Seguir donde lo dejaste
+              <small>{seguir.label}</small>
+            </span>
+            <span className="ch" aria-hidden="true">
+              ›
+            </span>
+          </a>
+        </div>
+      )}
       <div className="list">
-        {book.home.map(({ href, number, title, hint }) => (
+        {book.home.map(({ href, number, title, hint: pista }) => {
+          const hint = href === 'prefacios' && prefacio ? 'Hoy: ' + prefacio : pista;
+          return (
           <a key={href} className={number ? 'row' : 'row sub'} href={'#' + href}>
             <span className={number === '✠' ? 'n x' : 'n'}>{number}</span>
             <span className="t">
@@ -69,7 +98,8 @@ export function Portada({
               ›
             </span>
           </a>
-        ))}
+          );
+        })}
       </div>
       {!installed && (
         <p className="inst" id="inst">
@@ -89,11 +119,14 @@ export const Capitulo = memo(function Capitulo({
   id,
   plan,
   subtitle,
+  liturgia,
 }: {
   id: string;
   plan: Plan;
   subtitle: string;
+  liturgia: DiaLiturgico;
 }) {
+  const propuesto = liturgia.sinMisa ? undefined : book.prefaces.find((x) => x.href === liturgia.prefacios[0]);
   function render(node: NodeData, index: number): ReactNode {
     if (typeof node === 'string') return node;
     const [tag, attrs, children] = node;
@@ -111,16 +144,30 @@ export const Capitulo = memo(function Capitulo({
         : attrs.id === 'l05-pe'
           ? book.prayers.find((x) => x.href === plan.pe)
           : undefined;
-    return choice ? (
-      <Fragment key={index}>
-        <Shortcut to={choice.href} title={choice.label} hint="Elección guardada para hoy" />
-        {item}
-      </Fragment>
-    ) : (
-      item
-    );
+    if (choice)
+      return (
+        <Fragment key={index}>
+          <Shortcut to={choice.href} title={choice.label} hint="Elección guardada para hoy" />
+          {item}
+        </Fragment>
+      );
+    if (attrs.id === 'l05-prefacio' && propuesto)
+      return (
+        <Fragment key={index}>
+          <Shortcut to={propuesto.href} title={propuesto.label} hint={'Propuesto para hoy · ' + liturgia.titulo} />
+          {item}
+        </Fragment>
+      );
+    return item;
   }
-  return <>{book.chapters[id].body.map(render)}</>;
+  return (
+    <>
+      {id === 'prefacios' && propuesto && (
+        <Shortcut to={propuesto.href} title={propuesto.label} hint={'Propuesto para hoy · ' + liturgia.titulo} />
+      )}
+      {book.chapters[id].body.map(render)}
+    </>
+  );
 });
 type DailyProps = {
   date: string;
