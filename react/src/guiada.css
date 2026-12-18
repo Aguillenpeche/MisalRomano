@@ -131,7 +131,9 @@ html .home .hero.portada-misal {
 .portada-misal .iniciar-guia {
   background: linear-gradient(180deg, #f3cd7c, #e0ae52);
   color: #1b2436;
-  box-shadow: 0 4px 14px #c9952f40, inset 0 1px 0 #fff4d4;
+  box-shadow:
+    0 4px 14px #c9952f40,
+    inset 0 1px 0 #fff4d4;
 }
 .portada-misal .iniciar-guia .ico {
   color: #1b2436;
@@ -392,6 +394,14 @@ html .home .list .row .n:not(.x) {
   font-size: 13px;
   line-height: 1.38;
 }
+.detalle-dia .color-linea {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.detalle-dia .color-linea .muestra {
+  flex: none;
+}
 .detalle-dia h3 {
   margin: 4px 0 6px;
   font-size: 17px;
@@ -635,7 +645,10 @@ html:not(.just) #p-guia .guia-misa .pueblo {
   word-spacing: normal;
   text-align: left !important;
 }
-html.just #p-guia .guia-misa :is(p.vr, p.tx, p.pueblo, .pueblo p):not(.h4c):not(.cons):not(.verso) {
+html.just
+  #p-guia
+  .guia-misa
+  :is(p.vr, p.tx, p.pueblo, .pueblo p):not(.h4c):not(.cons):not(.verso) {
   text-align: justify;
   -webkit-hyphens: manual;
   hyphens: manual;
