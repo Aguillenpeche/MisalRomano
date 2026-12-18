@@ -1601,3 +1601,11 @@ html.noche .color-dia .muestra {
   margin-top: 4px;
   margin-bottom: 14px;
 }
+
+/* Prefacio propuesto al principio de la página de prefacios */
+.propuesto-hoy {
+  padding-top: clamp(26px, 7vw, 34px);
+}
+.propuesto-hoy .list.contextual {
+  margin-top: 0;
+}

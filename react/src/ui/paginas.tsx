@@ -172,7 +172,9 @@ export const Capitulo = memo(function Capitulo({
   return (
     <>
       {id === 'prefacios' && propuesto && (
-        <Shortcut to={propuesto.href} title={propuesto.label} hint={'Propuesto para hoy · ' + liturgia.titulo} />
+        <div className="propuesto-hoy">
+          <Shortcut to={propuesto.href} title={propuesto.label} hint={'Propuesto para hoy · ' + liturgia.titulo} />
+        </div>
       )}
       {book.chapters[id].body.map(render)}
     </>
