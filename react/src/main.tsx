@@ -5,6 +5,7 @@ import './movil.css';
 import './react.css';
 import './copias.css';
 import './guiada.css';
+import './color-app.css';
 import { Guiada } from './ui/Guiada';
 import { referido } from './guia';
 import { Copias } from './Copias.jsx';

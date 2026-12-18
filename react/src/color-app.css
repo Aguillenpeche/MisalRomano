@@ -1,0 +1,43 @@
+/* Color propio del Misal: vino, el mismo del icono. */
+:root,
+html.claro,
+html.blanco {
+  --app: #8a2c3f;
+  --app-2: #5e1828;
+  --accent: #8a2c3f;
+  --gold: #8a2c3f;
+  --action: #8a2c3f;
+  --on-action: #fff;
+  --tint: #f7e8eb;
+}
+html.noche {
+  --app: #e4a0ad;
+  --app-2: #c97586;
+  --accent: #e9a7b3;
+  --gold: #e9a7b3;
+  --action: #d98a99;
+  --on-action: #2a0d15;
+  --tint: rgba(217, 138, 153, 0.13);
+}
+/* Logotipo: «Misal» en tinta y «Romano» y el cáliz en el color de la app. */
+.marca svg {
+  color: var(--app);
+}
+.marca svg circle {
+  fill: #c99a3e;
+}
+html.noche .marca svg circle {
+  fill: #e6bd6a;
+}
+/* Botón de la portada en el color de la app. */
+.portada-misal .iniciar-guia,
+html.noche .portada-misal .iniciar-guia {
+  background: linear-gradient(180deg, #9d3449, #6f1f30);
+  color: #fff;
+  box-shadow:
+    0 4px 14px #5e182855,
+    inset 0 1px 0 #ffffff30;
+}
+.portada-misal .iniciar-guia .ico {
+  color: #fff;
+}

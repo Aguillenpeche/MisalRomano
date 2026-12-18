@@ -25,7 +25,7 @@ export default defineConfig({
         order: 'post',
         handler(html) {
           const enlaces = imagenes.map(({ media, imagen }) =>
-            `<link rel="apple-touch-startup-image" media="${media}" href="${imagen}?v=logo">`,
+            `<link rel="apple-touch-startup-image" media="${media}" href="${imagen}?v=vino">`,
           );
           // El navegador puede pintar el logotipo mientras descarga el CSS del lector.
           // La hoja sigue precediendo al contenido que necesita sus estilos.

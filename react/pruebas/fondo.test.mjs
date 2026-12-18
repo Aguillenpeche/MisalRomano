@@ -58,7 +58,7 @@ test('El logotipo aparece antes del lector sin esperar a React, fuentes ni imág
   assert.ok(!document.querySelector('[inert], #inicio'));
   assert.doesNotMatch(html, /dataset\.desde|retirarInicio/);
   for (const link of document.querySelectorAll('link[rel=apple-touch-startup-image]'))
-    assert.ok(link.getAttribute('href').endsWith('?v=logo'));
+    assert.ok(link.getAttribute('href').endsWith('?v=vino'));
 });
 
 test('El borde de iOS se mantiene fuera de React sin mover la barra ni interceptar toques', () => {
@@ -95,7 +95,7 @@ test('Las imágenes de la raíz y de ambas entradas de React coinciden en cada r
     assert.equal(anterior, archivo.replace('arranque-blanco-', 'arranque-'));
     assert.deepEqual(readFileSync('../' + anterior), readFileSync('dist/' + archivo));
   }
-  assert.equal(iphone.querySelector('[rel=apple-touch-icon]').getAttribute('href'), './iphone-180.png');
+  assert.equal(iphone.querySelector('[rel=apple-touch-icon]').getAttribute('href'), './vino-180.png');
   assert.equal(iphone.querySelector('[rel=manifest]').getAttribute('href'), './iphone.webmanifest');
   const man = JSON.parse(readFileSync('dist/iphone.webmanifest', 'utf8'));
   assert.equal(man.start_url, './iphone.html');
@@ -103,7 +103,7 @@ test('Las imágenes de la raíz y de ambas entradas de React coinciden en cada r
   assert.equal(man.id, './');
   assert.equal(man.background_color, '#ffffff');
   assert.equal(man.theme_color, '#ffffff');
-  for (const {src, sizes} of [...man.icons, {src: 'iphone-180.png', sizes: '180x180'}]) {
+  for (const {src, sizes} of [...man.icons, {src: 'vino-180.png', sizes: '180x180'}]) {
     const png = readFileSync('dist/' + src);
     assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), sizes);
   }
