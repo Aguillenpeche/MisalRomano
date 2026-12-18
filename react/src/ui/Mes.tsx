@@ -1,14 +1,9 @@
-import { useMemo, useState } from "react";
-import { coloresMuestra, diaLiturgico, nombreColor } from "../calendario";
-import {
-  dateKey,
-  formatDate,
-  fromDate,
-  fullDate,
-} from "../lectura/utilidades.js";
-import { preferred } from "../dias";
-import type { Days } from "../modelo";
-import { Icon, Tool } from "./elementos";
+import { useMemo, useState } from 'react';
+import { coloresMuestra, diaLiturgico, nombreColor } from '../calendario';
+import { dateKey, formatDate, fromDate, fullDate } from '../lectura/utilidades.js';
+import { preferred } from '../dias';
+import type { Days } from '../modelo';
+import { Icon, Tool } from './elementos';
 
 type Props = {
   current: string;
@@ -31,26 +26,16 @@ function Muestra({ color }: { color: string }) {
   );
 }
 
-export function Mes({
-  current,
-  today,
-  days,
-  source,
-  go,
-  refresh,
-  loading,
-  message,
-}: Props) {
+export function Mes({ current, today, days, source, go, refresh, loading, message }: Props) {
   const [picked, setPicked] = useState(current);
-  const [consulted, setConsulted] = useState("");
+  const [consulted, setConsulted] = useState('');
   const [agenda, setAgenda] = useState(false);
   const month = picked.slice(0, 7);
-  const first = fromDate(month + "-01");
-  const mes = first.toLocaleDateString("es-ES", { month: "long" });
-  const label =
-    mes[0].toUpperCase() + mes.slice(1) + " de " + first.getFullYear();
+  const first = fromDate(month + '-01');
+  const mes = first.toLocaleDateString('es-ES', { month: 'long' });
+  const label = mes[0].toUpperCase() + mes.slice(1) + ' de ' + first.getFullYear();
   const dates = useMemo(() => {
-    const d = fromDate(month + "-01");
+    const d = fromDate(month + '-01');
     const arr = [];
     while (dateKey(d).startsWith(month)) {
       const key = dateKey(d);
@@ -60,22 +45,17 @@ export function Mes({
     return arr;
   }, [month]);
   function move(n: number) {
-    const d = fromDate(month + "-01");
+    const d = fromDate(month + '-01');
     d.setMonth(d.getMonth() + n + 1, 0);
     d.setDate(Math.min(fromDate(picked).getDate(), d.getDate()));
-    if (d.getFullYear() >= 1900 && d.getFullYear() <= 2099)
-      setPicked(dateKey(d));
+    if (d.getFullYear() >= 1900 && d.getFullYear() <= 2099) setPicked(dateKey(d));
   }
   const info = diaLiturgico(picked);
   const available = !!preferred(days, picked, source);
   return (
     <div className="mensual">
       <div className="mes-cab">
-        <Tool
-          icon="chevron-left"
-          label="Mes anterior"
-          action={() => move(-1)}
-        />
+        <Tool icon="chevron-left" label="Mes anterior" action={() => move(-1)} />
         <label className="fecha-mes">
           {label}
           <Icon name="chevron-down" />
@@ -86,26 +66,16 @@ export function Mes({
             max="2099-12-31"
             value={picked}
             onChange={(e) => {
-              if (fullDate(e.target.value) && e.target.validity.valid)
-                setPicked(e.target.value);
+              if (fullDate(e.target.value) && e.target.validity.valid) setPicked(e.target.value);
             }}
           />
         </label>
-        <Tool
-          icon="chevron-right"
-          label="Mes siguiente"
-          action={() => move(1)}
-        />
+        <Tool icon="chevron-right" label="Mes siguiente" action={() => move(1)} />
       </div>
       {agenda ? (
         <div className="mes-agenda" key={month} role="group" aria-label={label}>
           {dates
-            .filter(
-              ({ info, key }) =>
-                info.rango ||
-                info.opciones?.length ||
-                fromDate(key).getDay() === 0,
-            )
+            .filter(({ info, key }) => info.rango || info.opciones?.length || fromDate(key).getDay() === 0)
             .map(({ key, info, n }) => (
               <button
                 key={key}
@@ -118,10 +88,7 @@ export function Mes({
                 <Muestra color={info.color} />
                 <span>
                   {info.titulo}
-                  <small>
-                    {info.rango ||
-                      (fromDate(key).getDay() === 0 ? "Domingo" : "")}
-                  </small>
+                  <small>{info.rango || (fromDate(key).getDay() === 0 ? 'Domingo' : '')}</small>
                   {info.opciones?.map((x) => (
                     <small key={x.t}>
                       {x.t} · {x.r}
@@ -134,7 +101,7 @@ export function Mes({
         </div>
       ) : (
         <div className="mes-dias" role="group" aria-label={label}>
-          {["L", "M", "X", "J", "V", "S", "D"].map((d) => (
+          {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => (
             <span key={d} aria-hidden="true">
               {d}
             </span>
@@ -146,10 +113,10 @@ export function Mes({
               info.titulo,
               info.rango,
               nombreColor(info.color),
-              ready ? "Lecturas guardadas" : "Sin descargar",
+              ready ? 'Lecturas guardadas' : 'Sin descargar',
             ]
               .filter(Boolean)
-              .join(" · ");
+              .join(' · ');
             return (
               <button
                 key={key}
@@ -159,12 +126,8 @@ export function Mes({
                 title={description}
                 aria-label={description}
                 aria-pressed={picked === key}
-                aria-current={key === today ? "date" : undefined}
-                style={
-                  n === 1
-                    ? { gridColumnStart: 1 + ((first.getDay() + 6) % 7) }
-                    : undefined
-                }
+                aria-current={key === today ? 'date' : undefined}
+                style={n === 1 ? { gridColumnStart: 1 + ((first.getDay() + 6) % 7) } : undefined}
               >
                 {n}
                 <Muestra color={info.color} />
@@ -176,8 +139,8 @@ export function Mes({
       )}
       <div className="mes-leyenda">
         <button onClick={() => setAgenda(!agenda)}>
-          <Icon name={agenda ? "calendar-days" : "list"} />
-          {agenda ? "Calendario" : "Celebraciones"}
+          <Icon name={agenda ? 'calendar-days' : 'list'} />
+          {agenda ? 'Calendario' : 'Celebraciones'}
         </button>
         <span>
           <Icon name="check" /> Guardadas
@@ -200,7 +163,7 @@ export function Mes({
         <div className="color-linea">
           <Muestra color={info.color} />
           {nombreColor(info.color)}
-          {info.fuente === "calculo" ? " · Calendario calculado" : ""}
+          {info.fuente === 'calculo' ? ' · Calendario calculado' : ''}
         </div>
         {info.opciones?.map((x) => (
           <p key={x.t}>
@@ -213,23 +176,16 @@ export function Mes({
           !available && (
             <p>
               {info.citas?.length
-                ? "Solo hay citas bíblicas para este día."
-                : "Las lecturas aún no están disponibles."}
+                ? 'Solo hay citas bíblicas para este día.'
+                : 'Las lecturas aún no están disponibles.'}
             </p>
           )
         )}
       </div>
       <div className="botones-mes">
-        <button
-          className="btn principal"
-          onClick={() => go("lecturas/" + picked)}
-        >
+        <button className="btn principal" onClick={() => go('lecturas/' + picked)}>
           <Icon name="book-open" />
-          {available
-            ? "Ver lecturas"
-            : info.citas?.length
-              ? "Ver citas"
-              : "Ver el día"}
+          {available ? 'Ver lecturas' : info.citas?.length ? 'Ver citas' : 'Ver el día'}
         </button>
         <button
           className="btn"
@@ -241,7 +197,7 @@ export function Mes({
           }}
         >
           <Icon name="refresh-cw" />
-          {loading ? "Cargando…" : "Actualizar"}
+          {loading ? 'Cargando…' : 'Actualizar'}
         </button>
       </div>
     </div>
