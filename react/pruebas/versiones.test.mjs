@@ -20,7 +20,8 @@ test('La versión elegida sobrevive al cierre y solo se cambia por una descarga 
       };
     },
   };
-  const self = { registration: { scope }, clients: { claim() {} }, addEventListener() {} };
+  let ventanas = [{}];
+  const self = { registration: { scope }, clients: { claim() {}, matchAll: async () => ventanas }, addEventListener() {} };
   const codigo = readFileSync('dist/sw.js', 'utf8');
   function iniciar(numero) {
     // Se vuelve a ejecutar el servicio desde cero, manteniendo solo las cachés del navegador.
@@ -65,4 +66,19 @@ test('La versión elegida sobrevive al cierre y solo se cambia por una descarga 
   assert.equal((await preguntar(tercera, prefijo + 'c')).ok, true);
   assert.equal((await iniciar('c').elegida()).nombre, prefijo + 'c');
   assert.equal((await preguntar(iniciar('c'))).version, undefined);
+  // Con la app abierta no cambia sola; al abrirla desde cero, sin ventanas, usa la versión nueva completa.
+  await preparar('d');
+  const cuarta = iniciar('d');
+  await cuarta.activar();
+  await cuarta.alAbrir();
+  assert.equal((await cuarta.elegida()).nombre, prefijo + 'c');
+  ventanas = [];
+  await cuarta.alAbrir();
+  assert.equal((await cuarta.elegida()).nombre, prefijo + 'd');
+  memoria.get(prefijo + 'd').delete(scope);
+  await preparar('e');
+  const quinta = iniciar('e');
+  memoria.get(prefijo + 'e').delete(scope);
+  await quinta.alAbrir();
+  assert.equal((await quinta.elegida()).nombre, prefijo + 'd');
 });

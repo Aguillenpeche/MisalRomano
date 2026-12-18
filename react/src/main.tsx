@@ -31,6 +31,7 @@ import { Button, LinkRow } from './ui/elementos';
 import { CalendarioLecturas, Preparar, Buscar, Indice, Marcadores, Dialogo } from './ui/dialogos';
 import { useVoice, Reproductor, VozAvanzada } from './ui/voz';
 import { Instalar, useInstall } from './ui/instalar';
+import { version } from '../package.json';
 
 function useKeepAwake(active: boolean) {
   useEffect(() => {
@@ -229,6 +230,20 @@ function App() {
     notify('');
     void refresh(true);
   };
+  async function buscarVersion() {
+    close();
+    notify('Buscando una versión nueva…');
+    const r = await app.buscar();
+    notify(
+      r === 'al-dia'
+        ? 'Ya tienes la última versión (' + version + ').'
+        : r === 'ofrecida'
+          ? ''
+          : r === 'sin-conexion'
+            ? 'No hay conexión. Inténtalo de nuevo con internet.'
+            : 'No se ha podido comprobar ahora. Inténtalo más tarde.',
+    );
+  }
   function menu() {
     return (
       <>
@@ -271,6 +286,9 @@ function App() {
         </Button>
         <Button action={() => open('install')} icon="download">
           Instalación y uso sin conexión
+        </Button>
+        <Button action={buscarVersion} icon="refresh-cw">
+          Buscar actualización
         </Button>
       </>
     );

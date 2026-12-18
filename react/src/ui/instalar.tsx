@@ -1,5 +1,5 @@
-import { vigilarActualizaciones } from '../actualizaciones.js';
-import { useEffect, useState } from 'react';
+import { buscarActualizacion, vigilarActualizaciones } from '../actualizaciones.js';
+import { useEffect, useRef, useState } from 'react';
 import { formatDate } from '../lectura/utilidades.js';
 import { Button } from './elementos';
 type Prompt = Event & { prompt: () => Promise<void> };
@@ -23,6 +23,7 @@ function prepararArranque() {
 export function useInstall() {
   const [status, setStatus] = useState('Preparando la copia en el dispositivo…');
   const [prompt, setPrompt] = useState<Prompt | null>(null);
+  const registro = useRef<ServiceWorkerRegistration | null>(null);
   const [installed, setInstalled] = useState(
     () =>
       !!(navigator as Navigator & { standalone?: boolean }).standalone ||
@@ -54,6 +55,7 @@ export function useInstall() {
         prepararArranque();
         const registration = await service.register('./sw.js', { scope: './', updateViaCache: 'none' });
         if (!vigente) return;
+        registro.current = registration;
         salir = vigilarActualizaciones(registration, 'Misal Romano');
         const check = async () => {
           if (registration.active?.state !== 'activated') return;
@@ -93,6 +95,7 @@ export function useInstall() {
     status,
     prompt,
     installed,
+    buscar: () => buscarActualizacion(registro.current, 'Misal Romano') as Promise<string>,
     install: async () => {
       if (prompt) {
         setPrompt(null);

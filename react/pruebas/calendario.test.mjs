@@ -83,7 +83,7 @@ test('para 2026-2027 manda el calendario de la Conferencia Episcopal Española',
 });
 
 test('el cálculo coincide con el calendario oficial en domingos, solemnidades y colores del tiempo', () => {
-  const oficial = JSON.parse(readFileSync(new URL('../src/generado/calendario-cee.json', import.meta.url)));
+  const oficial = JSON.parse(readFileSync(new URL('../src/datos/calendario-cee.json', import.meta.url)));
   for (const [f, o] of Object.entries(oficial)) {
     if (f > '2027-11-27') continue;
     const c = calcular(f);

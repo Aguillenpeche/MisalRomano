@@ -46,9 +46,11 @@ self.addEventListener('fetch', (event) => {
   if (!portada && !urls.includes(href) && !href.startsWith(base + 'assets/')) return;
   // Solo las imágenes de arranque de iOS se renuevan siempre desde la red.
   const fresca = !!portada;
+  const abrir = event.request.mode === 'navigate';
   event.respondWith(
     (async () => {
       try {
+        if (abrir) await versiones.alAbrir();
         const cache = await caches.open((await versiones.elegida()).nombre);
         if (fresca) {
           try {
@@ -142,10 +144,21 @@ function gestionarVersiones(prefijo, nombre, archivos, lector = '') {
     return {};
   }
 
+  // Al abrir la app desde cero, sin ninguna ventana suya abierta, se pasa a la versión
+  // publicada si ya está completa. Con la app abierta se sigue preguntando antes de cambiar.
+  async function alAbrir() {
+    try {
+      const actual = await elegida();
+      if (actual.nombre === nombre) return;
+      const abiertas = await self.clients.matchAll({ type: 'window' });
+      if (abiertas.length === 0 && (await completa(publicada))) await guardar(publicada);
+    } catch {}
+  }
+
   function mensaje(e) {
     if (!['consultar-version', 'instalar-version'].includes(e.data?.tipo) || !e.ports[0]) return false;
     e.waitUntil(responder(e.data).catch(() => ({ ok: false })).then((datos) => e.ports[0].postMessage(datos)));
     return true;
   }
-  return { activar, elegida, completa, mensaje };
+  return { activar, elegida, completa, mensaje, alAbrir };
 }

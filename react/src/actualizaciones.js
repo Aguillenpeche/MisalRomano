@@ -80,6 +80,37 @@ function aviso(nombre, instalar) {
   panel.showModal();
 }
 
+// Búsqueda a mano desde el menú: descarga la versión publicada y la ofrece en el momento.
+export async function buscarActualizacion(registro, nombre) {
+  if (!registro) return 'sin-servicio';
+  try {
+    await registro.update();
+  } catch {
+    return 'sin-conexion';
+  }
+  const nuevo = registro.installing || registro.waiting;
+  if (nuevo)
+    await new Promise((resolve) => {
+      const limite = setTimeout(resolve, 30000);
+      nuevo.addEventListener('statechange', () => {
+        if (['activated', 'redundant'].includes(nuevo.state)) {
+          clearTimeout(limite);
+          resolve();
+        }
+      });
+    });
+  const activo = registro.active;
+  if (!activo) return 'error';
+  const pendiente = await consultar(activo, { tipo: 'consultar-version' });
+  if (!pendiente?.version) return 'al-dia';
+  if (document.getElementById('actualizar-app')) return 'ofrecida';
+  aviso(nombre, async () => {
+    const r = await consultar(registro.active, { tipo: 'instalar-version', version: pendiente.version });
+    return r?.ok === true;
+  });
+  return 'ofrecida';
+}
+
 // Una sola pregunta por apertura. Al volver del segundo plano se comprueba de nuevo.
 // Esperamos a la siguiente apertura si se está escribiendo o hay otra ventana abierta.
 export function vigilarActualizaciones(registro, nombre) {

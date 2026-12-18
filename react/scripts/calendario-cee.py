@@ -2,7 +2,7 @@
 los datos que usa el Misal: título de las celebraciones, color, prefacio y citas de las lecturas.
 No copia los textos ni los comentarios del calendario.
 
-Uso: python3 scripts/calendario-cee.py Calendario.pdf 2026 src/generado/calendario-cee.json
+Uso: python3 scripts/calendario-cee.py Calendario.pdf 2026 src/datos/calendario-cee.json
 (2026 es el año en que empieza el Adviento). Necesita pdftotext (poppler-utils)."""
 import re, json, datetime, sys, subprocess
 PDF, ANIO, SALIDA = sys.argv[1], sys.argv[2], sys.argv[3]

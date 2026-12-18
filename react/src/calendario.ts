@@ -13,7 +13,7 @@
 // Episcopal Española (memorias, fiestas de España, color, prefacio y citas de las
 // lecturas), extraído con scripts/calendario-cee.py. El cálculo cubre los demás años.
 // No incluye las fiestas propias de cada diócesis o parroquia.
-import oficial from './generado/calendario-cee.json';
+import oficial from './datos/calendario-cee.json';
 
 export type Color = 'morado' | 'blanco' | 'rojo' | 'verde' | 'rosa';
 export type Tiempo = 'adviento' | 'navidad' | 'cuaresma' | 'triduo' | 'pascua' | 'ordinario';
