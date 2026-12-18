@@ -626,13 +626,19 @@ html .mensual .mes-leyenda button {
   font-size: 14px;
   margin: 20px auto;
 }
-#p-guia .guia-misa p.vr,
-#p-guia .guia-misa.respuestas p.tx,
-#p-guia .guia-misa .pueblo {
+/* respeta la alineación elegida en Aa: justificado o a la izquierda */
+html:not(.just) #p-guia .guia-misa p.vr,
+html:not(.just) #p-guia .guia-misa.respuestas p.tx,
+html:not(.just) #p-guia .guia-misa .pueblo {
   -webkit-hyphens: none;
   hyphens: none;
   word-spacing: normal;
   text-align: left !important;
+}
+html.just #p-guia .guia-misa :is(p.vr, p.tx, p.pueblo, .pueblo p):not(.h4c):not(.cons):not(.verso) {
+  text-align: justify;
+  -webkit-hyphens: manual;
+  hyphens: manual;
 }
 .guia-misa #santo p {
   margin: 1rem 0;
