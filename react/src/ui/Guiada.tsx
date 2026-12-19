@@ -9,6 +9,11 @@ import { scrollInto } from '../navegacion';
 import { Dialogo } from './dialogos';
 import { BuscadorPrefacios, prefacios } from './Prefacios';
 import { Icon } from './elementos';
+import { partes, usePropio, enlacePropio } from '../propio';
+import { cicloDe, obraDe, propioDe, formularios } from '../ciclos';
+import { adjacent } from '../lectura/utilidades.js';
+import { Documento, AvisoPropio, tituloPropio } from './Ciclos';
+import { insertar } from '../insertar';
 
 // En la guía se reutilizan los textos del libro sin alterar el original.
 const [ritos, palabra, mesa, comunion, final] = ['c02', 'c03', 'c04', 'c05', 'c06'].map((id) =>
@@ -127,6 +132,7 @@ function Proclamacion({ dia, fecha, solo }: { dia: Day; fecha: string; solo: boo
 
 type Vista = { solo: boolean; pf: string; pe: string; gloria: boolean; credo: boolean };
 type Props = {
+  mostrarPropio: boolean;
   date: string;
   today: string;
   liturgia: DiaLiturgico;
@@ -143,6 +149,7 @@ type Props = {
 type Selector = 'prefacio' | 'plegaria' | null;
 
 export function Guiada({
+  mostrarPropio,
   date,
   today,
   liturgia: dia,
@@ -157,6 +164,45 @@ export function Guiada({
   close,
 }: Props) {
   const root = useRef<HTMLDivElement>(null);
+  const obra = obraDe(date);
+  const ciclo = cicloDe(date);
+  const numero = propioDe(date);
+  const evangelio = daily?.lecturas.find((x) => /evangelio/i.test(x.tipo))?.cita;
+  const referencia =
+    evangelio && /(?:Jn|Lc|Juan|Lucas)\s*\(?\s*\d/i.test(evangelio)
+      ? evangelio.replace(/\s*\(/g, '')
+      : dia.citas?.at(-1);
+  const formulario = usePropio(date, mostrarPropio, ciclo, referencia);
+  const sabado = new Date(date).getUTCDay() === 6 ? date : adjacent(date, -1);
+  const domingo = adjacent(sabado, 1);
+  const opciones =
+    [0, 6].includes(new Date(date).getUTCDay()) &&
+    propioDe(sabado) !== 95 &&
+    !!obraDe(domingo) &&
+    propioDe(sabado) !== undefined;
+
+  // Si llega el formulario después de haber empezado a leer, no desplazar
+  // el párrafo visible al insertar las oraciones anteriores.
+  const objetivo = useRef<{ id: string; top: number } | null>(null);
+  useLayoutEffect(() => {
+    const padre = root.current;
+    const punto = objetivo.current;
+    if (!formulario.fuente) objetivo.current = null;
+    if (punto && formulario.datos) {
+      const texto = document.getElementById(punto.id);
+      if (texto && padre?.contains(texto))
+        window.scrollBy(0, texto.getBoundingClientRect().top - punto.top);
+      objetivo.current = null;
+    }
+    return () => {
+      if (!formulario.fuente || formulario.datos || !padre || window.scrollY < 50) return;
+      const limite = document.getElementById('barra')?.offsetHeight ?? 60;
+      const nodo = Array.from(padre.querySelectorAll('h2[id],p[id]')).find(
+        (n) => n.getBoundingClientRect().bottom > limite,
+      );
+      if (nodo) objetivo.current = { id: nodo.id, top: nodo.getBoundingClientRect().top };
+    };
+  }, [formulario.datos, formulario.fuente]);
   const [dialog, elegir] = useState<Selector>(null);
   const [vista, setVista] = useState<Vista>(() => {
     const active = read<(Vista & { fecha: string; dia: string; plan: string }) | null>(
@@ -228,16 +274,23 @@ export function Guiada({
     else scrollInto(target);
   }, [vista, date, today, plan.pf, plan.pe]);
   const mostrar = (ns: Bloque[]) => textoMisa(ns, solo);
+  const conPropio = (ns: Bloque[]) => mostrar(solo ? ns : insertar(ns, formulario.datos));
+  function indicePropio(i: number): string[][] {
+    return formulario.datos ? [[...partes[i]]] : [];
+  }
   const grupos = [
     ['ritos', 'Ritos iniciales'],
+    ...indicePropio(0),
     ['c02-h2', 'Acto penitencial'],
     ['gloria', 'Gloria'],
+    ...indicePropio(1),
     ['lecturas', 'Lecturas'],
     ...(daily?.lecturas.map((x, i) => ['l-' + date + '-' + i, x.tipo]) ?? []),
     ['c03-h4', 'Homilía'],
     ['credo', 'Credo'],
     ['c03-h6', 'Oración de los fieles'],
     ['ofertorio', 'Presentación de los dones'],
+    ...indicePropio(2),
     ['prefacio', 'Prefacio'],
     ['santo', 'Santo'],
     ['plegaria', 'Plegaria eucarística'],
@@ -247,9 +300,15 @@ export function Guiada({
     ['c05-h2', 'Rito de la paz'],
     ['c05-h3', 'Cordero de Dios'],
     ['c05-h4', 'Comunión'],
+    ...indicePropio(3),
+    ...indicePropio(4),
     ['conclusion', 'Rito de conclusión'],
   ];
   function ir(id: string) {
+    if (solo && formulario.datos && partes.some(([clave]) => clave === id)) {
+      cambiar({ solo: false }, id);
+      return;
+    }
     if (id === 'gloria' && !gloria) {
       cambiar({ gloria: true }, id);
       return;
@@ -274,7 +333,11 @@ export function Guiada({
   );
   const opcion = (id: 'gloria' | 'credo', texto: string, activo: boolean, nodos: Bloque[]) => (
     <section id={id} data-momento="" className="plegable">
-      <button className="opcional" aria-expanded={activo} onClick={() => cambiar({ [id]: !activo }, id)}>
+      <button
+        className="opcional"
+        aria-expanded={activo}
+        onClick={() => cambiar({ [id]: !activo }, id)}
+      >
         {activo ? 'Ocultar' : 'Mostrar'} {texto}
         <Icon name="chevron-down" />
       </button>
@@ -306,22 +369,64 @@ export function Guiada({
     );
   return (
     <div ref={root} className={'guia-misa' + (solo ? ' respuestas' : '')}>
-      <header className="ph">
+      <header className="ph" id="cabecera-propio">
         <div className="kk">{formatDate(date)}</div>
-        <h1>{dia.titulo}</h1>
+        <h1>{(formulario.fuente && tituloPropio(date)) || dia.titulo}</h1>
       </header>
+      {formulario.fuente && (
+        <div className="selector-propio">
+          {opciones && (
+            <div className="dias-propio" role="group" aria-label="Celebración">
+              {[
+                [sabado, 'Sábado'],
+                [domingo, 'Domingo'],
+              ].map(([d, n]) => (
+                <button
+                  key={d}
+                  aria-pressed={date === d}
+                  onClick={() => {
+                    if (date !== d) go('guia/' + d + '--cabecera-propio');
+                  }}
+                >
+                  {n} {Number(d.slice(8))}
+                </button>
+              ))}
+            </div>
+          )}
+          {opciones && date === sabado && !dia.rango && (
+            <div className="nota-propio">Por la tarde se celebra la misa del domingo.</div>
+          )}
+          {numero === 392 && <p className="nota-propio">Primer formulario de difuntos.</p>}
+          {numero === 368 && (
+            <p className="nota-propio">Formulario para celebrar las Témporas en un solo día.</p>
+          )}
+          <AvisoPropio form={formulario} />
+          {obra && (
+            <a className="abc-cruce" href={'#celebracion/' + ciclo + '-' + obra.id}>
+              {obra.lecturas.IV ? 'Leccionario IV' : 'Ciclo ' + ciclo} · Ver celebración ›
+            </a>
+          )}
+          {numero === 32 && (
+            <a className="abc-cruce" href={'#ciclos/' + ciclo}>
+              Otras misas de Navidad ›
+            </a>
+          )}
+        </div>
+      )}
       <section id="ritos" data-momento="">
         {titulo('01', 'Ritos iniciales')}
-        {mostrar(tramo(ritos, undefined, 'c02-h4'))}
+        {conPropio(tramo(ritos, undefined, 'c02-h4'))}
       </section>
       {opcion('gloria', 'el Gloria', gloria, tramo(ritos, 'c02-h4', 'c02-h5'))}
       <section id="colecta" data-momento="">
-        {mostrar(tramo(ritos, 'c02-h5'))}
+        {conPropio(tramo(ritos, 'c02-h5'))}
       </section>
       <section id="lecturas" data-momento="">
         {titulo('02', 'Liturgia de la Palabra')}
         {daily ? (
           <Proclamacion dia={daily} fecha={date} solo={solo} />
+        ) : obra ? (
+          <Documento obra={obra} ciclo={ciclo} solo={solo} />
         ) : (
           <>
             <div className="pendiente">
@@ -348,7 +453,7 @@ export function Guiada({
       </section>
       <section id="ofertorio" data-momento="">
         {titulo('03', 'Liturgia eucarística')}
-        {mostrar(tramo(mesa, undefined, 'l05-prefacio'))}
+        {conPropio(tramo(mesa, undefined, 'l05-prefacio'))}
       </section>
       <section id="prefacio" data-momento="">
         {boton(
@@ -373,7 +478,7 @@ export function Guiada({
       </section>
       <section id="padrenuestro" data-momento="">
         {titulo('04', 'Rito de la Comunión')}
-        {mostrar(comunion)}
+        {conPropio(comunion)}
       </section>
       <section id="conclusion" data-momento="">
         {titulo('05', 'Rito de conclusión')}
@@ -394,6 +499,30 @@ export function Guiada({
       <a className="dar-gracias" href="#c07">
         Para dar gracias <Icon name="chevron-right" />
       </a>
+      {formulario.fuente && (
+        <footer className="fuente-propio">
+          <a href={enlacePropio(formulario.fuente)} target="_blank" rel="noreferrer">
+            {numero === 309
+              ? 'Propio de la misa · CEE, pág. 384'
+              : 'Propio de la misa · Textos para la Liturgia'}
+          </a>
+          {formulario.fuente.comun && (
+            <a href={enlacePropio(formulario.fuente.comun)} target="_blank" rel="noreferrer">
+              Antífonas del Común
+            </a>
+          )}
+          {formulario.fuente.feria && (
+            <a
+              href={enlacePropio(formularios[formulario.fuente.feria])}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Ofrendas y poscomunión de la feria
+            </a>
+          )}
+          <span>Misal Romano · © Conferencia Episcopal Española</span>
+        </footer>
+      )}
       {createPortal(
         <div className="barra-guia">
           <button onClick={open} aria-label="Ir a un momento">
@@ -455,7 +584,11 @@ export function Guiada({
         <Dialogo name="momentos" close={cerrar}>
           <div className="momentos">
             {grupos.map(([id, nombre]) => (
-              <button key={id} onClick={() => ir(id)}>
+              <button
+                key={id}
+                className={partes.some(([clave]) => clave === id) ? 'mom-propio' : undefined}
+                onClick={() => ir(id)}
+              >
                 {nombre}
               </button>
             ))}

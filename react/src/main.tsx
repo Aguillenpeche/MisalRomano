@@ -6,8 +6,14 @@ import './react.css';
 import './copias.css';
 import './guiada.css';
 import './color-app.css';
+import './propio.css';
+import './ciclos.css';
+import './estado-cee.css';
+import { Ciclos, Celebracion } from './ui/Ciclos';
+import { cicloDe, obraDe } from './ciclos';
 import { Guiada } from './ui/Guiada';
 import { referido } from './guia';
+import { lugarEnOrdinario } from './insertar';
 import { Copias } from './Copias.jsx';
 import { copiasMisal } from './copiasMisal.js';
 import { colores, fondoEfectivo, fondoGuardado } from './fondo';
@@ -36,7 +42,7 @@ import { Mes } from './ui/Mes';
 import { Preparar, Buscar, Indice, Marcadores, Dialogo } from './ui/dialogos';
 import { useVoice, Reproductor, VozAvanzada } from './ui/voz';
 import { Instalar, useInstall } from './ui/instalar';
-import { version } from '../package.json';
+import { Version } from './ui/Version';
 
 function useKeepAwake(active: boolean) {
   useEffect(() => {
@@ -84,7 +90,16 @@ const theme = guardados.theme === undefined ? defaults.theme : fondoGuardado(gua
 if (guardados.theme && guardados.theme !== theme) keep('ajustes', { ...guardados, theme });
 
 function App() {
-  const [dialog, setDialog] = useState<DialogName | null>(null);
+  const [dialog, setDialog] = useState<DialogName | null>(() =>
+    new URLSearchParams(location.search).get('actualizar') === '1' ? 'version' : null,
+  );
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (url.searchParams.get('actualizar') === '1') {
+      url.searchParams.delete('actualizar');
+      history.replaceState(history.state, '', url.href);
+    }
+  }, []);
   const [panel, setPanel] = useState(false);
   const [simpleFocus, setFocus] = useState(false);
   const [message, setMessage] = useState('');
@@ -96,7 +111,7 @@ function App() {
     setMessage(text);
     if (text) timeout.current = window.setTimeout(() => setMessage(''), 3200);
   }, []);
-  const { today, days, loading, refresh } = useDays(notify);
+  const { today, days, loading, refresh, estadoCEE } = useDays(notify, prefs.mostrarPropio);
   const [prepared, setPrepared] = useState<Plan>(() =>
     read('preparacion', { day: today, pf: '', pe: '' }),
   );
@@ -140,7 +155,9 @@ function App() {
     };
   }, [copias]);
   const { key, day, route, reading } = nav.current;
-  const guided = key === 'guia';
+  const rito = key === 'guia' ? obraDe(day) : undefined;
+  const especial = rito && (rito.n === 93 || rito.n === 95) ? rito : undefined;
+  const guided = key === 'guia' && !especial;
   const focus = guided || (simpleFocus && key !== 'index');
   useLayoutEffect(() => {
     if (key === 'index' || guided) setFocus(false);
@@ -197,8 +214,22 @@ function App() {
   }, [dialog, panel, voice.player]);
   function change(values: Partial<Prefs>) {
     const node = reading && nav.top();
-    if (node) anchor.current = { node, top: node.getBoundingClientRect().top };
-    if ('voice' in values || 'source' in values || 'rate' in values) voice.player.stop();
+    if (node) {
+      const id = guided && values.mostrarPropio === false ? lugarEnOrdinario(node.id) : node.id;
+      const destino = id === node.id ? node : document.getElementById(id);
+      const top =
+        node === destino
+          ? node.getBoundingClientRect().top
+          : (document.getElementById('barra')?.offsetHeight ?? 60) + 18;
+      if (destino) anchor.current = { node: destino, top };
+    }
+    if (
+      'voice' in values ||
+      'source' in values ||
+      'rate' in values ||
+      (guided && 'mostrarPropio' in values)
+    )
+      voice.player.stop();
     const settings = { ...prefs, ...values };
     setPrefs(settings);
     if (!keep('ajustes', settings)) notify('No se pudieron guardar los ajustes.');
@@ -220,7 +251,9 @@ function App() {
   function toggleMark() {
     if (!position) return;
     close();
-    const ok = store(saved ? marks.filter((item) => item.href !== position.href) : [position, ...marks]);
+    const ok = store(
+      saved ? marks.filter((item) => item.href !== position.href) : [position, ...marks],
+    );
     notify(
       !ok ? 'No se ha podido guardar el cambio.' : saved ? 'Marcador eliminado' : 'Marcador guardado',
     );
@@ -260,19 +293,8 @@ function App() {
     notify('');
     void refresh(true, fecha, prefs.source);
   };
-  async function buscarVersion() {
-    close();
-    notify('Buscando una versión nueva…');
-    const r = await app.buscar();
-    notify(
-      r === 'al-dia'
-        ? 'Ya tienes la última versión (' + version + ').'
-        : r === 'ofrecida'
-          ? ''
-          : r === 'sin-conexion'
-            ? 'No hay conexión. Inténtalo de nuevo con internet.'
-            : 'No se ha podido comprobar ahora. Inténtalo más tarde.',
-    );
+  function buscarVersion() {
+    open('version');
   }
   function menu() {
     return (
@@ -306,7 +328,7 @@ function App() {
           </Button>
         )}
         <Button action={() => open('calendar')} icon="calendar-days">
-          Calendario de lecturas
+          Calendario litúrgico
         </Button>
         <Button action={() => open('plan')} icon="book-marked">
           Preparar la Misa
@@ -318,13 +340,15 @@ function App() {
           Instalación y uso sin conexión
         </Button>
         <Button action={buscarVersion} icon="refresh-cw">
-          Buscar actualización
+          Buscar actualizaciones
         </Button>
       </>
     );
   }
   function content() {
     switch (dialog) {
+      case 'version':
+        return <Version comprobar={app.buscar} cerrar={close} />;
       case 'more':
         return menu();
       case 'copias':
@@ -347,13 +371,14 @@ function App() {
       case 'calendar':
         return (
           <Mes
-            message={message}
+            mostrarPropio={prefs.mostrarPropio}
+            estadoCEE={estadoCEE}
             current={day}
             today={today}
             days={days}
             source={prefs.source}
             go={nav.go}
-            refresh={reload}
+            refresh={(fecha) => refresh(true, fecha, prefs.source, true)}
             loading={loading}
           />
         );
@@ -366,7 +391,9 @@ function App() {
       case 'screen':
         return (
           <>
-            <p className="lead">Desliza dos dedos hacia abajo desde el borde superior de la pantalla.</p>
+            <p className="lead">
+              Desliza dos dedos hacia abajo desde el borde superior de la pantalla.
+            </p>
             <article className="texto-voz" lang="es-ES">
               {voice.screen.paragraphs.map((t, i) => (
                 <p key={i}>{t}</p>
@@ -396,7 +423,15 @@ function App() {
         toggle={() => setPanel(!panel)}
       />
       <Presencia>
-        {panel && <Ajustes prefs={prefs} change={change} advanced={() => open('advanced')} />}
+        {panel && (
+          <Ajustes
+            buscarVersion={buscarVersion}
+            prefs={prefs}
+            change={change}
+            advanced={() => open('advanced')}
+            calendario={() => open('calendar')}
+          />
+        )}
       </Presencia>
       <main id="contenido" tabIndex={-1}>
         <section
@@ -407,6 +442,8 @@ function App() {
         >
           {key === 'index' ? (
             <Portada
+              hasta={estadoCEE.hasta}
+              mostrarPropio={prefs.mostrarPropio}
               today={today}
               subtitle={subtitle}
               liturgia={liturgia}
@@ -414,8 +451,17 @@ function App() {
               installed={app.installed}
               last={nav.last.current}
             />
+          ) : key === 'ciclos' ? (
+            <Ciclos today={today} ancla={nav.current.anchor} go={nav.go} />
+          ) : key === 'celebracion' || especial ? (
+            <Celebracion
+              activo={prefs.mostrarPropio}
+              ancla={especial ? cicloDe(day) + '-' + especial.id : nav.current.anchor}
+              go={nav.go}
+            />
           ) : guided ? (
             <Guiada
+              mostrarPropio={prefs.mostrarPropio}
               date={day}
               today={today}
               liturgia={liturgia}

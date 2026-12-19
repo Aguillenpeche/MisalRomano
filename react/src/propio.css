@@ -1,0 +1,176 @@
+.muestra-propio .sello-ciclo {
+  font: 750 12px/1.2 var(--fu);
+  color: var(--app);
+  background: var(--tint);
+  border-radius: 20px;
+  padding: 6px 12px;
+  letter-spacing: 0.01em;
+}
+.muestra-propio .fecha-muestra {
+  background: var(--tint);
+  color: var(--app);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 48px;
+  border-radius: 12px;
+  font: 800 19px/1.05 var(--fu);
+}
+.muestra-propio .fecha-muestra small {
+  margin: 2px 0 0;
+  color: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font: 760 10px/1.1 var(--fu);
+}
+.mensual .acceso-propio {
+  width: 100%;
+  margin: 12px 0;
+}
+#p-guia .selector-propio {
+  margin: 14px 0 20px;
+}
+.dias-propio {
+  display: flex;
+  margin: 0 auto 9px;
+  max-width: 380px;
+  gap: 4px;
+  padding: 4px;
+  background: var(--banner);
+  border-radius: 15px;
+}
+#p-guia .dias-propio button {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 3px;
+  min-height: 40px;
+  color: var(--soft);
+  border-radius: 11px;
+  font: 720 14px/1.25 var(--fu);
+}
+#p-guia .dias-propio button[aria-pressed='true'] {
+  background: var(--card);
+  color: var(--app);
+  box-shadow: 0 1px 5px #2420311c;
+}
+#p-guia .nota-propio {
+  font: 560 13px/1.45 var(--fu);
+  text-align: center;
+  text-wrap: balance;
+  color: var(--soft);
+}
+#p-guia .nota-propio button,
+#p-guia .nota-propio a {
+  display: inline-flex;
+  align-items: center;
+  font: 700 14px var(--fu);
+  min-height: 44px;
+  padding: 4px 11px;
+  color: var(--app);
+}
+#p-guia .guia-misa h2.propio-tit {
+  margin: 1.55em 0 0.6em;
+  padding: 0;
+  text-align: left;
+  color: var(--app);
+  font: 800 clamp(18px, 1.08rem, 26px) / 1.24 var(--fu);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+#p-guia .guia-misa h2.propio-tit::before,
+#p-guia .guia-misa h2.propio-tit::after {
+  display: none;
+}
+#p-guia .guia-misa p.propio-ref {
+  margin: -0.22rem 0 0.56rem;
+  color: var(--soft);
+  text-align: left;
+  font: 640 max(14px, 0.78rem) / 1.4 var(--fu);
+}
+#p-guia .guia-misa .propio-texto {
+  margin: 0.55rem 0 0.9rem;
+}
+#p-guia .guia-misa .antifona {
+  border-inline-start: 3px solid var(--app);
+  padding-left: 15px;
+  line-height: var(--tlh);
+  font-weight: 550;
+}
+.momentos button.mom-propio:not(.btn, .tool, .iniciar-guia) {
+  color: var(--app);
+  background: var(--tint);
+  font-weight: 760;
+}
+#p-guia .fuente-propio {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+  padding: 1.5rem 0;
+  font: 540 12px/1.4 var(--fu);
+  color: var(--soft);
+}
+#p-guia .fuente-propio a {
+  color: var(--app);
+  font-weight: 720;
+}
+
+#ajustes .interruptor-propio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  min-height: 48px;
+  margin: -3px 0 15px;
+  padding: 4px 3px;
+  text-align: left;
+  font: 720 15px/1.26 var(--fu);
+  letter-spacing: -0.018em;
+  color: var(--ink);
+}
+#ajustes .interruptor-propio:focus-visible {
+  outline: 2px solid var(--app);
+  outline-offset: 3px;
+}
+#ayuda-propio {
+  display: block;
+  margin-top: 3px;
+  color: var(--soft);
+  font: 540 13px/1.35 var(--fu);
+  letter-spacing: -0.015em;
+}
+.pista-propio {
+  flex: none;
+  width: 46px;
+  height: 28px;
+  border-radius: 20px;
+  padding: 3px;
+  background: var(--soft);
+}
+.pista-propio::before {
+  content: '';
+  display: block;
+  height: 22px;
+  width: 22px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 1px 3px #0002;
+}
+.interruptor-propio[aria-checked='true'] .pista-propio {
+  background: var(--app);
+}
+.interruptor-propio[aria-checked='true'] .pista-propio::before {
+  transform: translateX(18px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pista-propio {
+    transition: background-color 0.18s ease;
+  }
+  .pista-propio::before {
+    transition: transform 0.18s ease;
+  }
+}

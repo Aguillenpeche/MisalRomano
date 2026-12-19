@@ -24,8 +24,10 @@ export type Prefs = {
   voice: string;
   rate: number;
   source: 'cr' | 'mcd';
+  mostrarPropio: boolean;
 };
 export type DialogName =
+  | 'version'
   | 'elegirPF'
   | 'elegirPE'
   | 'momentos'
@@ -101,6 +103,7 @@ export const defaults: Prefs = {
   theme: 'auto',
   align: 'justify',
   source: defaultSource,
+  mostrarPropio: true,
   scale: 1,
   line: 1.62,
   rate: 1,

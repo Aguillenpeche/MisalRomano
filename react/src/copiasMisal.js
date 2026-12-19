@@ -17,11 +17,12 @@ export function validarMisal(datos) {
     );
     return { href: p.href, label: p.label, snippet: p.snippet };
   }
-  const { theme, align, source, scale, line, rate, voice } = datos.ajustes;
+  const { theme, align, source, scale, line, rate, voice, mostrarPropio = true } = datos.ajustes;
   comprobar(
     ['auto', 'blanco', 'claro', 'noche'].includes(theme) &&
       ['left', 'justify'].includes(align) &&
       ['cr', 'mcd'].includes(source) &&
+      typeof mostrarPropio === 'boolean' &&
       Number.isFinite(scale) &&
       scale >= 0.88 &&
       scale <= 1.56 &&
@@ -40,7 +41,7 @@ export function validarMisal(datos) {
   );
   comprobar(Array.isArray(datos.marcas));
   return {
-    ajustes: { theme, align, source, scale, line, rate, voice },
+    ajustes: { theme, align, source, scale, line, rate, voice, mostrarPropio },
     marcas: datos.marcas.map(posicion),
     preparacion: { day, pf, pe },
     ultima: datos.ultima === null ? null : posicion(datos.ultima),

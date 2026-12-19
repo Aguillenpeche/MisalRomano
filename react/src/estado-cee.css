@@ -1,0 +1,280 @@
+/* El acceso a la vigencia queda junto a las acciones diarias de la portada. */
+.portada-misal .accesos > .acceso-calendario {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 10px 14px;
+  min-height: 58px;
+  gap: 12px;
+}
+.acceso-calendario span {
+  flex: 1;
+  min-width: 0;
+}
+.acceso-calendario small {
+  display: block;
+  margin-top: 3px;
+  font: 570 13px/1.35 var(--fu);
+  letter-spacing: 0;
+  color: var(--soft);
+}
+.portada-misal .accesos .acceso-calendario .ico {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.portada-misal .accesos .acceso-calendario .ico:last-child {
+  width: 17px;
+}
+#ajustes .abre-calendario {
+  min-height: 44px;
+}
+.estado-cee {
+  color: var(--ink);
+  text-align: left;
+  padding: 2px 0 12px;
+  margin: 0 0 6px;
+  border-bottom: 1px solid var(--line);
+}
+.vigencia-cee {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  font: 750 15px/1.35 var(--fu);
+  letter-spacing: -0.02em;
+}
+.vigencia-cee time {
+  white-space: nowrap;
+}
+.vigencia-cee > span {
+  font: 750 12px/1.3 var(--fu);
+  letter-spacing: 0;
+  border-radius: 14px;
+  padding: 4px 10px;
+  color: var(--app);
+  background: var(--tint);
+}
+.ultima-cee,
+.resultado-cee {
+  font: 570 14px/1.4 var(--fu);
+  color: var(--soft);
+}
+.ultima-cee {
+  margin: 2px 0 10px;
+}
+.resultado-cee:not(:empty) {
+  margin-top: 8px;
+  color: var(--ink2);
+}
+.mensual .estado-cee .btn.actualizar-cee {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  padding: 10px 8px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 13px;
+  color: var(--app);
+  font: 750 15px/1.3 var(--fu);
+  min-height: 46px;
+}
+.mensual .estado-cee .btn .ico {
+  color: inherit;
+  flex: none;
+}
+.mensual .estado-cee .btn:disabled {
+  opacity: 0.78;
+}
+@media (max-width: 355px) {
+  .vigencia-cee {
+    font-size: 14px;
+  }
+  .vigencia-cee > span {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  .mensual .estado-cee .btn.actualizar-cee {
+    font-size: 14px;
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .estado-cee button[aria-busy='true'] .ico {
+    animation: girar-cee 1.4s linear infinite;
+  }
+  @keyframes girar-cee {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/* Cabecera y acciones fuera del área desplazable. La zona de lectura
+   termina antes del pie, aunque haya seis semanas o varias memorias. */
+#dialogo[open][data-dialogo='calendar'] {
+  --lateral-mes: clamp(16px, 5vw, 22px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: calc(100vh - var(--top) - 16px);
+  max-height: calc(100dvh - var(--top) - 16px);
+  width: min(520px, calc(100% - var(--side-safe) * 2 - 28px));
+}
+#dialogo[data-dialogo='calendar'] .modal-header {
+  flex: none;
+}
+#dialogo[data-dialogo='calendar'] .modal-content,
+#dialogo[data-dialogo='calendar'] .mensual {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+#dialogo[data-dialogo='calendar'] .mes-contenido {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 13px var(--lateral-mes) 17px;
+  scroll-padding-block: 12px;
+}
+.mes-contenido .detalle-dia {
+  margin-top: 5px;
+}
+#dialogo[data-dialogo='calendar'] .botones-mes {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: 10px;
+  margin: 0;
+  padding: 14px var(--lateral-mes) 18px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+#dialogo .mensual .botones-mes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  width: auto;
+  flex: 1 1 0;
+  padding: 12px 6px;
+  min-height: 52px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  font: 760 16px/1.26 var(--fu);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  text-align: center;
+}
+#dialogo .mensual .botones-mes .principal {
+  background: var(--action);
+  color: var(--on-action);
+  box-shadow: 0 3px 8px #5e182823;
+}
+#dialogo .mensual .botones-mes .acceso-propio {
+  color: var(--ink);
+  background: var(--card);
+  border-color: var(--line);
+  box-shadow: none;
+}
+#dialogo .mensual .botones-mes .ico {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  color: inherit;
+}
+#dialogo .mensual .botones-mes .acceso-propio .ico {
+  color: var(--app);
+}
+@media (max-width: 600px) {
+  #dialogo[open][data-dialogo='calendar'] {
+    width: 100%;
+  }
+  #dialogo[data-dialogo='calendar'] .botones-mes {
+    padding-bottom: calc(var(--bottom) + 18px);
+  }
+}
+@media (max-width: 374px) {
+  #dialogo .mensual .botones-mes button {
+    font-size: 15px;
+    gap: 5px;
+  }
+  #dialogo .mensual .botones-mes .acceso-propio .ico {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  #dialogo[open][data-dialogo='calendar'] {
+    max-height: calc(100dvh - 2 * max(var(--top), var(--bottom)) - 16px);
+    margin: auto;
+    border-radius: 18px;
+  }
+  #dialogo[data-dialogo='calendar'] .modal-header {
+    padding-block: 4px;
+  }
+  #dialogo[data-dialogo='calendar'] .botones-mes {
+    padding-block: 9px;
+  }
+  #dialogo .mensual .botones-mes button {
+    min-height: 50px;
+  }
+}
+@media (min-height: 701px) and (max-width: 600px) {
+  .mensual .mes-dias button {
+    height: clamp(39px, 5.15dvh, 46px);
+  }
+}
+@media (min-width: 601px) and (min-height: 501px) {
+  #dialogo[open][data-dialogo='calendar'] {
+    max-height: calc(100dvh - 2 * max(var(--top), var(--bottom)) - 28px);
+  }
+}
+
+#ajustes .buscar-version {
+  color: var(--app);
+  min-height: 44px;
+  font-weight: 710;
+}
+.version-misal {
+  text-align: center;
+  padding: 6px 0;
+  color: var(--ink);
+}
+.version-misal .simbolo-version {
+  display: grid;
+  place-items: center;
+  margin: 2px auto 16px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: var(--app);
+  background: var(--tint);
+}
+.version-misal .simbolo-version .ico {
+  width: 26px;
+  height: 26px;
+  color: inherit;
+}
+.version-misal strong {
+  display: block;
+  font: 800 20px/1.26 var(--fu);
+  letter-spacing: -0.025em;
+}
+.version-misal p {
+  margin: 9px auto 18px;
+  font: 550 15px/1.45 var(--fu);
+  color: var(--soft);
+  text-wrap: balance;
+}
+.version-misal .btn {
+  min-height: 50px;
+}

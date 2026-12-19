@@ -17,8 +17,12 @@ import oficial from './datos/calendario-cee.json';
 
 export type Color = 'morado' | 'blanco' | 'rojo' | 'verde' | 'rosa';
 export type Tiempo = 'adviento' | 'navidad' | 'cuaresma' | 'triduo' | 'pascua' | 'ordinario';
-type Oficial = { c: string; t?: string; r?: string; o?: { t: string; r: string }[]; p?: string[]; l?: string[] };
-const cee = oficial as Record<string, Oficial>;
+export type Oficial = { c: string; t?: string; r?: string; o?: { t: string; r: string }[]; p?: string[]; l?: string[] };
+let cee: Record<string, Oficial> = oficial;
+export const versionCalendario = () => cee;
+export function usarOficial(dias: Record<string, Oficial>) {
+  cee = { ...cee, ...dias };
+}
 export type DiaLiturgico = {
   titulo: string;
   rango?: string;

@@ -66,7 +66,11 @@ test('Solo se restauran ajustes y destinos internos válidos, sin sustituir el l
     marcas: [{ href: 'c03/misa', label: 'Lectura', snippet: 'Texto' }],
     ultima: null,
   };
-  assert.deepEqual(validarMisal({ ...base, dias: 'dato externo' }), base);
+  // Las copias anteriores al interruptor usan el valor inicial del nuevo ajuste.
+  assert.deepEqual(validarMisal({ ...base, dias: 'dato externo' }), {
+    ...base,
+    ajustes: { ...base.ajustes, mostrarPropio: true },
+  });
   assert.throws(() =>
     validarMisal({ ...base, marcas: [{ href: 'https://example.com', label: '', snippet: '' }] }),
   );
@@ -87,9 +91,35 @@ test('El calendario agrupa por día local y conserva todas las copias, incluso a
   ];
   const dias = agruparPorFecha(filas);
   assert.deepEqual([...dias.keys()], ['2027-01-01', '2026-12-31']);
-  assert.deepEqual(dias.get('2027-01-01').map((f) => f.id), [4, 3, 2]);
+  assert.deepEqual(
+    dias.get('2027-01-01').map((f) => f.id),
+    [4, 3, 2],
+  );
   assert.deepEqual(dias.get('2026-12-31'), [filas[0]]);
   assert.equal(dias.has('2027-01-02'), false);
   assert.equal(agruparPorFecha([]).size, 0);
-  assert.deepEqual(filas.map((f) => f.id), [1, 2, 3, 4]);
+  assert.deepEqual(
+    filas.map((f) => f.id),
+    [1, 2, 3, 4],
+  );
+});
+
+test('El propio se puede ocultar y volver a mostrar al restaurar la copia', () => {
+  const copia = (mostrarPropio) => ({
+    ajustes: {
+      theme: 'auto',
+      align: 'justify',
+      source: 'mcd',
+      line: 1.62,
+      scale: 1,
+      rate: 1,
+      voice: '',
+      mostrarPropio,
+    },
+    preparacion: { day: '2026-12-19', pf: '', pe: '' },
+    marcas: [],
+    ultima: null,
+  });
+  for (const activo of [true, false]) assert.deepEqual(validarMisal(copia(activo)), copia(activo));
+  for (const mal of [null, 1, 'false']) assert.throws(() => validarMisal(copia(mal)));
 });

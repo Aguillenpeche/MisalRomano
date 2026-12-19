@@ -56,7 +56,7 @@ export function Cabecera({ title, back, panel, toggle, open }: HeaderProps) {
           onClick={toggle}
           aria-expanded={panel}
           aria-controls="ajustes"
-          aria-label="Tamaño de letra y fondo"
+          aria-label="Ajustes de lectura"
         >
           <span>Aa</span>
         </button>
@@ -69,10 +69,14 @@ export function Ajustes({
   prefs,
   change,
   advanced,
+  calendario,
+  buscarVersion,
 }: {
   prefs: Prefs;
   change: Change;
   advanced: () => void;
+  calendario: () => void;
+  buscarVersion: () => void;
 }) {
   const button = (
     label: string,
@@ -124,13 +128,44 @@ export function Ajustes({
         {button('Misa de cada día', prefs.source === 'mcd', { source: 'mcd' }, { 'data-lf': 'mcd' })}
         {button('Ciudad Redonda', prefs.source === 'cr', { source: 'cr' }, { 'data-lf': 'cr' })}
       </div>
+      <button
+        type="button"
+        className="interruptor-propio"
+        role="switch"
+        aria-checked={prefs.mostrarPropio}
+        aria-labelledby="nombre-propio"
+        aria-describedby="ayuda-propio"
+        onClick={() => change({ mostrarPropio: !prefs.mostrarPropio })}
+      >
+        <span>
+          <span id="nombre-propio">Propio de la misa</span>
+          <small id="ayuda-propio">Antífonas y oraciones del día</small>
+        </span>
+        <span className="pista-propio" aria-hidden="true" />
+      </button>
       <p>Texto</p>
       <div className="row">
         {button('Justificado', prefs.align === 'justify', { align: 'justify' })}
         {button('A la izquierda', prefs.align === 'left', { align: 'left' })}
       </div>
+      <button
+        type="button"
+        className="avanzado abre-calendario"
+        onClick={calendario}
+        aria-haspopup="dialog"
+      >
+        Calendario litúrgico <span aria-hidden="true">›</span>
+      </button>
       <button className="avanzado" onClick={advanced}>
         Interlineado y voz <span aria-hidden="true">›</span>
+      </button>
+      <button
+        type="button"
+        className="avanzado buscar-version"
+        onClick={buscarVersion}
+        aria-haspopup="dialog"
+      >
+        Buscar actualizaciones <span aria-hidden="true">›</span>
       </button>
       <small className="version-app">
         Versión {version}

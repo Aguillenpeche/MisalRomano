@@ -11,6 +11,8 @@ import {
 } from '../modelo';
 import { coloresMuestra, diaLiturgico, nombreColor, type DiaLiturgico } from '../calendario';
 import { adjacent, formatDate } from '../lectura/utilidades.js';
+import { AccesoPropio, Documento, EnlaceCiclos } from './Ciclos';
+import { cicloDe, obraDe } from '../ciclos';
 import { referido } from '../guia';
 import { BuscadorPrefacios } from './Prefacios';
 import { psalm } from '../lectura/lecturas.js';
@@ -34,6 +36,8 @@ function Vidriera({ color }: { color: string }) {
 }
 
 export function Portada({
+  hasta,
+  mostrarPropio,
   today,
   subtitle,
   liturgia,
@@ -41,10 +45,12 @@ export function Portada({
   installed,
   last,
 }: {
+  hasta: string;
   today: string;
   subtitle: string;
   liturgia: DiaLiturgico;
   open: Open;
+  mostrarPropio: boolean;
   installed: boolean;
   last: Position | null;
 }) {
@@ -99,8 +105,24 @@ export function Portada({
             <Icon name="book-marked" />
             Preparar
           </button>
+          <button
+            type="button"
+            className="acceso-calendario"
+            onClick={() => open('calendar')}
+            aria-haspopup="dialog"
+          >
+            <Icon name="calendar-days" />
+            <span>
+              Calendario litúrgico
+              <small>
+                CEE · Hasta el <time dateTime={hasta}>{hasta.split('-').reverse().join('/')}</time>
+              </small>
+            </span>
+            <Icon name="chevron-right" />
+          </button>
         </div>
       </section>
+      {mostrarPropio && <AccesoPropio today={today} />}
       <div className="cabecera-lista">
         <h2 className="lh">La Misa, paso a paso</h2>
         <Tool label="Marcadores" icon="bookmark" action={() => open('saved')} />
@@ -286,14 +308,15 @@ export function Lecturas({
           </div>
           <h1>{day?.titulo || 'Lecturas de la Misa'}</h1>
         </header>
-        {!day ? (
+        {!day && !obraDe(date) ? (
           <p className="intro" id="day-status" role="status">
             {loading
               ? 'Buscando lecturas…'
               : 'No hay lecturas guardadas para esta fecha. Puedes elegir otro día o volver a intentarlo con conexión.'}
           </p>
         ) : null}
-        {!day && !loading && diaLiturgico(date).citas && (
+        {!day && obraDe(date) && <Documento obra={obraDe(date)!} ciclo={cicloDe(date)} />}
+        {!day && !obraDe(date) && !loading && diaLiturgico(date).citas && (
           <section className="citas-dia">
             <h2>Lecturas de este día</h2>
             <p className="cel">{diaLiturgico(date).titulo}</p>
@@ -323,7 +346,11 @@ export function Lecturas({
             </nav>
             {audio && (
               <div className="voz">
-                <Button action={() => listen()} icon={playback === 'playing' ? 'pause' : 'play'} style="vgo">
+                <Button
+                  action={() => listen()}
+                  icon={playback === 'playing' ? 'pause' : 'play'}
+                  style="vgo"
+                >
                   {playback === 'playing'
                     ? 'Pausar la lectura'
                     : playback === 'paused'
@@ -353,7 +380,9 @@ export function Lecturas({
                     typeof line === 'string' ? (
                       <p
                         key={j}
-                        className={'tx' + (salmo ? ' st verso' : line.includes('\n') ? ' vs verso' : '')}
+                        className={
+                          'tx' + (salmo ? ' st verso' : line.includes('\n') ? ' vs verso' : '')
+                        }
                         id={next()}
                       >
                         {line}
@@ -409,6 +438,22 @@ export function Lecturas({
           </a>
         </section>
       )}
+      <div className="list abc-otras">
+        {obraDe(date) && (
+          <a className="row" href={'#celebracion/' + cicloDe(date) + '-' + obraDe(date)!.id}>
+            <span className="n">
+              <Icon name="book-marked" />
+            </span>
+            <span className="t">
+              Leccionario de la CEE<small>{obraDe(date)!.nombre}</small>
+            </span>
+            <span className="ch" aria-hidden="true">
+              ›
+            </span>
+          </a>
+        )}
+        <EnlaceCiclos fecha={date} />
+      </div>
       <h2 className="lh lh-lect">Durante la Misa</h2>
       <div className="list">
         {!!day && !diaLiturgico(date).sinMisa && (

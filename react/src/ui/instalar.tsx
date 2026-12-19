@@ -141,7 +141,7 @@ export function Instalar({
       </p>
       <p className="lead">
         Puedes consultar el Ordinario, los prefacios y las plegarias sin cobertura tras la primera
-        descarga. Abre el Misal con conexión para recibir nuevas lecturas.
+        descarga. Las lecturas guardadas siguen disponibles. Para consultar las antífonas y oraciones del día y los documentos de la CEE necesitas conexión.
       </p>
       <p className="lead">
         {latest

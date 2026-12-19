@@ -15,6 +15,7 @@ import { BuscadorPrefacios } from './Prefacios';
 import { Icon, Tool, Button, LinkRow } from './elementos';
 
 const titles: Record<DialogName, string> = {
+  version: 'Actualizar el Misal',
   more: 'Misal Romano',
   copias: 'Copias de seguridad',
   search: 'Buscar en el misal',

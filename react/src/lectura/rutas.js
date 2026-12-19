@@ -1,4 +1,6 @@
 export const routeInfo = {
+  ciclos: { t: 'Ciclos', cur: 'index', back: ['index','Misa'] },
+  celebracion: { t: 'Celebración', cur: 'index', back: ['ciclos','Ciclos'] },
   guia: { t: 'La Santa Misa', cur: 'index', back: ['index', 'Misa'] },
   index: { t: 'La Santa Misa', cur: 'index', back: null },
   prefacios: { t: 'Prefacios', cur: 'prefacios', back: ['index', 'Misa'] },
