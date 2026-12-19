@@ -205,3 +205,52 @@ test('La aplicación original respeta la caché y la navegación de esta edició
     });
   }
 });
+
+test('Consultar y cerrar el Misal en silencio no pide el sintetizador ni con una voz guardada', (t) => {
+  let solicitudes = 0;
+  globalThis.window = {
+    get speechSynthesis() {
+      solicitudes++;
+      return { getVoices: () => [], cancel: () => assert.fail('Orden de parada sin lectura') };
+    },
+  };
+  t.after(() => delete globalThis.window);
+  for (const voice of ['', 'guardada']) {
+    const player = createPlayer({ preferences: () => ({ voice }) });
+    player.stopPreview();
+    player.pause();
+    player.stop();
+    assert.equal(player.busy(), false);
+  }
+  assert.equal(solicitudes, 0);
+});
+
+test('Solo se cancela la prueba de voz que se está reproduciendo', (t) => {
+  const partes = [];
+  let cancelaciones = 0;
+  globalThis.window = {
+    SpeechSynthesisUtterance: class {},
+    speechSynthesis: {
+      resume() {},
+      speak: (x) => partes.push(x),
+      cancel: () => cancelaciones++,
+    },
+  };
+  t.after(() => delete globalThis.window);
+  const player = createPlayer({
+    continuous: true,
+    preferences: () => ({ voice: '', rate: 1 }),
+    previewStatus() {},
+  });
+  player.testVoice();
+  assert.ok(player.busy());
+  partes[0].onend();
+  player.stop();
+  assert.equal(cancelaciones, 0);
+  player.testVoice();
+  player.stop();
+  partes[1].onend();
+  player.stop();
+  assert.equal(cancelaciones, 1);
+  assert.equal(player.busy(), false);
+});

@@ -113,7 +113,7 @@ export async function buscarActualizacion(registro, nombre) {
 
 // Una sola pregunta por apertura. Al volver del segundo plano se comprueba de nuevo.
 // Esperamos a la siguiente apertura si se está escribiendo o hay otra ventana abierta.
-export function vigilarActualizaciones(registro, nombre) {
+export function vigilarActualizaciones(registro, nombre, vozEnUso) {
   if (!registro) return () => {};
   const servicio = navigator.serviceWorker;
   let ofrecida = false;
@@ -126,7 +126,7 @@ export function vigilarActualizaciones(registro, nombre) {
   const ocupada = () => document.hidden || ofrecida || enUso || editando?.isConnected ||
     document.activeElement?.matches('input, textarea, [contenteditable=true]') ||
     document.querySelector('dialog[open], #ajustes, [role=dialog]:not([hidden])') ||
-    document.querySelector('#query')?.value || window.speechSynthesis?.speaking;
+    document.querySelector('#query')?.value || vozEnUso();
   async function comprobar() {
     const actual = registro.active;
     if (!actual || ocupada()) return;

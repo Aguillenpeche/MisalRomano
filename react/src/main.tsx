@@ -105,7 +105,7 @@ function App() {
     setPanel(false);
     setDialog('screen');
   });
-  const app = useInstall();
+  const app = useInstall(voice.player.busy);
   function open(name: DialogName | null) {
     voice.player.stopPreview();
     setPanel(false);

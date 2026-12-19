@@ -20,7 +20,7 @@ function prepararArranque() {
   }
 }
 
-export function useInstall() {
+export function useInstall(vozEnUso: () => boolean) {
   const [status, setStatus] = useState('Preparando la copia en el dispositivo…');
   const [prompt, setPrompt] = useState<Prompt | null>(null);
   const registro = useRef<ServiceWorkerRegistration | null>(null);
@@ -56,7 +56,7 @@ export function useInstall() {
         const registration = await service.register('./sw.js', { scope: './', updateViaCache: 'none' });
         if (!vigente) return;
         registro.current = registration;
-        salir = vigilarActualizaciones(registration, 'Misal Romano');
+        salir = vigilarActualizaciones(registration, 'Misal Romano', vozEnUso);
         const check = async () => {
           if (registration.active?.state !== 'activated') return;
           const channel = new MessageChannel();
@@ -90,7 +90,7 @@ export function useInstall() {
       window.removeEventListener('appinstalled', done);
       service?.removeEventListener('controllerchange', prepararArranque);
     };
-  }, []);
+  }, [vozEnUso]);
   return {
     status,
     prompt,

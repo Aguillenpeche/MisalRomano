@@ -94,7 +94,8 @@ export const apple =
     : /iPhone|iPod/.test(navigator.userAgent)
       ? 'iPhone'
       : '';
-export const hasSpeech = Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
+// Comprobar la disponibilidad sin crear el lector de voz de WebKit.
+export const hasSpeech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 export const audio = Boolean(hasSpeech || apple);
 export const defaults: Prefs = {
   theme: 'auto',

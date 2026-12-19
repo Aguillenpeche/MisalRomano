@@ -30,16 +30,20 @@ export function createPlayer({
   onState,
   continuous = false,
 }) {
-  const synth = window.speechSynthesis;
+  // Un Misal que solo se consulta no debe abrir una sesión de voz.
+  let synth;
+  const disponible = () => {
+    synth ??= window.speechSynthesis;
+    return Boolean(synth && window.SpeechSynthesisUtterance);
+  };
   let voice = null,
     preview = null;
-  if (preferences().voice && preferences().voice !== SCREEN_READER) synth?.getVoices();
   function stopVoice() {
     stopPreview();
-    if (voice) {
-      voice = null;
-      synth?.cancel();
-    }
+    if (!voice) return;
+    const pendiente = voice.current;
+    voice = null;
+    if (pendiente) synth.cancel();
     $('.speaking', currentPage() || document)?.classList.remove('speaking');
     onState('idle');
   }
@@ -104,12 +108,14 @@ export function createPlayer({
       };
     sentence.onend = () => {
       if (voice !== state || state.current !== sentence) return;
+      state.current = null;
       if (continuous) return stopVoice();
       state.pos++;
       speakNext();
     };
     sentence.onerror = () => {
       if (voice !== state || state.current !== sentence) return;
+      state.current = null;
       stopVoice();
       notice('No se pudo leer. Comprueba las voces en español del dispositivo.');
     };
@@ -147,7 +153,7 @@ export function createPlayer({
       if (!paragraphs.length) return notice('No hay texto para leer.');
       return showScreen(paragraphs);
     }
-    if (!synth || !window.SpeechSynthesisUtterance) {
+    if (!disponible()) {
       notice('Este navegador no dispone de lectura en voz alta.');
       return;
     }
@@ -187,6 +193,7 @@ export function createPlayer({
     }
     const selected = preferences().voice;
     if (selected === SCREEN_READER) return showScreen(sample, true);
+    if (!disponible()) return previewStatus(false, missingVoice);
     const sentence = speechSession(synth, selected, window.SpeechSynthesisUtterance);
     if (!sentence) return previewStatus(false, missingVoice);
     const parts = continuous ? [sample.join(' ')] : sample;
@@ -227,8 +234,10 @@ export function createPlayer({
       while (j > 0 && queue[j - 1]?.node === queue[j]?.node) j--;
     }
     voice.pos = Math.max(j, 0);
-    voice.current = null;
-    synth.cancel();
+    if (voice.current) {
+      voice.current = null;
+      synth.cancel();
+    }
     voice.paused = false;
     voiceControls();
     synth.resume();
@@ -260,5 +269,6 @@ export function createPlayer({
     pause: pauseVoice,
     move: moveVoice,
     active: () => Boolean(voice),
+    busy: () => Boolean(voice || preview),
   };
 }

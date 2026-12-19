@@ -26,13 +26,13 @@ export function useVoice(prefs: Prefs, notice: (msg: string) => void, show: () =
       },
     }),
   );
+  const conVoz = playback !== 'idle' || preview.playing;
   useEffect(() => {
+    if (!conVoz) return;
     window.addEventListener('pagehide', player.stop);
-    return () => {
-      window.removeEventListener('pagehide', player.stop);
-      player.stop();
-    };
-  }, [player]);
+    return () => window.removeEventListener('pagehide', player.stop);
+  }, [player, conVoz]);
+  useEffect(() => () => player.stop(), [player]);
   return { player, preview, screen, playback };
 }
 type Voice = ReturnType<typeof useVoice>;
