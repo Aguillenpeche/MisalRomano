@@ -1,38 +1,72 @@
-// Todos los recursos de Vite cambian de nombre con su contenido. Versionar
-// también la portada, el manifiesto y los iconos que conservan la misma URL.
+// Cada instalación tiene su propio ámbito y su propia lista de archivos.
 import { createHash } from 'node:crypto';
 import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { relative } from 'node:path';
+import { build } from 'vite';
 import './iphone.mjs';
-const prueba = 'prueba-arranque.html';
-const all = readdirSync('dist', { recursive: true, withFileTypes: true })
-  .filter((x) => x.isFile())
-  .map((x) => (x.parentPath + '/' + x.name).replaceAll('\\', '/').replace(/^dist\//, ''))
-  .filter((name) => name !== 'sw.js' && name !== prueba && !name.startsWith('arranque-'))
-  .sort();
-// Las instalaciones que conservan las antiguas rutas de iOS deben recibir
-// la misma imagen, incluso cuando iOS la pide antes de cargar la aplicación.
+
+const prueba = 'misal-prueba';
+const enlaceAnterior = 'prueba-arranque.html';
+const sw = readFileSync('scripts/sw.js', 'utf8');
+
+function prepararServicio(dir, portadas = []) {
+  const archivos = readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((x) => x.isFile())
+    .map((x) => relative(dir, x.parentPath + '/' + x.name).replaceAll('\\', '/'))
+    .filter((nombre) =>
+      nombre !== 'sw.js' && !nombre.startsWith('arranque-') &&
+      nombre !== enlaceAnterior && !nombre.startsWith(prueba + '/'))
+    .sort();
+  const sha = createHash('sha256').update(sw);
+  for (const f of [...archivos, ...portadas.sort()]) sha.update(f).update(readFileSync(dir + '/' + f));
+  const rutas = archivos.map((f) => f === 'index.html' ? './' : f);
+  writeFileSync(dir + '/sw.js', sw
+    .replace('__HASH__', sha.digest('hex').slice(0, 16))
+    .replace('__FILES__', JSON.stringify(rutas)));
+}
+
+// Conservar los nombres antiguos de las portadas y la versión de la app habitual.
 const portadas = readdirSync('dist').filter((file) => /^arranque-blanco-\d+x\d+\.png$/.test(file));
 for (const file of portadas)
   copyFileSync('dist/' + file, 'dist/' + file.replace('arranque-blanco-', 'arranque-'));
+prepararServicio('dist', portadas);
 
-const sw = readFileSync('scripts/sw.js', 'utf8');
-const sha = createHash('sha256').update(sw);
-for (const file of [...all, ...portadas.sort()]) sha.update(file).update(readFileSync('dist/' + file));
-writeFileSync(
-  'dist/sw.js',
-  sw
-    .replace('__HASH__', sha.digest('hex').slice(0, 16))
-    .replace('__FILES__', JSON.stringify(all.map((f) => (f === 'index.html' ? './' : f)))),
-);
+// Probar desde el icono debe abrir la misma carpeta que desde Safari. Usar un
+// directorio propio también separa la caché, la sesión de lectura y los ajustes.
+const dir = 'dist/' + prueba;
+await build({
+  define: { 'import.meta.env.VITE_LECTURAS_URL': JSON.stringify('../../lecturas.json') },
+  build: { outDir: dir, emptyOutDir: true, copyPublicDir: false },
+});
+for (const file of readdirSync('public').filter(f => /^(?:vino-|icon-).*\.png$|^licencias\.txt$/.test(f)))
+  copyFileSync('public/' + file, dir + '/' + file);
 
-// Prueba en otra URL. Reutiliza el lector sin cambiar el inicio instalado ni su versión.
-// El cáliz central se apaga en 150 ms. El resto del fundido (135 ms) descubre
-// a la vez toda la interfaz, incluida la marca. Se mantienen los 285 ms totales.
-const entrada = readFileSync('dist/index.html', 'utf8');
-const ensayo = entrada
+const nombre = 'Misal prueba';
+const manifest = JSON.parse(readFileSync('dist/manifest.webmanifest', 'utf8'));
+Object.assign(manifest, {
+  name: nombre, short_name: nombre, id: '/MisalRomano/react/' + prueba + '/',
+  scope: './', start_url: './', display: 'standalone',
+});
+writeFileSync(dir + '/manifest.webmanifest', JSON.stringify(manifest, null, 2) + '\n');
+
+// El cáliz central se apaga en 150 ms y en los 135 ms restantes se revela
+// la interfaz entera, sin un segundo fundido de la marca en la cabecera.
+const ensayo = readFileSync(dir + '/index.html', 'utf8')
   .replace('<head>', '<head>\n    <meta name="robots" content="noindex,nofollow" />')
+  .replace('<title>La Santa Misa</title>', '<title>' + nombre + '</title>')
+  .replace('name="apple-mobile-web-app-title" content="Misal"', 'name="apple-mobile-web-app-title" content="' + nombre + '"')
   .replace(/^ *html\[data-(?:abriendo|mostrando)\] :is\(#barra \.marca\) .*\n/gm, '')
   .replace(/^ *.*html\.dataset\.(?:abriendo|mostrando)\b.*\n/gm, '')
   .replace('    if (directo) return;\n', '')
   .replace('opacity 235ms ease-in-out 50ms', 'opacity 135ms ease-in-out 150ms');
-writeFileSync('dist/' + prueba, ensayo);
+writeFileSync(dir + '/index.html', ensayo);
+prepararServicio(dir);
+
+// Quienes vuelvan al enlace de Safari también deben recibir el manifiesto nuevo.
+writeFileSync('dist/' + enlaceAnterior, `<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>Misal prueba</title>
+<link rel="manifest" href="./${prueba}/manifest.webmanifest">
+<script>location.replace('./${prueba}/'+location.hash)</script>
+</head><body><a href="./${prueba}/">Abrir Misal prueba</a></body></html>\n`);

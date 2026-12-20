@@ -122,19 +122,47 @@ test('Las entradas nuevas conservan los iconos y las imágenes de instalaciones 
 });
 
 test('En la prueba la cabecera se revela completa y la versión instalada se conserva', () => {
-  const ensayo = readFileSync('dist/prueba-arranque.html', 'utf8');
+  const ensayo = readFileSync('dist/misal-prueba/index.html', 'utf8');
   const normal = readFileSync('dist/index.html', 'utf8');
-  const recursos = (html) => Array.from(
-    parseHTML(html).document.querySelectorAll('script[src], link[rel="stylesheet"]'),
-    (n) => n.getAttribute('src') || n.getAttribute('href'),
-  );
-  assert.ok(recursos(normal).length > 0);
-  assert.deepEqual(recursos(ensayo), recursos(normal));
   assert.ok(ensayo.includes('apagar-identidad 150ms'));
   assert.ok(ensayo.includes('opacity 135ms ease-in-out 150ms'));
   assert.doesNotMatch(ensayo, /#barra \.marca|html\.dataset\.(abriendo|mostrando)|opacity 190ms/);
   assert.ok(ensayo.includes('prefers-reduced-motion'));
   assert.ok(ensayo.includes('sin-logo-extra'));
   assert.ok(normal.includes('opacity 190ms'));
-  assert.doesNotMatch(readFileSync('dist/sw.js', 'utf8'), /prueba-arranque/);
+  assert.doesNotMatch(readFileSync('dist/sw.js', 'utf8'), /prueba-arranque|misal-prueba/);
+});
+
+test('El icono de prueba abre su propia portada y conserva las lecturas del Misal', () => {
+  const raiz = new URL('https://aguillenpeche.github.io/MisalRomano/react/');
+  const base = new URL('misal-prueba/', raiz);
+  const dir = 'dist/misal-prueba/';
+  const leer = (nombre) => readFileSync(dir + nombre, 'utf8');
+  const { document } = parseHTML(leer('index.html'));
+  const url = new URL(document.querySelector('link[rel=manifest]').getAttribute('href'), base);
+  assert.equal(url.href, base.href + 'manifest.webmanifest');
+  const m = JSON.parse(leer('manifest.webmanifest'));
+  const inicio = new URL(m.start_url, url);
+  assert.equal(inicio.href, base.href);
+  assert.equal(new URL(m.id, inicio.origin).href, inicio.href);
+  assert.equal(new URL(m.scope, url).href, base.href);
+  assert.equal(m.display, 'standalone');
+  assert.equal(m.short_name, 'Misal prueba');
+  assert.equal(document.querySelector('meta[name=apple-mobile-web-app-title]').content, m.short_name);
+  for (const acceso of m.shortcuts) assert.equal(new URL(acceso.url, url).pathname, base.pathname);
+  const worker = leer('sw.js');
+  const ficheros = JSON.parse(worker.match(/const files = (\[.*?\]);/)[1]);
+  for (const f of ficheros) {
+    assert.ok(new URL(f, base).href.startsWith(base.href));
+    assert.ok(readFileSync(dir + (f === './' ? 'index.html' : f)).length > 0);
+  }
+  for (const f of ['./', 'manifest.webmanifest', ...m.icons.map(i => i.src)]) assert.ok(ficheros.includes(f), f);
+  for (const n of document.querySelectorAll('script[src], link[rel=stylesheet], link[rel=apple-touch-icon]')) {
+    const recurso = n.getAttribute('src') || n.getAttribute('href');
+    assert.ok(ficheros.includes(recurso.replace(/^\.\//, '')), recurso);
+  }
+  const js = document.querySelector('script[type=module][src]').getAttribute('src');
+  assert.ok(leer(js).includes('../../lecturas.json'));
+  assert.equal(new URL('../../lecturas.json', inicio).pathname, '/MisalRomano/lecturas.json');
+  assert.match(readFileSync('dist/prueba-arranque.html', 'utf8'), /location\.replace\('\.\/misal-prueba\//);
 });
