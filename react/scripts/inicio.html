@@ -1,5 +1,5 @@
 <style>
-/* Apertura común. El símbolo se desvanece en su sitio antes de aparecer en la cabecera. */
+/* Primero desaparece el símbolo central. Después se revela toda la interfaz a la vez. */
 #apertura[hidden], #apertura [hidden] { display:none !important }
 #apertura {
   --sello-color:#8a2c3f; --sello-oro:#c99a3e;
@@ -29,12 +29,10 @@
 
 html[data-inicio-ios=directo] #apertura :is(svg,.nombre-inicial) { display:none }
 #apertura a { color:inherit; font:650 16px/1.3 system-ui,sans-serif; padding:12px; touch-action:manipulation }
-html[data-abriendo] :is(#barra .marca) { opacity:0 !important; pointer-events:none; animation:none !important }
 @media (prefers-reduced-motion:no-preference) {
   @keyframes apagar-identidad { to { opacity:0 } }
   #apertura.salida .identidad-inicial { animation:apagar-identidad 150ms ease-out both }
-  #apertura.salida { opacity:0; transition:opacity 235ms ease-in-out 50ms; pointer-events:none }
-  html[data-mostrando] :is(#barra .marca) { transition:opacity 190ms ease-out }
+  #apertura.salida { opacity:0; transition:opacity 135ms ease-in-out 150ms; pointer-events:none }
 }
 </style>
 <div id="apertura" hidden role="status" aria-label="Abriendo">
@@ -54,7 +52,6 @@ html[data-abriendo] :is(#barra .marca) { opacity:0 !important; pointer-events:no
   delete html.dataset.fondoInicial;
   const directo = html.dataset.inicioIos === 'directo';
   if (!directo) {
-    html.dataset.abriendo = '';
     inicio.hidden = false;
   }
   let reloj, comienzo, preparada = false;
@@ -72,10 +69,6 @@ html[data-abriendo] :is(#barra .marca) { opacity:0 !important; pointer-events:no
     document.removeEventListener('visibilitychange', terminar);
     window.removeEventListener('keydown', terminar, true);
     inicio.remove();
-    if (directo) return;
-    html.dataset.mostrando = '';
-    delete html.dataset.abriendo;
-    setTimeout(() => { delete html.dataset.mostrando; }, 250);
   }
   function revelar() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return terminar();

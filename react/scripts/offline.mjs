@@ -49,16 +49,11 @@ Object.assign(manifest, {
 });
 writeFileSync(dir + '/manifest.webmanifest', JSON.stringify(manifest, null, 2) + '\n');
 
-// El cáliz central se apaga en 150 ms y en los 135 ms restantes se revela
-// la interfaz entera, sin un segundo fundido de la marca en la cabecera.
+// Las dos instalaciones ya comparten la misma plantilla de arranque.
 const ensayo = readFileSync(dir + '/index.html', 'utf8')
   .replace('<head>', '<head>\n    <meta name="robots" content="noindex,nofollow" />')
   .replace('<title>La Santa Misa</title>', '<title>' + nombre + '</title>')
-  .replace('name="apple-mobile-web-app-title" content="Misal"', 'name="apple-mobile-web-app-title" content="' + nombre + '"')
-  .replace(/^ *html\[data-(?:abriendo|mostrando)\] :is\(#barra \.marca\) .*\n/gm, '')
-  .replace(/^ *.*html\.dataset\.(?:abriendo|mostrando)\b.*\n/gm, '')
-  .replace('    if (directo) return;\n', '')
-  .replace('opacity 235ms ease-in-out 50ms', 'opacity 135ms ease-in-out 150ms');
+  .replace('name="apple-mobile-web-app-title" content="Misal"', 'name="apple-mobile-web-app-title" content="' + nombre + '"');
 writeFileSync(dir + '/index.html', ensayo);
 prepararServicio(dir);
 

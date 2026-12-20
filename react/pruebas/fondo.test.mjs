@@ -53,7 +53,7 @@ test('Una sola identidad centrada se mantiene durante el montaje del lector', ()
   assert.ok(!document.querySelector('#apertura svg image, #apertura img, #root #apertura'));
   assert.ok(html.indexOf('id="apertura"') < html.indexOf('rel="stylesheet"'));
   for (const pieza of ['800 - (performance.now()', 'prefers-color-scheme: dark', 'prefers-reduced-motion',
-    'apagar-identidad 150ms', 'opacity 190ms', 'visibilitychange', 'Volver a intentar'])
+    'apagar-identidad 150ms', 'opacity 135ms ease-in-out 150ms', 'visibilitychange', 'Volver a intentar'])
     assert.ok(html.includes(pieza), pieza);
 });
 
@@ -121,7 +121,7 @@ test('Las entradas nuevas conservan los iconos y las imágenes de instalaciones 
     habitual.querySelector('script[src]').getAttribute('src'));
 });
 
-test('En la prueba la cabecera se revela completa y la versión instalada se conserva', () => {
+test('El Misal habitual, el de iPhone y la prueba muestran toda la cabecera a la vez', () => {
   const ensayo = readFileSync('dist/misal-prueba/index.html', 'utf8');
   const normal = readFileSync('dist/index.html', 'utf8');
   assert.ok(ensayo.includes('apagar-identidad 150ms'));
@@ -129,7 +129,10 @@ test('En la prueba la cabecera se revela completa y la versión instalada se con
   assert.doesNotMatch(ensayo, /#barra \.marca|html\.dataset\.(abriendo|mostrando)|opacity 190ms/);
   assert.ok(ensayo.includes('prefers-reduced-motion'));
   assert.ok(ensayo.includes('sin-logo-extra'));
-  assert.ok(normal.includes('opacity 190ms'));
+  for (const html of [normal, readFileSync('dist/iphone.html', 'utf8')]) {
+    assert.ok(html.includes('opacity 135ms ease-in-out 150ms'));
+    assert.doesNotMatch(html, /html\[data-(abriendo|mostrando)\]|opacity 190ms/);
+  }
   assert.doesNotMatch(readFileSync('dist/sw.js', 'utf8'), /prueba-arranque|misal-prueba/);
 });
 
