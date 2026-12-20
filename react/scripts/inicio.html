@@ -27,6 +27,7 @@
 #apertura b { color:var(--sello-color); font:inherit; letter-spacing:inherit }
 #apertura small { display:block; color:var(--sello-color); margin-top:8px; font:650 min(4.8vmin,22px)/1.2 var(--fu,Manrope,system-ui,sans-serif); letter-spacing:-.02em }
 
+html[data-inicio-ios=directo] #apertura :is(svg,.nombre-inicial) { display:none }
 #apertura a { color:inherit; font:650 16px/1.3 system-ui,sans-serif; padding:12px; touch-action:manipulation }
 html[data-abriendo] :is(#barra .marca) { opacity:0 !important; pointer-events:none; animation:none !important }
 @media (prefers-reduced-motion:no-preference) {
@@ -48,34 +49,30 @@ html[data-abriendo] :is(#barra .marca) { opacity:0 !important; pointer-events:no
   const html = document.documentElement;
   const inicio = document.getElementById('apertura');
   if (!inicio) return;
-  let tema;
-  try { tema = JSON.parse(localStorage.getItem('misal-react-1:' + new URL('./', location.href).pathname + ':ajustes') || '{}').theme; } catch {}
-  const sistema = matchMedia('(prefers-color-scheme: dark)');
-  const elegido = String(tema || 'auto').toLowerCase();
-  function pintar() {
-    const fondo = ['claro', 'blanco', 'noche'].includes(elegido)
-      ? elegido : sistema.matches ? 'noche' : 'blanco';
-    inicio.dataset.aspecto = fondo;
-    const meta = document.querySelector('meta[name=theme-color]');
-    if (meta) meta.content = fondo === 'noche' ? '#0e151f' : fondo === 'claro' ? '#faf6ef' : '#ffffff';
+  // Mantener un solo fondo mientras se vea el cáliz. La interfaz sigue el sistema en directo.
+  inicio.dataset.aspecto = html.dataset.fondoInicial;
+  delete html.dataset.fondoInicial;
+  const directo = html.dataset.inicioIos === 'directo';
+  if (!directo) {
+    html.dataset.abriendo = '';
+    inicio.hidden = false;
   }
-  pintar();
-  sistema.addEventListener('change', pintar);
-  html.dataset.abriendo = '';
-  inicio.hidden = false;
   let reloj, comienzo, preparada = false;
   const reintento = inicio.querySelector('a');
-  const aviso = setTimeout(() => { reintento.hidden = false; }, 10000);
+  const aviso = setTimeout(() => {
+    inicio.hidden = false;
+    reintento.hidden = false;
+  }, 10000);
   const cambios = new MutationObserver(comprobar);
   cambios.observe(document.body, { childList: true, subtree: true });
   function terminar() {
     clearTimeout(reloj);
     clearTimeout(aviso);
     cambios.disconnect();
-    sistema.removeEventListener('change', pintar);
     document.removeEventListener('visibilitychange', terminar);
     window.removeEventListener('keydown', terminar, true);
     inicio.remove();
+    if (directo) return;
     html.dataset.mostrando = '';
     delete html.dataset.abriendo;
     setTimeout(() => { delete html.dataset.mostrando; }, 250);
@@ -91,18 +88,18 @@ html[data-abriendo] :is(#barra .marca) { opacity:0 !important; pointer-events:no
   // Esperar al primer contenido de la interfaz, nunca a los datos del usuario.
   function comprobar() {
     if (preparada || !document.querySelector('#root #barra')) return;
-    if (comienzo === undefined && !document.hidden) return;
+    if (!directo && comienzo === undefined && !document.hidden) return;
     preparada = true;
     cambios.disconnect();
     clearTimeout(aviso);
     reintento.hidden = true;
-    if (document.hidden) return terminar();
+    if (directo || document.hidden) return terminar();
     inicio.addEventListener('click', terminar);
     window.addEventListener('keydown', terminar, true);
     document.addEventListener('visibilitychange', terminar);
     reloj = setTimeout(revelar, Math.max(0, 800 - (performance.now() - comienzo)));
   }
-  requestAnimationFrame(() => {
+  if (!directo) requestAnimationFrame(() => {
     if (!inicio.isConnected) return;
     comienzo = performance.now();
     inicio.style.setProperty('--alto-inicial', inicio.clientHeight + 'px');

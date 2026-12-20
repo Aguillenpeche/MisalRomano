@@ -2,12 +2,39 @@
 <html lang="es" class="blanco">
   <head>
     <meta charset="utf-8" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" />
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
+    <script>
+      // El tema tiene que estar resuelto antes de analizar el cuerpo de la página.
+      (() => {
+        const html = document.documentElement;
+        const clave = 'misal-react-1:' + new URL('./', location.href).pathname + ':';
+        const ios = navigator.standalone === true;
+        let tema, directo = false;
+        try {
+          directo = ios && localStorage.getItem(clave + 'sin-logo-extra') === '1';
+          tema = JSON.parse(localStorage.getItem(clave + 'ajustes') || '{}')?.theme;
+        } catch {}
+        const fondo = !tema || tema === 'auto'
+          ? matchMedia('(prefers-color-scheme: dark)').matches ? 'noche' : 'blanco'
+          : ['claro', 'noche'].includes(tema) ? tema : 'blanco';
+        html.className = fondo;
+        html.dataset.fondoInicial = fondo;
+        if (ios) html.dataset.inicioIos = directo ? 'directo' : 'logo';
+        document.querySelector('meta[name=color-scheme]').content = fondo === 'noche' ? 'dark' : 'light';
+        document.querySelector('meta[name=theme-color]').content =
+          fondo === 'noche' ? '#0e151f' : fondo === 'claro' ? '#faf6ef' : '#ffffff';
+      })();
+    </script>
+    <style>
+      html.blanco { background-color:#fff }
+      html.claro { background-color:#faf6ef }
+      html.noche { background-color:#0e151f }
+    </style>
     <title>La Santa Misa</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="vino-180.png" />
@@ -38,7 +65,6 @@
         }
       }
     </style>
-    
   </head>
   <body class="home">
     <!-- inicio -->

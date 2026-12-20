@@ -3,23 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { formatDate } from '../lectura/utilidades.js';
 import { Button } from './elementos';
 type Prompt = Event & { prompt: () => Promise<void> };
-// Recuperar en segundo plano la URL que conservan las instalaciones de iOS
-// anteriores al fondo blanco. El servicio comparte la imagen con la URL nueva.
-function prepararArranque() {
-  if (!navigator.serviceWorker.controller) return;
-  if (!/iPad|iPhone|iPod/.test(navigator.userAgent) &&
-      !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return;
-  const enlaces = document.querySelectorAll<HTMLLinkElement>('link[rel="apple-touch-startup-image"]');
-  for (const enlace of enlaces) {
-    if (!matchMedia(enlace.media).matches) continue;
-    const anterior = new URL(enlace.href);
-    anterior.pathname = anterior.pathname.replace('/arranque-blanco-', '/arranque-');
-    anterior.search = '';
-    fetch(anterior, { cache: 'reload', credentials: 'omit' }).catch(() => {});
-    break;
-  }
-}
-
 export function useInstall(vozEnUso: () => boolean) {
   const [status, setStatus] = useState('Preparando la copia en el dispositivo…');
   const [prompt, setPrompt] = useState<Prompt | null>(null);
@@ -51,8 +34,6 @@ export function useInstall(vozEnUso: () => boolean) {
         return;
       }
       try {
-        service.addEventListener('controllerchange', prepararArranque);
-        prepararArranque();
         const registration = await service.register('./sw.js', { scope: './', updateViaCache: 'none' });
         if (!vigente) return;
         registro.current = registration;
@@ -88,7 +69,6 @@ export function useInstall(vozEnUso: () => boolean) {
       salir?.();
       window.removeEventListener('beforeinstallprompt', offer);
       window.removeEventListener('appinstalled', done);
-      service?.removeEventListener('controllerchange', prepararArranque);
     };
   }, [vozEnUso]);
   return {

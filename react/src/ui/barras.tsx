@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { prefix } from '../modelo';
 import { version } from '../../package.json';
 import { Indicador } from '../transiciones';
 import type { DialogName, Prefs } from '../modelo';
@@ -64,6 +66,36 @@ export function Cabecera({ title, back, panel, toggle, open }: HeaderProps) {
     </header>
   );
 }
+// Solo afecta a este icono del iPhone o iPad. No forma parte de las copias de lectura.
+function LogoAlAbrir() {
+  const html = document.documentElement;
+  const [mostrar, cambiar] = useState(html.dataset.inicioIos !== 'directo');
+  const [error, indicarError] = useState(false);
+  if (!html.dataset.inicioIos) return null;
+  function alternar() {
+    try {
+      if (mostrar) localStorage.setItem(prefix + 'sin-logo-extra', '1');
+      else localStorage.removeItem(prefix + 'sin-logo-extra');
+      html.dataset.inicioIos = mostrar ? 'directo' : 'logo';
+      cambiar(!mostrar);
+      indicarError(false);
+    } catch { indicarError(true); }
+  }
+  return (
+    <button className="interruptor-propio" type="button" role="switch" aria-checked={mostrar}
+      aria-labelledby="nombre-logo" aria-describedby="ayuda-logo" onClick={alternar}>
+      <span>
+        <span id="nombre-logo">Logotipo al abrir</span>
+        <small id="ayuda-logo" aria-live="polite">
+          {error ? 'No se ha podido guardar el cambio.' : mostrar
+            ? 'Desactívalo si ves el cáliz dos veces.' : 'El Misal se abrirá directamente.'}
+        </small>
+      </span>
+      <span className="pista-propio" aria-hidden="true" />
+    </button>
+  );
+}
+
 export type Change = (values: Partial<Prefs>) => void;
 export function Ajustes({
   prefs,
@@ -123,6 +155,7 @@ export function Ajustes({
         {button('Claro', prefs.theme === 'claro', { theme: 'claro' })}
         {button('Noche', prefs.theme === 'noche', { theme: 'noche' })}
       </div>
+      <LogoAlAbrir />
       <p>Lecturas</p>
       <div className="row">
         {button('Misa de cada día', prefs.source === 'mcd', { source: 'mcd' }, { 'data-lf': 'mcd' })}

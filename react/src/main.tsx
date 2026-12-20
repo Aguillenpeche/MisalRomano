@@ -76,10 +76,12 @@ function useKeepAwake(active: boolean) {
 function useOscuro() {
   const consulta = window.matchMedia?.('(prefers-color-scheme: dark)');
   const [oscuro, setOscuro] = useState(() => Boolean(consulta?.matches));
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!consulta) return;
     const cambio = () => setOscuro(consulta.matches);
     consulta.addEventListener('change', cambio);
+    // Recoger también un cambio producido entre el primer render y la suscripción.
+    cambio();
     return () => consulta.removeEventListener('change', cambio);
   }, [consulta]);
   return oscuro;

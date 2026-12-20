@@ -19,7 +19,7 @@ test('El arranque coincide con el fondo blanco y con la escala de cada pantalla'
   const manifest = JSON.parse(readFileSync('dist/manifest.webmanifest', 'utf8'));
   assert.ok(document.documentElement.classList.contains('blanco'));
   assert.equal(document.querySelector('meta[name=theme-color]').getAttribute('content'), colores.blanco);
-  assert.equal(document.querySelector('meta[name=color-scheme]').getAttribute('content'), 'light');
+  assert.equal(document.querySelector('meta[name=color-scheme]').getAttribute('content'), 'light dark');
   assert.equal(manifest.theme_color, colores.blanco);
   assert.equal(manifest.background_color, colores.blanco);
   assert.equal(document.querySelectorAll('link[rel=apple-touch-startup-image]').length, 0);
@@ -55,6 +55,19 @@ test('Una sola identidad centrada se mantiene durante el montaje del lector', ()
   for (const pieza of ['800 - (performance.now()', 'prefers-color-scheme: dark', 'prefers-reduced-motion',
     'apagar-identidad 150ms', 'opacity 190ms', 'visibilitychange', 'Volver a intentar'])
     assert.ok(html.includes(pieza), pieza);
+});
+
+test('El fondo se elige en la cabecera y el logotipo no alterna de color durante la apertura', () => {
+  for (const f of ['dist/index.html', 'dist/iphone.html']) {
+    const [head, body] = readFileSync(f, 'utf8').split('</head>');
+    assert.ok(head.includes('prefers-color-scheme: dark'));
+    assert.ok(head.includes('html.dataset.fondoInicial = fondo'));
+    assert.ok(head.includes('sin-logo-extra'));
+    assert.match(body, /inicio.dataset.aspecto = html.dataset.fondoInicial/);
+    assert.doesNotMatch(body, /prefers-color-scheme/);
+    assert.match(body, /if \(directo \|\| document.hidden\) return terminar/);
+    assert.match(body, /if \(!directo\) \{[^}]*inicio.hidden = false/);
+  }
 });
 
 test('El borde de iOS se mantiene fuera de React sin mover la barra ni interceptar toques', () => {

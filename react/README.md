@@ -6,7 +6,7 @@
 
 El Misal funciona como aplicación web instalable en el móvil. En iPhone, abre el enlace en Safari y elige **Compartir → Añadir a pantalla de inicio**. En Android, abre el menú de Chrome y elige **Instalar aplicación** o **Añadir a pantalla de inicio**.
 
-En **Aa → Fondo**, elige **Blanco**, **Claro** (marfil) o **Noche**. Al abrir la aplicación aparece el logotipo sobre blanco. La portada lo sustituye en cuanto está lista, sin temporizador, con el fondo elegido. Quienes usaban Azul pasan a Blanco y las demás preferencias se conservan.
+En **Aa → Fondo**, elige **Auto**, **Blanco**, **Claro** (marfil) o **Noche**. El Misal elige el color antes de mostrar el logotipo y lo mantiene hasta que se desvanece. En la app instalada en iPhone o iPad, si el icono ya muestra una imagen al abrir, desactiva **Aa → Logotipo al abrir**. El cambio se aplica a la siguiente apertura y se puede deshacer desde el mismo menú.
 
 ## Seguir la Santa Misa
 
