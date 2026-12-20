@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
 const inicio = readFileSync('scripts/inicio.html', 'utf8');
+const telefono = readFileSync('scripts/telefono.html', 'utf8');
 
 export default defineConfig({
   plugins: [
@@ -19,7 +20,8 @@ export default defineConfig({
               return link.replace('rel="stylesheet"', 'rel="preload" as="style"');
             })
             .replace('<!-- inicio -->', inicio)
-            .replace('<!-- estilos-lector -->', estilos.join('\n'));
+            .replace('<!-- estilos-lector -->', estilos.join('\n'))
+            .replace('</body>', telefono + '</body>');
         },
       },
     },

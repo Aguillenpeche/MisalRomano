@@ -170,12 +170,18 @@ test('El icono de prueba abre su propia portada y conserva las lecturas del Misa
   assert.match(readFileSync('dist/prueba-arranque.html', 'utf8'), /location\.replace\('\.\/misal-prueba\//);
 });
 
-test('Misal prueba conserva la ventana nativa y la medida corta al girar', () => {
+test('El Misal, el acceso de iPhone y la prueba conservan las medidas del teléfono al girar', () => {
   const leer = (nombre) => readFileSync('dist/misal-prueba/' + nombre, 'utf8');
   const html = leer('index.html');
   assert.match(html, /id="root"/);
   assert.doesNotMatch(html, /<template id="pagina"|src="\.\/vertical\.js"|orientation\.lock|rotate\(/);
-  assert.doesNotMatch(readFileSync('dist/index.html', 'utf8'), /data-telefono|--ficha:|vertical\.js/);
+  const telefono = readFileSync('scripts/telefono.html', 'utf8');
+  for (const ruta of ['index.html', 'iphone.html', 'misal-prueba/index.html']) {
+    const pagina = readFileSync('dist/' + ruta, 'utf8');
+    assert.equal(pagina.split(telefono).length, 2, ruta);
+    assert.ok(pagina.indexOf(telefono) > pagina.lastIndexOf('rel="stylesheet"'), ruta);
+    assert.doesNotMatch(pagina, /<template id="pagina"|src="\.\/vertical\.js"|orientation\.lock|rotate\(/);
+  }
   const calcular = new Function('screen', 'navigator', 'document',
     parseHTML(html).document.getElementById('medida-telefono').textContent);
   function medidas(userAgent, width, height) {

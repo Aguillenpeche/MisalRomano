@@ -54,8 +54,7 @@ const ensayo = readFileSync(dir + '/index.html', 'utf8')
   .replace('<head>', '<head>\n    <meta name="robots" content="noindex,nofollow" />')
   .replace('<title>La Santa Misa</title>', '<title>' + nombre + '</title>')
   .replace('name="apple-mobile-web-app-title" content="Misal"', 'name="apple-mobile-web-app-title" content="' + nombre + '"');
-const telefono = readFileSync('scripts/telefono.html', 'utf8');
-writeFileSync(dir + '/index.html', ensayo.replace('</body>', telefono + '</body>'));
+writeFileSync(dir + '/index.html', ensayo);
 
 // Una actualización aceptada dentro del antiguo lector recarga solo ese marco.
 // Volver a la página principal de la misma instalación, incluso sin red.
