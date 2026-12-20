@@ -83,13 +83,10 @@ function LogoAlAbrir() {
   }
   return (
     <button className="interruptor-propio" type="button" role="switch" aria-checked={mostrar}
-      aria-labelledby="nombre-logo" aria-describedby="ayuda-logo" onClick={alternar}>
+      aria-labelledby="nombre-logo" aria-describedby={error ? 'error-logo' : undefined} onClick={alternar}>
       <span>
         <span id="nombre-logo">Logotipo al abrir</span>
-        <small id="ayuda-logo" aria-live="polite">
-          {error ? 'No se ha podido guardar el cambio.' : mostrar
-            ? 'Desactívalo si ves el cáliz dos veces.' : 'El Misal se abrirá directamente.'}
-        </small>
+        {error && <small id="error-logo" role="alert">No se ha podido guardar el cambio.</small>}
       </span>
       <span className="pista-propio" aria-hidden="true" />
     </button>
