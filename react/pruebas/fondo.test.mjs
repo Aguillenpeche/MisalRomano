@@ -164,7 +164,16 @@ test('El icono de prueba abre su propia portada y conserva las lecturas del Misa
     const recurso = n.getAttribute('src') || n.getAttribute('href');
     assert.ok(ficheros.includes(recurso.replace(/^\.\//, '')), recurso);
   }
-  const js = document.querySelector('script[type=module][src]').getAttribute('src');
+  const pagina = document.querySelector('template#pagina').content;
+  const js = pagina.querySelector('script[type=module][src]').getAttribute('src');
+  const telefono = parseHTML(leer('lector.html')).document;
+  assert.equal(telefono.querySelector('script[type=module][src]').getAttribute('src'), js);
+  assert.equal(document.querySelector('script[src]').getAttribute('src'), './vertical.js');
+  for (const f of ['lector.html', 'vertical.js', js.replace(/^\.\//, '')]) assert.ok(ficheros.includes(f), f);
+  for (const f of ['index.html', 'iphone.html', 'sw.js', 'manifest.webmanifest']) {
+    assert.doesNotMatch(readFileSync('dist/' + f, 'utf8'), /vertical\.js|lector\.html/);
+  }
+  assert.equal(m.orientation, undefined, 'Una orientación global también bloquearía las tabletas');
   assert.ok(leer(js).includes('../../lecturas.json'));
   assert.equal(new URL('../../lecturas.json', inicio).pathname, '/MisalRomano/lecturas.json');
   assert.match(readFileSync('dist/prueba-arranque.html', 'utf8'), /location\.replace\('\.\/misal-prueba\//);

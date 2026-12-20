@@ -54,7 +54,17 @@ const ensayo = readFileSync(dir + '/index.html', 'utf8')
   .replace('<head>', '<head>\n    <meta name="robots" content="noindex,nofollow" />')
   .replace('<title>La Santa Misa</title>', '<title>' + nombre + '</title>')
   .replace('name="apple-mobile-web-app-title" content="Misal"', 'name="apple-mobile-web-app-title" content="' + nombre + '"');
-writeFileSync(dir + '/index.html', ensayo);
+// Solo la instalación de prueba contiene el ajuste de giro. El lector conserva
+// su ruta de datos, el servicio local y sus propias medidas de desplazamiento.
+const modulo = ensayo.match(/<script type="module"[^>]* src="([^"]+)"[^>]*><\/script>/);
+if (!modulo) throw Error('Falta el módulo del Misal de prueba');
+const portada = ensayo
+  .replace(modulo[0], '<link rel="modulepreload" crossorigin href="' + modulo[1] + '">')
+  .replace('<body class="home">', '<body class="home"><template id="pagina">')
+  .replace('</body>', modulo[0] + '</template><script src="./vertical.js"></script></body>');
+writeFileSync(dir + '/lector.html', ensayo);
+copyFileSync('scripts/vertical.js', dir + '/vertical.js');
+writeFileSync(dir + '/index.html', portada);
 prepararServicio(dir);
 
 // Quienes vuelvan al enlace de Safari también deben recibir el manifiesto nuevo.
