@@ -184,9 +184,9 @@ test('El Misal, el acceso de iPhone y la prueba conservan las medidas del teléf
   }
   const calcular = new Function('screen', 'navigator', 'document',
     parseHTML(html).document.getElementById('medida-telefono').textContent);
-  function medidas(userAgent, width, height) {
+  function medidas(userAgent, width, height, maxTouchPoints = 0) {
     const variables = {};
-    calcular({width, height}, {userAgent}, {documentElement: {
+    calcular({width, height}, {userAgent, maxTouchPoints}, {documentElement: {
       dataset: {}, toggleAttribute() {},
       style: {setProperty: (nombre, valor) => { variables[nombre] = valor; }},
     }});
@@ -196,9 +196,12 @@ test('El Misal, el acceso de iPhone y la prueba conservan las medidas del teléf
     assert.equal(medidas(ua, 393, 852)['--telefono'], '393px');
     assert.deepEqual(medidas(ua, 393, 852), medidas(ua, 852, 393));
   }
-  for (const ua of ['iPad', 'Macintosh Mobile', 'Android Tablet', 'Windows'])
+  for (const ua of ['iPad', 'Android Tablet', 'Windows'])
     assert.deepEqual(medidas(ua, 393, 852), {});
   assert.deepEqual(medidas('Android Mobile', 800, 1280), {});
+  assert.equal(medidas('Macintosh Mobile', 852, 393)['--telefono'], '393px');
+  assert.deepEqual(medidas('Macintosh Mobile', 820, 1180, 5), {});
+  assert.deepEqual(medidas('iPad', 393, 852, 5), {});
   assert.match(leer('lector.html'), /parent\.location\.reload\(\)/);
   assert.doesNotMatch(leer('vertical.js'), /iframe|rotate|\.lock\(/);
 });

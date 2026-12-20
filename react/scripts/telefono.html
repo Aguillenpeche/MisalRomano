@@ -3,7 +3,10 @@
   // o esconder la barra del navegador. La ventana sigue girando normalmente.
   (() => {
     const ua = navigator.userAgent;
-    const movil = /iPhone|iPod/.test(ua) || (/Android/.test(ua) && /Mobile/.test(ua));
+    // Un teléfono puede solicitar la versión de escritorio. Una ventana
+    // estrecha de iPad sigue teniendo una pantalla física de 600 px o más.
+    const movil = /iPhone|iPod|Macintosh.*Mobile/.test(ua) || (/Android/.test(ua) && /Mobile/.test(ua)) ||
+      (navigator.maxTouchPoints > 0 && /Macintosh|Mobile/.test(ua));
     const ancho = Math.min(screen.width, screen.height);
     if (!movil || /iPad|Tablet/.test(ua) || !(ancho > 0 && ancho < 600)) return;
     const raiz = document.documentElement;
@@ -21,30 +24,19 @@
   html[data-telefono] {
     --ficha: calc(var(--telefono) - 2 * clamp(14px, 4.1 * var(--unidad), 26px));
   }
-  @media screen and (orientation: portrait) {
-    html[data-telefono] #p-index { max-width: var(--ficha); margin-inline: auto; }
-  }
-  /* Los capítulos pueden aprovechar todo el ancho para la lectura. */
-  html[data-telefono] .mensual .mes-dias button { height: var(--casilla-dia); }
-  @media screen and (orientation: landscape) and (min-width: 520px) {
-    html[data-telefono] {
-      --gut: 1.25rem;
-      --col: 1.75rem;
-      --inset: clamp(16px, 4.8 * var(--unidad), 23px);
-      --number: max(32px, min(2.15rem, 11 * var(--unidad)));
-      --lateral-movil: max(var(--side-safe), (100vw - var(--telefono)) / 2);
-    }
-    html[data-telefono] main:has(.pg:not(.chapter)) {
-      --edge: min(var(--gut), clamp(16px, 5.25 * var(--unidad), 40px));
-      max-width: min(var(--telefono), 100% - 2 * var(--side-safe));
-    }
+
+  /* La tarjeta y sus tres acciones comparten una sola regla en todas
+     las orientaciones, incluso mientras cambia el tamaño de la ventana. */
+  @media screen {
     html[data-telefono] body.home main:has(.home) {
-      --edge: max(10px, var(--side-safe));
-      max-width: calc(2 * var(--ficha) + 12px + 2 * var(--edge));
+      --edge: clamp(0px, max(10px, var(--side-safe)), (100% - var(--ficha)) / 2);
+      max-width: 100%;
     }
     /* Dos columnas solo si caben las dos fichas sin encogerlas. */
     html[data-telefono] #p-index.on {
       display: grid;
+      max-width: calc(2 * var(--ficha) + 12px);
+      margin-inline: auto;
       grid-template-columns: repeat(auto-fit, min(100%, var(--ficha)));
       justify-content: center;
       align-items: start;
@@ -55,25 +47,6 @@
     }
     html[data-telefono] .home .bar .marca {
       font-size: clamp(19px, 5.5 * var(--unidad), 25px);
-    }
-    /* El indicador se mide desde el borde de la barra. Mover la barra
-       entera mantiene esa referencia al girar en los dos sentidos. */
-    html[data-telefono] body .tabs,
-    html[data-telefono]:not(.misa) body:has(.enmisa:not([hidden])) .tabs {
-      inset-inline: var(--lateral-movil);
-      padding-inline: 4px;
-    }
-    html[data-telefono] .tabs::after {
-      content: '';
-      position: absolute;
-      inset: -1px calc(-1 * var(--lateral-movil)) 0;
-      z-index: -1;
-      pointer-events: none;
-      background: var(--paper);
-      border-top: 1px solid var(--line);
-    }
-    html[data-telefono] .panel {
-      width: min(19rem, var(--telefono) - 20px);
     }
     html[data-telefono] .home .hero.portada-misal {
       display: flex;
@@ -97,12 +70,70 @@
       font-size: clamp(15px, 4 * var(--unidad), 17px);
     }
     html[data-telefono] .portada-misal .accesos {
-      width: 100%;
+      width: min(100%, var(--ficha) - 34px);
+      align-self: center;
       margin: 10px 0 0;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
       gap: 10px;
-      grid-template-columns: 1.25fr 1fr;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     }
-    html[data-telefono] .portada-misal .accesos > * { font-size: clamp(13px, 3.72 * var(--unidad), 16px); }
+    html[data-telefono] .portada-misal .accesos > * {
+      min-width: 0;
+      width: 100%;
+      font-size: clamp(13px, 3.72 * var(--unidad), 16px);
+      line-height: 1.26;
+    }
+    html[data-telefono] .portada-misal .accesos > :not(.acceso-calendario) {
+      padding: 9px 5px;
+      min-height: 45px;
+    }
+    html[data-telefono] .portada-misal .accesos > .acceso-calendario {
+      grid-column: 1 / -1;
+      padding: 10px 14px;
+      min-height: 58px;
+    }
+    html[data-estrecho] .home .bar .marca { gap: 6px; margin-left: 4px; }
+    html[data-estrecho] .marca svg { width: 32px; }
+    html[data-estrecho] .portada-misal .accesos { gap: 8px; }
+    html[data-estrecho] .accesos .ico { width: 17px; }
+    html[data-muy-estrecho] .portada-misal .accesos { grid-template-columns: 1.22fr 1fr; }
+    html[data-muy-estrecho] .portada-misal .accesos .ico { width: 15px; }
+    html[data-muy-estrecho] .portada-misal .ttl { font-size: 23px; }
+  }
+  /* Los capítulos pueden aprovechar todo el ancho para la lectura. */
+  html[data-telefono] .mensual .mes-dias button { height: var(--casilla-dia); }
+  @media screen and (min-width: 520px) {
+    html[data-telefono] {
+      --gut: 1.25rem;
+      --col: 1.75rem;
+      --inset: clamp(16px, 4.8 * var(--unidad), 23px);
+      --number: max(32px, min(2.15rem, 11 * var(--unidad)));
+      --lateral-movil: max(var(--side-safe), (100vw - var(--telefono)) / 2);
+    }
+    html[data-telefono] main:has(.pg:not(.chapter)) {
+      --edge: min(var(--gut), clamp(16px, 5.25 * var(--unidad), 40px));
+      max-width: min(var(--telefono), 100% - 2 * var(--side-safe));
+    }
+    /* El indicador se mide desde el borde de la barra. Mover la barra
+       entera mantiene esa referencia al girar en los dos sentidos. */
+    html[data-telefono] body .tabs,
+    html[data-telefono]:not(.misa) body:has(.enmisa:not([hidden])) .tabs {
+      inset-inline: var(--lateral-movil);
+      padding-inline: 4px;
+    }
+    html[data-telefono] .tabs::after {
+      content: '';
+      position: absolute;
+      inset: -1px calc(-1 * var(--lateral-movil)) 0;
+      z-index: -1;
+      pointer-events: none;
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+    }
+    html[data-telefono] .panel {
+      width: min(19rem, var(--telefono) - 20px);
+    }
     html[data-telefono] .barra-guia { gap: clamp(3px, 1.5 * var(--unidad), 16px); }
     html[data-telefono] .barra-guia button:not(.btn, .tool, .iniciar-guia) {
       font-size: clamp(12px, 3.55 * var(--unidad), 15px);
@@ -145,13 +176,6 @@
     }
     html[data-estrecho] #dialogo .mensual .botones-mes button { font-size: 15px; gap: 5px; }
     html[data-estrecho] #dialogo .mensual .botones-mes .acceso-propio .ico { display: none; }
-    html[data-estrecho] .home .bar .marca { gap: 6px; margin-left: 4px; }
-    html[data-estrecho] .marca svg { width: 32px; }
-    html[data-estrecho] .portada-misal .accesos { gap: 8px; }
-    html[data-estrecho] .accesos .ico { width: 17px; }
-    html[data-muy-estrecho] .portada-misal .accesos { grid-template-columns: 1.22fr 1fr; }
-    html[data-muy-estrecho] .portada-misal .accesos .ico { width: 15px; }
-    html[data-muy-estrecho] .portada-misal .ttl { font-size: 23px; }
     html[data-muy-estrecho] .barra-guia button:not(.btn, .tool, .iniciar-guia) { padding-inline: 6px; gap: 4px; }
   }
 </style>
