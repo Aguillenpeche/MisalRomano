@@ -164,17 +164,35 @@ test('El icono de prueba abre su propia portada y conserva las lecturas del Misa
     const recurso = n.getAttribute('src') || n.getAttribute('href');
     assert.ok(ficheros.includes(recurso.replace(/^\.\//, '')), recurso);
   }
-  const pagina = document.querySelector('template#pagina').content;
-  const js = pagina.querySelector('script[type=module][src]').getAttribute('src');
-  const telefono = parseHTML(leer('lector.html')).document;
-  assert.equal(telefono.querySelector('script[type=module][src]').getAttribute('src'), js);
-  assert.equal(document.querySelector('script[src]').getAttribute('src'), './vertical.js');
-  for (const f of ['lector.html', 'vertical.js', js.replace(/^\.\//, '')]) assert.ok(ficheros.includes(f), f);
-  for (const f of ['index.html', 'iphone.html', 'sw.js', 'manifest.webmanifest']) {
-    assert.doesNotMatch(readFileSync('dist/' + f, 'utf8'), /vertical\.js|lector\.html/);
-  }
-  assert.equal(m.orientation, undefined, 'Una orientación global también bloquearía las tabletas');
+  const js = document.querySelector('script[type=module][src]').getAttribute('src');
   assert.ok(leer(js).includes('../../lecturas.json'));
   assert.equal(new URL('../../lecturas.json', inicio).pathname, '/MisalRomano/lecturas.json');
   assert.match(readFileSync('dist/prueba-arranque.html', 'utf8'), /location\.replace\('\.\/misal-prueba\//);
+});
+
+test('Misal prueba conserva la ventana nativa y la medida corta al girar', () => {
+  const leer = (nombre) => readFileSync('dist/misal-prueba/' + nombre, 'utf8');
+  const html = leer('index.html');
+  assert.match(html, /id="root"/);
+  assert.doesNotMatch(html, /<template id="pagina"|src="\.\/vertical\.js"|orientation\.lock|rotate\(/);
+  assert.doesNotMatch(readFileSync('dist/index.html', 'utf8'), /data-telefono|--ficha:|vertical\.js/);
+  const calcular = new Function('screen', 'navigator', 'document',
+    parseHTML(html).document.getElementById('medida-telefono').textContent);
+  function medidas(userAgent, width, height) {
+    const variables = {};
+    calcular({width, height}, {userAgent}, {documentElement: {
+      dataset: {}, toggleAttribute() {},
+      style: {setProperty: (nombre, valor) => { variables[nombre] = valor; }},
+    }});
+    return variables;
+  }
+  for (const ua of ['iPhone', 'Android Mobile']) {
+    assert.equal(medidas(ua, 393, 852)['--telefono'], '393px');
+    assert.deepEqual(medidas(ua, 393, 852), medidas(ua, 852, 393));
+  }
+  for (const ua of ['iPad', 'Macintosh Mobile', 'Android Tablet', 'Windows'])
+    assert.deepEqual(medidas(ua, 393, 852), {});
+  assert.deepEqual(medidas('Android Mobile', 800, 1280), {});
+  assert.match(leer('lector.html'), /parent\.location\.reload\(\)/);
+  assert.doesNotMatch(leer('vertical.js'), /iframe|rotate|\.lock\(/);
 });

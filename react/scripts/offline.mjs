@@ -54,17 +54,24 @@ const ensayo = readFileSync(dir + '/index.html', 'utf8')
   .replace('<head>', '<head>\n    <meta name="robots" content="noindex,nofollow" />')
   .replace('<title>La Santa Misa</title>', '<title>' + nombre + '</title>')
   .replace('name="apple-mobile-web-app-title" content="Misal"', 'name="apple-mobile-web-app-title" content="' + nombre + '"');
-// Solo la instalación de prueba contiene el ajuste de giro. El lector conserva
-// su ruta de datos, el servicio local y sus propias medidas de desplazamiento.
-const modulo = ensayo.match(/<script type="module"[^>]* src="([^"]+)"[^>]*><\/script>/);
-if (!modulo) throw Error('Falta el módulo del Misal de prueba');
-const portada = ensayo
-  .replace(modulo[0], '<link rel="modulepreload" crossorigin href="' + modulo[1] + '">')
-  .replace('<body class="home">', '<body class="home"><template id="pagina">')
-  .replace('</body>', modulo[0] + '</template><script src="./vertical.js"></script></body>');
-writeFileSync(dir + '/lector.html', ensayo);
-copyFileSync('scripts/vertical.js', dir + '/vertical.js');
-writeFileSync(dir + '/index.html', portada);
+const telefono = readFileSync('scripts/telefono.html', 'utf8');
+writeFileSync(dir + '/index.html', ensayo.replace('</body>', telefono + '</body>'));
+
+// Una actualización aceptada dentro del antiguo lector recarga solo ese marco.
+// Volver a la página principal de la misma instalación, incluso sin red.
+writeFileSync(dir + '/lector.html', `<!doctype html><html lang="es"><meta charset="utf-8">
+<title>Misal prueba</title><body><div id="root"></div><script>
+if (window.frameElement && new URL('./', parent.location.href).href === new URL('./', location.href).href) {
+  parent.location.reload();
+} else {
+  location.replace('./' + location.search + location.hash);
+}
+</script></body></html>\n`);
+// Compatibilidad con una portada anterior que aún solicite este archivo.
+writeFileSync(dir + '/vertical.js', `{
+  const pagina = document.getElementById('pagina');
+  if (pagina) pagina.replaceWith(document.importNode(pagina.content, true));
+}\n`);
 prepararServicio(dir);
 
 // Quienes vuelvan al enlace de Safari también deben recibir el manifiesto nuevo.
