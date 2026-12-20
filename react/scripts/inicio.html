@@ -1,25 +1,113 @@
 <style>
-  html.blanco { background: #fff }
-  #marca-inicial {
-    position: fixed;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    background: #fff;
-  }
-  #marca-inicial > svg { display: block; width: min(70vmin, 392px); height: auto }
-  #marca-inicial > a {
-    position: absolute;
-    top: 84%;
-    padding: 12px;
-    color: #13243a;
-    font: 500 16px system-ui, sans-serif;
-    visibility: hidden;
-    animation: ofrecer-reintento 0s 12s forwards;
-  }
-  @keyframes ofrecer-reintento { to { visibility: visible } }
+/* Apertura común. El símbolo se desvanece en su sitio antes de aparecer en la cabecera. */
+#apertura[hidden], #apertura [hidden] { display:none !important }
+#apertura {
+  --sello-color:#8a2c3f; --sello-oro:#c99a3e;
+  position:fixed; inset:0; z-index:100000; display:block; margin:0; padding:0;
+  background:#fff; color:#13243a; touch-action:none; user-select:none;
+  -webkit-user-select:none; -webkit-touch-callout:none; text-align:center;
+}
+#apertura[data-aspecto=claro] { background:#faf6ef; color:#28241e }
+#apertura[data-aspecto=noche] {
+  --sello-color:#e4a0ad; --sello-oro:#e6bd6a;
+  background:#0e151f; color:#ece5d9; color-scheme:dark;
+}
+#apertura .identidad-inicial {
+  height:clamp(85%,var(--alto-inicial,100%),115%); display:grid;
+  place-content:center; justify-items:center; gap:18px;
+}
+#apertura svg {
+  display:block; color:var(--sello-color); width:min(23vmin,115px);
+  height:min(30vmin,150px); max-width:none;
+}
+#apertura .nombre-inicial {
+  font:800 min(9vmin,44px)/1.12 var(--fu,Manrope,system-ui,sans-serif);
+  letter-spacing:-.05em; white-space:nowrap; text-transform:none;
+}
+#apertura b { color:var(--sello-color); font:inherit; letter-spacing:inherit }
+#apertura small { display:block; color:var(--sello-color); margin-top:8px; font:650 min(4.8vmin,22px)/1.2 var(--fu,Manrope,system-ui,sans-serif); letter-spacing:-.02em }
+
+#apertura a { color:inherit; font:650 16px/1.3 system-ui,sans-serif; padding:12px; touch-action:manipulation }
+html[data-abriendo] :is(#barra .marca) { opacity:0 !important; pointer-events:none; animation:none !important }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes apagar-identidad { to { opacity:0 } }
+  #apertura.salida .identidad-inicial { animation:apagar-identidad 150ms ease-out both }
+  #apertura.salida { opacity:0; transition:opacity 235ms ease-in-out 50ms; pointer-events:none }
+  html[data-mostrando] :is(#barra .marca) { transition:opacity 190ms ease-out }
+}
 </style>
-<div id="marca-inicial">
-  <!-- logotipo -->
-  <a href="">Volver a intentar</a>
+<div id="apertura" hidden role="status" aria-label="Abriendo">
+  <div class="identidad-inicial">
+    <svg viewBox="20 5 60 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" ><circle cx="50" cy="20" r="11" fill="var(--sello-oro)" stroke="none" /><path d="M27 38H73C73 58 63 66 50 66S27 58 27 38Z" stroke-width="8" /><path d="M50 66v16m-14 4h28" stroke-width="8" /></svg>
+    <div class="nombre-inicial">Misal <b>Romano</b></div>
+    <a hidden href="" class="reintento-inicial">Volver a intentar</a>
+  </div>
 </div>
+<script>
+(() => {
+  const html = document.documentElement;
+  const inicio = document.getElementById('apertura');
+  if (!inicio) return;
+  let tema;
+  try { tema = JSON.parse(localStorage.getItem('misal-react-1:' + new URL('./', location.href).pathname + ':ajustes') || '{}').theme; } catch {}
+  const sistema = matchMedia('(prefers-color-scheme: dark)');
+  const elegido = String(tema || 'auto').toLowerCase();
+  function pintar() {
+    const fondo = ['claro', 'blanco', 'noche'].includes(elegido)
+      ? elegido : sistema.matches ? 'noche' : 'blanco';
+    inicio.dataset.aspecto = fondo;
+    const meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.content = fondo === 'noche' ? '#0e151f' : fondo === 'claro' ? '#faf6ef' : '#ffffff';
+  }
+  pintar();
+  sistema.addEventListener('change', pintar);
+  html.dataset.abriendo = '';
+  inicio.hidden = false;
+  let reloj, comienzo, preparada = false;
+  const reintento = inicio.querySelector('a');
+  const aviso = setTimeout(() => { reintento.hidden = false; }, 10000);
+  const cambios = new MutationObserver(comprobar);
+  cambios.observe(document.body, { childList: true, subtree: true });
+  function terminar() {
+    clearTimeout(reloj);
+    clearTimeout(aviso);
+    cambios.disconnect();
+    sistema.removeEventListener('change', pintar);
+    document.removeEventListener('visibilitychange', terminar);
+    window.removeEventListener('keydown', terminar, true);
+    inicio.remove();
+    html.dataset.mostrando = '';
+    delete html.dataset.abriendo;
+    setTimeout(() => { delete html.dataset.mostrando; }, 250);
+  }
+  function revelar() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return terminar();
+    inicio.addEventListener('transitionend', (e) => {
+      if (e.target === inicio && e.propertyName === 'opacity') terminar();
+    });
+    inicio.classList.add('salida');
+    reloj = setTimeout(terminar, 390);
+  }
+  // Esperar al primer contenido de la interfaz, nunca a los datos del usuario.
+  function comprobar() {
+    if (preparada || !document.querySelector('#root #barra')) return;
+    if (comienzo === undefined && !document.hidden) return;
+    preparada = true;
+    cambios.disconnect();
+    clearTimeout(aviso);
+    reintento.hidden = true;
+    if (document.hidden) return terminar();
+    inicio.addEventListener('click', terminar);
+    window.addEventListener('keydown', terminar, true);
+    document.addEventListener('visibilitychange', terminar);
+    reloj = setTimeout(revelar, Math.max(0, 800 - (performance.now() - comienzo)));
+  }
+  requestAnimationFrame(() => {
+    if (!inicio.isConnected) return;
+    comienzo = performance.now();
+    inicio.style.setProperty('--alto-inicial', inicio.clientHeight + 'px');
+    comprobar();
+  });
+  comprobar();
+})();
+</script>

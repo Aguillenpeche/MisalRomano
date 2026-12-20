@@ -22,11 +22,13 @@ test('El arranque coincide con el fondo blanco y con la escala de cada pantalla'
   assert.equal(document.querySelector('meta[name=color-scheme]').getAttribute('content'), 'light');
   assert.equal(manifest.theme_color, colores.blanco);
   assert.equal(manifest.background_color, colores.blanco);
-  const links = Array.from(document.querySelectorAll('link[rel=apple-touch-startup-image]'));
+  assert.equal(document.querySelectorAll('link[rel=apple-touch-startup-image]').length, 0);
+  const anterior = parseHTML(readFileSync('../index.html', 'utf8')).document;
+  const links = Array.from(anterior.querySelectorAll('link[rel=apple-touch-startup-image]'));
   const png = readdirSync('dist').filter((file) => file.startsWith('arranque-blanco-')).sort();
   assert.ok(png.includes('arranque-blanco-1179x2556.png'));
   assert.ok(png.includes('arranque-blanco-828x1792.png'));
-  assert.deepEqual(links.map((link) => link.getAttribute('href').split('?')[0]).sort(), png);
+  assert.deepEqual(links.map((link) => link.getAttribute('href').split('?')[0].replace('arranque-', 'arranque-blanco-')).sort(), png);
   const vistas = new Set();
   for (const link of links) {
     const media = link.getAttribute('media');
@@ -34,7 +36,7 @@ test('El arranque coincide con el fondo blanco y con la escala de cada pantalla'
     vistas.add(media);
     const [w, h, escala] = media.match(/\d+/g).map(Number);
     const [ancho, alto] = media.includes('landscape') ? [h, w] : [w, h];
-    const archivo = link.getAttribute('href').split('?')[0];
+    const archivo = link.getAttribute('href').split('?')[0].replace('arranque-', 'arranque-blanco-');
     assert.equal(archivo, `arranque-blanco-${ancho * escala}x${alto * escala}.png`);
     const contenido = readFileSync('dist/' + archivo);
     const anterior = archivo.replace('arranque-blanco-', 'arranque-');
@@ -44,21 +46,15 @@ test('El arranque coincide con el fondo blanco y con la escala de cada pantalla'
   }
 });
 
-test('El logotipo aparece antes del lector sin esperar a React, fuentes ni imágenes externas', () => {
+test('Una sola identidad centrada se mantiene durante el montaje del lector', () => {
   const html = readFileSync('dist/index.html', 'utf8');
   const { document } = parseHTML(html);
-  const logo = readFileSync('scripts/logotipo.svg', 'utf8').trim();
-  assert.ok(html.includes(logo));
-  assert.equal(document.querySelectorAll('#marca-inicial > svg').length, 1);
-  assert.ok(!document.querySelector('#marca-inicial svg image, #marca-inicial svg text, #marca-inicial img'));
-  assert.ok(html.indexOf(logo) < html.indexOf('rel="stylesheet"'));
-  // Al montar React desaparece el logotipo. No debe superponerse al lector.
-  assert.ok(document.querySelector('#root > #marca-inicial'));
-  assert.equal(document.querySelectorAll('#marca-inicial').length, 1);
-  assert.ok(!document.querySelector('[inert], #inicio'));
-  assert.doesNotMatch(html, /dataset\.desde|retirarInicio/);
-  for (const link of document.querySelectorAll('link[rel=apple-touch-startup-image]'))
-    assert.ok(link.getAttribute('href').endsWith('?v=vino'));
+  assert.equal(document.querySelectorAll('body > #apertura .identidad-inicial > svg').length, 1);
+  assert.ok(!document.querySelector('#apertura svg image, #apertura img, #root #apertura'));
+  assert.ok(html.indexOf('id="apertura"') < html.indexOf('rel="stylesheet"'));
+  for (const pieza of ['800 - (performance.now()', 'prefers-color-scheme: dark', 'prefers-reduced-motion',
+    'apagar-identidad 150ms', 'opacity 190ms', 'visibilitychange', 'Volver a intentar'])
+    assert.ok(html.includes(pieza), pieza);
 });
 
 test('El borde de iOS se mantiene fuera de React sin mover la barra ni interceptar toques', () => {
@@ -78,7 +74,7 @@ test('El borde de iOS se mantiene fuera de React sin mover la barra ni intercept
   }
 });
 
-test('Las imágenes de la raíz y de ambas entradas de React coinciden en cada resolución', () => {
+test('Las entradas nuevas conservan los iconos y las imágenes de instalaciones anteriores', () => {
   const entrada = (path) => parseHTML(readFileSync(path, 'utf8')).document;
   const recoger = (doc) => new Map(Array.from(doc.querySelectorAll('link[rel=apple-touch-startup-image]'),
     (el) => [el.getAttribute('media'), el.getAttribute('href').split('?')[0]]));
@@ -88,10 +84,11 @@ test('Las imágenes de la raíz y de ambas entradas de React coinciden en cada r
   const antiguas = recoger(raiz);
   const imagenes = recoger(habitual);
   assert.deepEqual(recoger(iphone), imagenes);
-  assert.equal(antiguas.size, imagenes.size);
+  assert.equal(imagenes.size, 0);
+  assert.ok(antiguas.size > 0);
   assert.equal(raiz.querySelector('[name=theme-color]').getAttribute('content'), '#ffffff');
-  for (const [media, archivo] of imagenes) {
-    const anterior = antiguas.get(media);
+  for (const anterior of antiguas.values()) {
+    const archivo = anterior.replace('arranque-', 'arranque-blanco-');
     assert.equal(anterior, archivo.replace('arranque-blanco-', 'arranque-'));
     assert.deepEqual(readFileSync('../' + anterior), readFileSync('dist/' + archivo));
   }

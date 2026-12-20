@@ -1,32 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
-import pantallas from './scripts/pantallas.json';
 
-// iOS elige la imagen por tamaño en puntos, escala y orientación.
-// El logotipo también va en el documento para los arranques sin imagen nativa.
-const imagenes = pantallas.flatMap(([ancho, alto, escala]) =>
-  ['portrait', 'landscape'].map((orientacion) => {
-    const [w, h] = orientacion === 'portrait' ? [ancho, alto] : [alto, ancho];
-    const media = `screen and (device-width:${ancho}px) and (device-height:${alto}px) and (-webkit-device-pixel-ratio:${escala}) and (orientation:${orientacion})`;
-    const imagen = `arranque-blanco-${w * escala}x${h * escala}.png`;
-    return { media, imagen };
-  }),
-);
-const inicio = readFileSync('scripts/inicio.html', 'utf8').replace(
-  '<!-- logotipo -->',
-  readFileSync('scripts/logotipo.svg', 'utf8').trim(),
-);
+const inicio = readFileSync('scripts/inicio.html', 'utf8');
 
 export default defineConfig({
   plugins: [
     {
-      name: 'arranque-ios',
+      name: 'apertura',
       transformIndexHtml: {
         order: 'post',
         handler(html) {
-          const enlaces = imagenes.map(({ media, imagen }) =>
-            `<link rel="apple-touch-startup-image" media="${media}" href="${imagen}?v=vino">`,
-          );
           // El navegador puede pintar el logotipo mientras descarga el CSS del lector.
           // La hoja sigue precediendo al contenido que necesita sus estilos.
           const estilos: string[] = [];
@@ -35,7 +18,6 @@ export default defineConfig({
               estilos.push(link);
               return link.replace('rel="stylesheet"', 'rel="preload" as="style"');
             })
-            .replace('<!-- arranque-ios -->', enlaces.join('\n'))
             .replace('<!-- inicio -->', inicio)
             .replace('<!-- estilos-lector -->', estilos.join('\n'));
         },
