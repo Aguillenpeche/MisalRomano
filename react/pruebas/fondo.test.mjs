@@ -120,3 +120,21 @@ test('Las entradas nuevas conservan los iconos y las imágenes de instalaciones 
   assert.equal(iphone.querySelector('script[src]').getAttribute('src'),
     habitual.querySelector('script[src]').getAttribute('src'));
 });
+
+test('En la prueba la cabecera se revela completa y la versión instalada se conserva', () => {
+  const ensayo = readFileSync('dist/prueba-arranque.html', 'utf8');
+  const normal = readFileSync('dist/index.html', 'utf8');
+  const recursos = (html) => Array.from(
+    parseHTML(html).document.querySelectorAll('script[src], link[rel="stylesheet"]'),
+    (n) => n.getAttribute('src') || n.getAttribute('href'),
+  );
+  assert.ok(recursos(normal).length > 0);
+  assert.deepEqual(recursos(ensayo), recursos(normal));
+  assert.ok(ensayo.includes('apagar-identidad 150ms'));
+  assert.ok(ensayo.includes('opacity 135ms ease-in-out 150ms'));
+  assert.doesNotMatch(ensayo, /#barra \.marca|html\.dataset\.(abriendo|mostrando)|opacity 190ms/);
+  assert.ok(ensayo.includes('prefers-reduced-motion'));
+  assert.ok(ensayo.includes('sin-logo-extra'));
+  assert.ok(normal.includes('opacity 190ms'));
+  assert.doesNotMatch(readFileSync('dist/sw.js', 'utf8'), /prueba-arranque/);
+});
