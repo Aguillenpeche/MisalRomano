@@ -1,0 +1,455 @@
+--- a/esencial/Guiada.tsx
++++ b/esencial/Guiada.tsx
+@@ -13,6 +13,8 @@
+ import { type DiaLiturgico } from '../src/calendario';
+ import { clase, contenido, ordinario, partesPlegaria, texto, tramo, type Bloque } from '../src/guia';
+ import { formatDate, plain } from '../src/lectura/utilidades.js';
++import { conclusion, permiteIV, propioEspecial } from '../src/reglas';
++import { Pendiente, FuenteVersiculo, PrefacioDelDia, Indicaciones } from '../src/ui/LiturgiaDia';
+ import { psalm } from '../src/lectura/lecturas.js';
+ import { scrollInto } from '../src/navegacion';
+ import { Dialogo } from '../src/ui/dialogos';
+@@ -87,15 +89,17 @@
+   return (
+     <>
+       {dia.lecturas.map((lectura, i) => {
+-        const ev = /evangelio/i.test(lectura.tipo);
++        const ev = /^evangelio$/i.test(lectura.tipo);
+         const salmo = /salmo/i.test(lectura.tipo);
+         const lines = salmo ? psalm(lectura.texto) : lectura.texto;
+         const id = 'l-' + fecha + '-' + i;
+         const respuestas = new Set<string>();
+         return (
++          <Fragment key={id}>
++          {ev && <Pendiente fecha={fecha} dia={dia}/>}
+           <section className="lx" id={id} key={id}>
+             <h2 id={'h-' + id}>{lectura.tipo}</h2>
+-            {ev && textoMisa(tramo(palabra, 't-c03-10', 't-c03-13'), solo)}
++            {ev && textoMisa(tramo(palabra, 't-c03-11', 't-c03-20'), solo)}
+             {lectura.cita && (
+               <p className={solo ? 'pista' : 'lxc cita'} id={id + '-cita'}>
+                 {lectura.cita}
+@@ -105,7 +109,7 @@
+             {lines.map((item, j) => {
+               const k = id + '-' + j;
+               if (typeof item === 'string')
+-                return solo ? null : (
++                return solo && lectura.tipo !== 'Aclamación' ? null : (
+                   <p
+                     key={k}
+                     id={k}
+@@ -137,7 +141,9 @@
+                 </Respuesta>
+               </>
+             )}
++            {!solo && <FuenteVersiculo parte={lectura}/>}
+           </section>
++          </Fragment>
+         );
+       })}
+     </>
+@@ -211,7 +217,7 @@
+   const obra = obraDe(date);
+   const ciclo = cicloDe(date);
+   const numero = propioDe(date);
+-  const evangelio = daily?.lecturas.find((x) => /evangelio/i.test(x.tipo))?.cita;
++  const evangelio = daily?.lecturas.find((x) => /^evangelio$/i.test(x.tipo))?.cita;
+   const referencia =
+     evangelio && /(?:Jn|Lc|Juan|Lucas)\s*\(?\s*\d/i.test(evangelio)
+       ? evangelio.replace(/\s*\(/g, '')
+@@ -240,7 +246,11 @@
+       pe: date === today ? plan.pe : '',
+     };
+   });
+-  const { solo, pf, pe, gloria, credo } = vista;
++  const { solo, gloria, credo } = vista;
++  const admiteIV = permiteIV(date,dia);
++  const especialPF = propioEspecial(date,dia);
++  const pe = vista.pe==='pe04' && !admiteIV ? '' : vista.pe;
++  const pf = pe==='pe04' ? 'propio' : especialPF || (!pe && vista.pf==='propio') ? '' : vista.pf;
+   const prevPlan = useRef(plan.pf + plan.pe);
+   useLayoutEffect(() => {
+     if (prevPlan.current !== plan.pf + plan.pe && date === today) {
+@@ -250,7 +260,7 @@
+   }, [plan.pf, plan.pe, date, today]);
+   const propuesta = prefacios.find((x) => x.href === dia.prefacios[0]);
+   const plegaria = plegarias.find((x) => x.href === pe);
+-  const propio = !!plegaria?.propio.length && (pf === 'propio' || (!pf && pe !== 'pe02'));
++  const propio = !especialPF && !!plegaria?.propio.length && (pf === 'propio' || (!pf && pe !== 'pe02'));
+   const prefacio = propio ? undefined : (prefacios.find((x) => x.href === pf) ?? propuesta);
+   const pendiente = useRef<{ id: string; fallback: string; top?: number } | null>(null);
+   const cerrar = () => {
+@@ -332,7 +342,7 @@
+       ['inicio-prefacio', 'Prefacio'],
+       ['santo', 'Santo'],
+       ['plegaria', 'Plegaria eucarística'],
+-      [solo ? 'aclamacion' : 'consagracion', solo ? 'Aclamación' : 'Consagración'],
++      [solo ? 'aclamacion' : 'consagracion', solo ? 'Tras la consagración' : 'Consagración'],
+       ['doxologia', 'Doxología'],
+     ],
+     [
+@@ -468,6 +478,7 @@
+             )}
+           </div>
+         )}
++        <Indicaciones fecha={date} />
+         <section id="ritos" data-momento="">
+           {titulo('01', 'Ritos iniciales')}
+           {conPropio(tramo(ritos, undefined, 'c02-h4'))}
+@@ -516,12 +527,14 @@
+           {mostrar(tramo(mesa, 't-c04-21', 'l05-prefacio'))}
+         </section>
+         <section id="prefacio" data-momento="">
+-          {boton(
++          {especialPF ? <PrefacioDelDia fecha={date}/> : pe==='pe04' ?
++            <div className="liturgia-aviso"><strong>Prefacio propio de la Plegaria IV</strong></div> :
++           boton(
+             'prefacio',
+             propio ? 'Prefacio propio · ' + plegaria?.label : prefacio?.label || 'Elegir prefacio',
+             propio || pf ? 'Prefacio elegido' : 'Prefacio sugerido',
+           )}
+-          {!solo && mostrar(propio ? plegaria!.propio : (prefacio?.parrafos ?? []))}
++          {!solo && !especialPF && mostrar(propio ? plegaria!.propio : (prefacio?.parrafos ?? []))}
+         </section>
+         <section id="santo" data-momento="">
+           <h2>Santo</h2>
+@@ -532,7 +545,7 @@
+           {mostrar(cuerpo.slice(0, cons))}
+           <div id="consagracion">{!solo && mostrar(cuerpo.slice(cons, acl))}</div>
+           <div id="aclamacion">
+-            {solo && <h2>Aclamación</h2>}
++            {solo && <h2>Aclamación tras la consagración</h2>}
+             {mostrar(cuerpo.slice(acl, dox))}
+           </div>
+           <div id="doxologia">{mostrar(cuerpo.slice(dox))}</div>
+@@ -543,7 +556,7 @@
+         </section>
+         <section id="conclusion" data-momento="">
+           {titulo('05', 'Rito de conclusión')}
+-          {mostrar(final)}
++          {mostrar(conclusion(date,final))}
+         </section>
+         <button
+           className="iniciar-guia terminar"
+@@ -566,7 +579,7 @@
+             <a href={enlacePropio(formulario.fuente)} target="_blank" rel="noreferrer">
+               {numero === 309
+                 ? 'Propio de la misa · CEE, pág. 384'
+-                : 'Propio de la misa · Textos para la Liturgia'}
++                : 'Textos para la Liturgia · Fuente secundaria'}
+             </a>
+             {formulario.fuente.comun && (
+               <a href={enlacePropio(formulario.fuente.comun)} target="_blank" rel="noreferrer">
+@@ -608,10 +621,11 @@
+                   <button onClick={() => cambiar({ pe: '', pf: pf === 'propio' ? '' : pf }, 'plegaria')}>
+                     Seguir con las respuestas comunes
+                   </button>
+-                  {plegarias.map((x) => (
++                  {!admiteIV && <p className="lead">La Plegaria IV no corresponde a esta celebración.</p>}
++                  {plegarias.filter(x=>admiteIV || x.href!=='pe04').map((x) => (
+                     <button
+                       key={x.href}
+-                      onClick={() => cambiar({ pe: x.href, pf: pf === 'propio' ? '' : pf }, 'plegaria')}
++                      onClick={() => cambiar({ pe: x.href, pf: x.href === 'pe04' || pf === 'propio' ? '' : pf }, 'plegaria')}
+                       aria-pressed={pe === x.href}
+                     >
+                       <span>
+--- a/esencial/esencial.css
++++ b/esencial/esencial.css
+@@ -1277,3 +1277,26 @@
+     height: calc(80px + var(--pie));
+   }
+ }
++
++/* Indicaciones del leccionario y del propio, sin alterar los controles comunes. */
++.liturgia-aviso {
++  margin: 1.15rem 0;
++  padding: .8rem 0;
++  border-block: 1px solid color-mix(in srgb, currentColor 14%, transparent);
++  font: 520 clamp(15px,.84rem,20px)/1.44 var(--fu);
++  text-align: left;
++}
++.liturgia-aviso strong,.liturgia-aviso span { display:block; margin-bottom:.22rem }
++.liturgia-aviso strong { color:var(--app); font-weight:790 }
++.liturgia-aviso a,.liturgia-ref {
++  display:inline-block;
++  max-width:100%;
++  color:var(--app);
++  font: 710 clamp(14px,.78rem,19px)/1.42 var(--fu);
++  text-align:left;
++  padding-block:.4rem;
++  text-decoration:underline;
++  text-underline-offset:.18em;
++}
++#p-lecturas nav.mini ol { flex-wrap:wrap; max-width:100% }
++#p-guia .liturgia-aviso { text-align:left }
+--- a/esencial/main.tsx
++++ b/esencial/main.tsx
+@@ -1,3 +1,4 @@
++import { normalizarPlan } from '../src/reglas';
+ import './lista.css';
+ import { adaptarTeclado } from './Teclado';
+ import '../src/borde-ios.js';
+@@ -131,7 +132,7 @@
+   const [prepared, setPrepared] = useState<Plan>(() =>
+     read('preparacion', { day: today, pf: '', pe: '' }),
+   );
+-  const plan = prepared.day === today ? prepared : { day: today, pf: '', pe: '' };
++  const plan = prepared.day === today ? normalizarPlan(prepared) : { day: today, pf: '', pe: '' };
+   const voice = useVoice(prefs, notify, () => {
+     setPanel(false);
+     setDialog('screen');
+@@ -272,6 +273,7 @@
+     if (!keep('ajustes', settings)) notify('No se pudieron guardar los ajustes.');
+   }
+   function savePlan(value: Plan, begin: boolean) {
++    value = normalizarPlan(value);
+     setPrepared(value);
+     close();
+     const stored = keep('preparacion', value);
+--- a/src/calendario.ts
++++ b/src/calendario.ts
+@@ -285,6 +285,21 @@
+   const calculo = calcular(fecha);
+   const o = cee[fecha];
+   if (!o) return { ...calculo, fuente: 'calculo' };
++  // Elegir la celebración antes de tomar las citas. Repetir la corrección al cambiar de año.
++  const distancia = (Date.parse(fecha)-pascua(Number(fecha.slice(0,4)))) / DIA;
++  let citas = o.l;
++  if (distancia === -3)
++    citas = ['Éx 12, 1-8. 11-14', 'Sal 115', '1 Cor 11, 23-26', 'Jn 13, 1-15'];
++  if (calculo.titulo==='Bautismo del Señor' && !citas?.some(c=>/^(?:Mt|Mc|Lc|Jn) /.test(c))) {
++    const ev = ['Lc 3, 15-16. 21-22', 'Mt 3, 13-17', 'Mc 1, 7-11'][Number(fecha.slice(0,4)) % 3];
++    citas = [...(citas || []), ev];
++  }
++  if (fecha === '2027-07-20' && !citas?.length)
++    citas = ['Éx 14, 21 — 15, 1','Éx 15, 8-17','Mt 12, 46-50'];
++  if (fecha === '2027-10-13' && !citas?.length)
++    citas = ['Rom 2, 1-11','Sal 61','Lc 11, 42-46'];
++  if (fecha.endsWith('-11-02') && !citas?.length)
++    citas = ['Leccionario IV. Se eligen dos lecturas de las misas de difuntos.'];
+   // Si el cálculo solo da la feria o el domingo del tiempo, el calendario oficial pone el santo o la fiesta.
+   const generico = /semana|tiempo de Navidad|Octava de Navidad|después de la Epifanía/.test(calculo.titulo);
+   const celebra = Boolean(o.t && generico);
+@@ -295,7 +310,7 @@
+     color: o.c || calculo.color,
+     prefacios: o.p && (celebra || generico) ? o.p : calculo.prefacios,
+     ...(o.o?.length ? { opciones: o.o } : {}),
+-    ...(o.l?.length ? { citas: o.l } : {}),
++    ...(citas?.length ? { citas } : {}),
+     fuente: 'cee',
+   };
+ }
+--- a/src/dias.ts
++++ b/src/dias.ts
+@@ -1,4 +1,5 @@
+ import { useCallback, useEffect, useRef, useState } from 'react';
++import { enriquecer, adicionales } from './completar';
+ import { cargar } from './propio';
+ import { formularios, propioDe } from './ciclos';
+ import { now } from './lectura/utilidades.js';
+@@ -31,6 +32,7 @@
+         });
+         let mensaje = 'No se pudieron actualizar las lecturas. Se conservan las guardadas.';
+         try {
++          const mas = adicionales(controller.signal);
+           const respuesta = await fetch(import.meta.env.VITE_LECTURAS_URL || feed, {
+             cache: 'no-store',
+             credentials: 'omit',
+@@ -40,14 +42,22 @@
+           const data = await respuesta.json();
+           if (request.current !== controller || controller.signal.aborted) return;
+           const saved = read<Days>('dias', {});
+-          merge(saved, data, true, read<Position[]>('marcas', []));
++          const recibidas = enriquecer(data.dias, saved, await mas);
++          if (controller.signal.aborted || request.current !== controller) return;
++          if (!Object.keys(recibidas).length) {
++            if (manual) notify('Descarga incompleta. Se conservan las lecturas guardadas.');
++            return;
++          }
++          merge(saved, {dias:recibidas}, true, read<Position[]>('marcas', []));
+           updated.current = Date.now();
+           const stored = keep('dias', saved);
+           setDays((current) => (JSON.stringify(saved) === JSON.stringify(current) ? current : saved));
+           if (!stored) {
+             mensaje = 'No hay espacio para guardar las lecturas sin conexión.';
+             if (!manual) notify(mensaje);
+-          } else if (manual) mensaje = resultadoLecturas(data.dias, saved, fecha, source);
++          } else if (manual) mensaje = data.dias[fecha] && !recibidas[fecha]
++            ? 'Descarga incompleta. Se conservan las lecturas guardadas.'
++            : resultadoLecturas(recibidas, saved, fecha, source);
+         } catch {
+           /* El calendario puede seguir disponible aunque falten las lecturas. */
+         }
+--- a/src/ediciones.ts
++++ b/src/ediciones.ts
+@@ -42,7 +42,9 @@
+       !texto(d.c) ||
+       (d.t !== undefined && !texto(d.t)) ||
+       (d.r !== undefined && !texto(d.r)) ||
+-      (d.l !== undefined && !(Array.isArray(d.l) && d.l.every(texto))) ||
++      (d.l !== undefined && !(Array.isArray(d.l) && d.l.length >= 2 &&
++        d.l.every(cita => texto(cita) && cita.trim() && !/[-–—]\s*$/.test(cita)) &&
++        /\b(?:Mt|Mc|Lc|Jn)\s*\d+/.test(d.l.at(-1)!))) ||
+       (d.p !== undefined &&
+         !(Array.isArray(d.p) && d.p.every((p) => /^pf\d\d\/pf-[a-z0-9-]+$/.test(p)))) ||
+       (d.o !== undefined && !(Array.isArray(d.o) && d.o.every((o) => texto(o.t) && texto(o.r))))
+--- a/src/lectura/lecturas.js
++++ b/src/lectura/lecturas.js
+@@ -17,6 +17,13 @@
+       i.texto.length > 0 &&
+       i.texto.every((t) => typeof t === 'string' || typeof t?.r === 'string'),
+   );
++// Un título que menciona al Evangelio no es la proclamación.
++export function completa(dia) {
++  if (!validDay(dia)) return false;
++  const clases = dia.lecturas.map(l => l.tipo.trim().toLowerCase());
++  return /^primera lectura\|salmo(?: responsorial)?\|(?:segunda lectura\|)?(?:secuencia\|)?(?:(?:aleluya|aclamación|versículo antes del evangelio)\|)?evangelio$/.test(clases.join('|')) &&
++    dia.lecturas.every(l => l.texto.some(x => (typeof x==='string' ? x : x.r).trim().length>0));
++}
+ export function chooseDay(cache, k, source = defaultSource) {
+   const d = cache[k];
+   return source === 'mcd' && validDay(d?.mcd)
+@@ -75,12 +82,15 @@
+ export function resultadoLecturas(recibidas, guardadas, fecha, fuente) {
+   const fechaVisible = fecha.split('-').reverse().join('/');
+   const texto = chooseDay(recibidas, fecha, fuente);
++  if (!texto && recibidas[fecha]) return 'Las lecturas del ' + fechaVisible + ' están incompletas.';
+   if (!texto)
+     return chooseDay(guardadas, fecha, fuente)
+       ? 'Se conserva la copia del ' + fechaVisible + '. No se han recibido textos nuevos.'
+       : 'Las lecturas del ' + fechaVisible + ' aún no están disponibles.';
+-  if (!texto.lecturas.some((l) => /evangelio/i.test(l.tipo)) || texto.lecturas.length < 2)
++  if (!completa(texto))
+     return 'Las lecturas del ' + fechaVisible + ' están incompletas.';
++  if (!texto.lecturas.some(l=>/^(aleluya|aclamación|versículo antes del evangelio)$/i.test(l.tipo)))
++    return 'Lecturas del ' + fechaVisible + ' disponibles. Falta la aclamación.';
+   if (fuente === 'mcd' && texto !== recibidas[fecha].mcd)
+     return 'Para el ' + fechaVisible + ' solo se ha recibido Ciudad Redonda.';
+   return 'Lecturas del ' + fechaVisible + ' actualizadas.';
+--- a/src/modelo.ts
++++ b/src/modelo.ts
+@@ -13,7 +13,7 @@
+ export type Position = Link & { snippet?: string; dia?: string };
+ export type Plan = { day: string; pf: string; pe: string };
+ export type Verse = string | { r: string };
+-export type Reading = { tipo: string; cita?: string; texto: Verse[]; fin?: string };
++export type Reading = { tipo: string; fuente?: string; cita?: string; texto: Verse[]; fin?: string };
+ export type Day = { titulo?: string; lecturas: Reading[] };
+ export type Days = Record<string, Day & { mcd?: Day }>;
+ export type Prefs = {
+--- a/src/ui/Ciclos.tsx
++++ b/src/ui/Ciclos.tsx
+@@ -387,7 +387,7 @@
+       {form.fuente && seleccion !== 'lecturas' && (
+         <footer className="abc-pie">
+           <a href={enlacePropio(form.fuente)} target="_blank" rel="noreferrer">
+-            Formulario · Textos para la Liturgia ↗
++            {form.fuente.id === 'julio' ? 'Formulario · CEE' : 'Textos para la Liturgia · Fuente secundaria'} ↗
+           </a>
+           <span>Misal Romano · © Conferencia Episcopal Española</span>
+         </footer>
+--- a/src/ui/dialogos.tsx
++++ b/src/ui/dialogos.tsx
+@@ -9,6 +9,7 @@
+   type Plan,
+   type DialogName,
+ } from '../modelo';
++import { permiteIV, propioEspecial, normalizarPlan } from '../reglas';
+ import { formatDate, fold } from '../lectura/utilidades.js';
+ import { BuscadorPrefacios } from './Prefacios';
+ 
+@@ -117,7 +118,10 @@
+   plan: Plan;
+   save: (value: Plan, begin: boolean) => void;
+ }) {
+-  const [draft, setDraft] = useState(plan);
++  const [draft, setDraft] = useState(normalizarPlan(plan));
++  const fijo = draft.pe === 'pe04';
++  const especial = propioEspecial(plan.day);
++  const admiteIV = permiteIV(plan.day);
+   const [searching, setSearching] = useState(false);
+   if (searching)
+     return (
+@@ -135,12 +139,12 @@
+       {label}
+       <select
+         value={draft[key]}
+-        onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
++        onChange={(e) => setDraft(normalizarPlan({ ...draft, [key]: e.target.value }))}
+         id={'sel-' + key}
+       >
+         <option value="">Elegir durante la Misa</option>
+         {list.map((x) => (
+-          <option key={x.href} value={x.href}>
++          <option key={x.href} disabled={!admiteIV && x.href === 'pe04'} value={x.href}>
+             {x.label}
+           </option>
+         ))}
+@@ -152,11 +156,12 @@
+       <p className="lead">{subtitle}</p>
+       <div className="prefacio-plan">
+         Prefacio
+-        <button id="sel-pf" onClick={() => setSearching(true)}>
++        {fijo || especial ? <p className="lead">{fijo ? "Prefacio propio de la Plegaria IV" : especial}</p> : <button id="sel-pf" onClick={() => setSearching(true)}>
+           {book.prefaces.find((x) => x.href === draft.pf)?.label || 'Buscar prefacios'}
+           <Icon name="search" />
+-        </button>
++        </button>}
+       </div>
++      {!admiteIV && <p className="lead">La Plegaria IV no corresponde a esta celebración.</p>}
+       {select('pe', 'Plegaria eucarística', book.prayers)}
+       <p className="lead">
+         Si conoces los textos que se usarán hoy, deja aquí tus accesos directos. Los encontrarás en la
+--- a/src/ui/paginas.tsx
++++ b/src/ui/paginas.tsx
+@@ -15,6 +15,8 @@
+ import { cicloDe, obraDe } from '../ciclos';
+ import { referido } from '../guia';
+ import { BuscadorPrefacios } from './Prefacios';
++import { FuenteVersiculo, Pendiente, PrefacioDelDia } from './LiturgiaDia';
++import { propioEspecial } from '../reglas';
+ import { psalm } from '../lectura/lecturas.js';
+ import { Icon, Tool, Shortcut, Button } from './elementos';
+ import { escenaPortada } from '../escena';
+@@ -187,7 +189,9 @@
+   subtitle: string;
+   liturgia: DiaLiturgico;
+ }) {
+-  const propuesto = liturgia.sinMisa
++  const fechaMisa = fecha || plan.day;
++  const especial = propioEspecial(fechaMisa,liturgia);
++  const propuesto = liturgia.sinMisa || especial || plan.pe==='pe04'
+     ? undefined
+     : book.prefaces.find((x) => x.href === liturgia.prefacios[0]);
+   function render(node: NodeData, index: number): ReactNode {
+@@ -205,6 +209,10 @@
+           />
+         </Fragment>
+       );
++    if(attrs.id==='l05-prefacio' && especial)
++      return <Fragment key={index}><PrefacioDelDia fecha={fechaMisa} />{item}</Fragment>;
++    if(attrs.id==='l05-prefacio' && plan.pe==='pe04')
++      return <Fragment key={index}><Shortcut to="pe04" title="Prefacio propio de la Plegaria IV" hint="Elección guardada para hoy" />{item}</Fragment>;
+     const choice =
+       attrs.id === 'l05-prefacio'
+         ? book.prefaces.find((x) => x.href === plan.pf)
+@@ -364,6 +372,8 @@
+               const salmo = v.tipo.startsWith('Salmo');
+               const lines: Verse[] = salmo ? psalm(v.texto) : v.texto;
+               return (
++                <Fragment key={id}>
++                {v.tipo==='Evangelio' && <Pendiente fecha={date} dia={day} />}
+                 <section className="lx" id={id} key={id}>
+                   <h2 id={'h-' + id}>{v.tipo}</h2>
+                   {v.cita && (
+@@ -405,7 +415,9 @@
+                       )}
+                     </>
+                   )}
++                  <FuenteVersiculo parte={v}/>
+                 </section>
++                </Fragment>
+               );
+             })}
+           </>

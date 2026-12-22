@@ -93,3 +93,12 @@ try {
   console.warn('::warning::No se ha podido generar Misal Esencial', error);
   if (process.env.COMPROBAR_ESENCIAL) throw error;
 }
+
+// Esta ruta se construye al final y queda fuera de las tres instalaciones existentes.
+try {
+  const { compilarLiturgia } = await import('../liturgia/compilar.mjs');
+  await compilarLiturgia(prepararServicio);
+} catch (error) {
+  console.warn('::warning::No se ha podido generar Misal Liturgia', error);
+  if (process.env.COMPROBAR_LITURGIA) throw error;
+}
