@@ -190,18 +190,23 @@ button.es-buscar {
 .es-bar .identidad {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font: 800 clamp(18px, 4.8vw, 21px) / 1.2 var(--fu);
-  letter-spacing: -0.052em;
+  gap: 8px;
+  font: 800 clamp(19px, 5.5vw, 25px) / 1.12 var(--fu);
+  letter-spacing: -0.05em;
   flex: 1;
   padding-left: 9px;
   min-height: 44px;
   white-space: nowrap;
 }
 .es-bar .caliz {
-  width: 21px;
-  height: 28px;
+  flex: none;
+  width: 25px;
+  height: 36px;
   color: var(--app);
+}
+@media (max-width: 374px) {
+  .es-bar .identidad { gap: 6px; }
+  .es-bar .caliz { width: 32px; }
 }
 #barra .aa {
   font: 770 19px/1.3 var(--fu);
