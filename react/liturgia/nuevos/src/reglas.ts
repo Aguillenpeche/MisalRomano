@@ -52,7 +52,7 @@ export function conclusion(fecha: string, final: Bloque[]): Bloque[] {
     ]], ['p',{id:'si-no-traslado',className:'rub'},['Si no se hace el traslado, la Misa termina del modo habitual.']], ...final];
   if (!((n >= 0 && n <= 7) || n === 49)) return final;
   return final.map(b=>{
-    if (!/^t-c06-(5|7|9|11|12)$/.test(b[1].id || '')) return b;
+    if (!/^t-c06-(5|7|9|11|12|pascua)$/.test(b[1].id || '')) return b;
     return [b[0], b[1], b[2].map(x => typeof x === 'string' ?
       x.replace(/(ir en paz|gracias a Dios)\.$/i,'$1, aleluya, aleluya.') : x)];
   });

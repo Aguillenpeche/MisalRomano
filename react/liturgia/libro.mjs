@@ -54,6 +54,45 @@ export function prepararLibro(dir = '.') {
   zona.splice(zona.indexOf(nodo('t-c03-20')),0,...saludo);
   nodo('t-c03-13')[2] = ['Si proclama el Evangelio el sacerdote, ora en secreto antes de ir al ambón.'];
   nodo('t-c03-10')[2] = ['Antes del Evangelio se canta el Aleluya con su versículo. En Cuaresma se emplea la aclamación correspondiente.'];
+  // Ordinario completado con la 3.ª edición (Textos para la Liturgia), la OGMR y las Glosas de la CEE.
+  const hermanos = id => { const i = indices.get(id); assert.ok(i, 'Ha cambiado el libro en ' + id); return i.hijos; };
+  const rubrica = (id, texto) => ['p', { id, className: 'rub' }, [texto]];
+  const verso = (id, base, texto) => { const n = structuredClone(nodo(base)); n[1].id = id; n[2][n[2].length - 1] = texto; return n; };
+  function despues(id, ...nuevos) { const h = hermanos(id); h.splice(h.indexOf(nodo(id)) + 1, 0, ...nuevos); }
+  function antes(id, ...nuevos) { const h = hermanos(id); h.splice(h.indexOf(nodo(id)), 0, ...nuevos); }
+  // Saludo: plural cuando se nombran varios dones.
+  sustituir('t-c02-4', 'esté con todos vosotros.', 'estén con todos vosotros.');
+  sustituir('t-c02-7', 'esté con todos vosotros.', 'estén con todos vosotros.');
+  despues('t-c02-11',
+    rubrica('t-c02-tiempos', 'O bien, según el tiempo litúrgico:'),
+    rubrica('t-c02-adviento', 'En Adviento:'),
+    verso('t-c02-adviento-s', 't-c02-10', 'El Señor, que viene a salvarnos, esté con vosotros.'),
+    rubrica('t-c02-navidad', 'En Navidad:'),
+    verso('t-c02-navidad-s', 't-c02-10', 'La paz y el amor de Dios, nuestro Padre, que se ha manifestado en Cristo, nacido para nuestra salvación, estén con todos vosotros.'),
+    rubrica('t-c02-cuaresma', 'En Cuaresma:'),
+    verso('t-c02-cuaresma-s', 't-c02-10', 'La gracia y el amor de Jesucristo, que nos llama a la conversión, estén con todos vosotros.'),
+    rubrica('t-c02-pascua', 'En la Cincuentena pascual:'),
+    verso('t-c02-pascua-s', 't-c02-10', 'El Dios de la vida, que ha resucitado a Jesucristo, rompiendo las ataduras de la muerte, esté con todos vosotros.'),
+    verso('t-c02-tiempos-r', 't-c02-11', 'Y con tu espíritu.'),
+    rubrica('t-c02-obispo', 'Si preside el obispo, en este primer saludo dice: «La paz esté con vosotros».'),
+    rubrica('t-c02-monicion', 'Después del saludo, el sacerdote, el diácono u otro ministro puede hacer una monición muy breve para introducir a los fieles en la Misa del día.'));
+  antes('t-c02-13', rubrica('t-c02-aspersion', 'Los domingos, también en la Misa vespertina del sábado, el acto penitencial puede sustituirse por el rito de la bendición y aspersión del agua.'));
+  despues('t-c02-28', rubrica('t-c02-invocaciones', 'El Misal ofrece otras dieciocho series de invocaciones para esta forma: seis para el tiempo ordinario y tres para cada uno de los tiempos de Adviento, Navidad, Cuaresma y Pascua.'));
+  // Credo: OGMR 137 y rúbrica del Misal.
+  nodo('t-c03-34')[2] = ['En las palabras que siguen, hasta «se hizo hombre», todos se inclinan. En Navidad y en la Anunciación del Señor, todos se arrodillan.'];
+  nodo('t-c03-39')[2] = ['O bien, sobre todo en Cuaresma y en el tiempo de Pascua, el Símbolo de los Apóstoles:'];
+  // Cordero de Dios.
+  const agnus = nodo('t-c05-27')[2];
+  assert.ok(agnus.at(-1).includes('Cordero de Dios que quitas'));
+  agnus[agnus.length - 1] = agnus.at(-1).replaceAll('Cordero de Dios que quitas', 'Cordero de Dios, que quitas');
+  // Rito de conclusión.
+  antes('t-c06-0', rubrica('t-c06-avisos', 'Si es necesario, siguen breves avisos para el pueblo.'));
+  antes('t-c06-2', rubrica('t-c06-solemne', 'Algunos días, antes de esta bendición, se dice una bendición solemne o una oración sobre el pueblo.'));
+  sustituir('t-c06-2', 'Padre, Hijo y Espíritu Santo', 'Padre, Hijo ✠ y Espíritu Santo');
+  despues('t-c06-11',
+    rubrica('t-c06-pascua-o', 'O bien, sobre todo en los domingos de Pascua:'),
+    verso('t-c06-pascua', 't-c06-11', 'Anunciad a todos la alegría del Señor resucitado. Podéis ir en paz.'));
+
   const inicio = JSON.stringify(libro.chapters.c01);
   assert.ok(inicio.includes('salvo agua o medicinas.'));
   libro.chapters.c01=JSON.parse(inicio.replace('salvo agua o medicinas.',
