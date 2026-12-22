@@ -1,5 +1,5 @@
---- a/esencial/Guiada.tsx	2026-12-22 23:11:47.948198113 +0100
-+++ b/esencial/Guiada.tsx	2026-12-22 23:11:47.950078777 +0100
+--- a/esencial/Guiada.tsx	2026-12-22 23:21:01.693083823 +0100
++++ b/esencial/Guiada.tsx	2026-12-22 23:21:01.695179439 +0100
 @@ -13,6 +13,8 @@
  import { type DiaLiturgico } from '../src/calendario';
  import { clase, contenido, ordinario, partesPlegaria, texto, tramo, type Bloque } from '../src/guia';
@@ -154,45 +154,8 @@
                        aria-pressed={pe === x.href}
                      >
                        <span>
---- a/esencial/Portada.tsx	2026-12-22 23:11:47.956612045 +0100
-+++ b/esencial/Portada.tsx	2026-12-22 23:11:47.958618684 +0100
-@@ -6,6 +6,8 @@
- import { cicloDe, obraDe } from '../src/ciclos';
- import { Icon } from '../src/ui/elementos';
- import { AccesoPropio } from '../src/ui/Ciclos';
-+import { Actualizaciones } from './Actualizaciones';
-+import type { ParteActualizable } from '../src/dias';
- 
- type Abrir = (nombre: DialogName) => void;
- Object.assign(routes, {
-@@ -152,6 +154,8 @@
-   loading,
-   escuchar,
-   refresh,
-+  actualizar,
-+  version,
- }: {
-   date: string;
-   today: string;
-@@ -161,6 +165,8 @@
-   loading: boolean;
-   escuchar: () => void;
-   refresh: () => void;
-+  actualizar: (parte: ParteActualizable, fecha: string) => Promise<string>;
-+  version: () => void;
- }) {
-   const dia = diaLiturgico(date);
-   const nombre = dia.fuente === 'cee' ? dia.titulo : daily?.titulo || dia.titulo;
-@@ -295,6 +301,7 @@
-           </p>
-         ))}
-       </div>
-+      <Actualizaciones fecha={date} actualizar={actualizar} version={version} />
-     </div>
-   );
- }
---- a/esencial/esencial.css	2026-12-22 23:11:47.966017146 +0100
-+++ b/esencial/esencial.css	2026-12-22 23:11:47.967418864 +0100
+--- a/esencial/esencial.css	2026-12-22 23:21:01.703972727 +0100
++++ b/esencial/esencial.css	2026-12-22 23:21:01.706047976 +0100
 @@ -1277,3 +1277,25 @@
      height: calc(80px + var(--pie));
    }
@@ -219,14 +182,16 @@
 +  text-underline-offset:.18em;
 +}
 +#p-guia .liturgia-aviso { text-align:left }
---- a/esencial/main.tsx	2026-12-22 23:11:47.974492101 +0100
-+++ b/esencial/main.tsx	2026-12-22 23:11:47.976218545 +0100
-@@ -1,3 +1,4 @@
+--- a/esencial/main.tsx	2026-12-22 23:21:01.717083582 +0100
++++ b/esencial/main.tsx	2026-12-22 23:21:01.718527249 +0100
+@@ -1,4 +1,6 @@
 +import { normalizarPlan } from '../src/reglas';
  import './lista.css';
++import { Actualizaciones } from './Actualizaciones';
  import { adaptarTeclado } from './Teclado';
  import '../src/borde-ios.js';
-@@ -123,7 +124,7 @@
+ import '../src/lectura/gestos.js';
+@@ -123,7 +125,7 @@
      setMessage(text);
      if (text) timeout.current = window.setTimeout(() => setMessage(''), 3200);
    }, []);
@@ -235,7 +200,7 @@
    const [seleccion, seleccionar] = useState('');
    const [franja, setFranja] = useState<HTMLElement | null>(null);
    const escucharAlAbrir = useRef('');
-@@ -131,7 +132,7 @@
+@@ -131,7 +133,7 @@
    const [prepared, setPrepared] = useState<Plan>(() =>
      read('preparacion', { day: today, pf: '', pe: '' }),
    );
@@ -244,7 +209,7 @@
    const voice = useVoice(prefs, notify, () => {
      setPanel(false);
      setDialog('screen');
-@@ -272,6 +273,7 @@
+@@ -272,6 +274,7 @@
      if (!keep('ajustes', settings)) notify('No se pudieron guardar los ajustes.');
    }
    function savePlan(value: Plan, begin: boolean) {
@@ -252,17 +217,20 @@
      setPrepared(value);
      close();
      const stored = keep('preparacion', value);
-@@ -507,6 +509,8 @@
-               open={open}
-               loading={loading}
-               refresh={() => reload(fecha)}
-+              actualizar={(parte, dia) => actualizar(parte, dia, prefs.source)}
-+              version={buscarVersion}
-               escuchar={() => {
-                 escucharAlAbrir.current = fecha;
-                 nav.go('lecturas/' + fecha);
---- a/src/calendario.ts	2026-12-22 23:11:47.983381825 +0100
-+++ b/src/calendario.ts	2026-12-22 23:11:47.984816557 +0100
+@@ -525,8 +528,10 @@
+             </div>
+           ) : key === 'ajustes' ? (
+             <AjustesLectura letra={() => setPanel(true)} voz={() => open('advanced')}
+-              actualizar={buscarVersion} version={version} copias={() => open('copias')} instalar={() => open('install')}>
++              version={version} copias={() => open('copias')} instalar={() => open('install')}>
+               <AjustesMisa prefs={prefs} change={change} calendario={() => open('calendar')}/>
++              <Actualizaciones fecha={fecha} version={buscarVersion}
++                actualizar={(parte, dia) => actualizar(parte, dia, prefs.source)}/>
+               <InicioIos/>
+             </AjustesLectura>
+           ) : key === 'ciclos' ? (
+--- a/src/calendario.ts	2026-12-22 23:21:01.725460074 +0100
++++ b/src/calendario.ts	2026-12-22 23:21:01.727176092 +0100
 @@ -285,6 +285,21 @@
    const calculo = calcular(fecha);
    const o = cee[fecha];
@@ -294,8 +262,8 @@
      fuente: 'cee',
    };
  }
---- a/src/dias.ts	2026-12-22 23:11:47.990777011 +0100
-+++ b/src/dias.ts	2026-12-22 23:11:47.992223860 +0100
+--- a/src/dias.ts	2026-12-22 23:21:01.734770559 +0100
++++ b/src/dias.ts	2026-12-22 23:21:01.736705323 +0100
 @@ -1,4 +1,5 @@
  import { useCallback, useEffect, useRef, useState } from 'react';
 +import { enriquecer, adicionales } from './completar';
@@ -440,8 +408,8 @@
  }
  export function preferred(days: Days, date: string, source: string): Day | undefined {
    return chooseDay(days, date, source) ?? undefined;
---- a/src/ediciones.ts	2026-12-22 23:11:47.997874417 +0100
-+++ b/src/ediciones.ts	2026-12-22 23:11:47.999336085 +0100
+--- a/src/ediciones.ts	2026-12-22 23:21:01.743905583 +0100
++++ b/src/ediciones.ts	2026-12-22 23:21:01.745909842 +0100
 @@ -42,7 +42,9 @@
        !texto(d.c) ||
        (d.t !== undefined && !texto(d.t)) ||
@@ -453,8 +421,8 @@
        (d.p !== undefined &&
          !(Array.isArray(d.p) && d.p.every((p) => /^pf\d\d\/pf-[a-z0-9-]+$/.test(p)))) ||
        (d.o !== undefined && !(Array.isArray(d.o) && d.o.every((o) => texto(o.t) && texto(o.r))))
---- a/src/lectura/lecturas.js	2026-12-22 23:11:48.005048583 +0100
-+++ b/src/lectura/lecturas.js	2026-12-22 23:11:48.006441996 +0100
+--- a/src/lectura/lecturas.js	2026-12-22 23:21:01.754064661 +0100
++++ b/src/lectura/lecturas.js	2026-12-22 23:21:01.756038074 +0100
 @@ -17,6 +17,13 @@
        i.texto.length > 0 &&
        i.texto.every((t) => typeof t === 'string' || typeof t?.r === 'string'),
@@ -486,8 +454,8 @@
    if (fuente === 'mcd' && texto !== recibidas[fecha].mcd)
      return 'Para el ' + fechaVisible + ' solo se ha recibido Ciudad Redonda.';
    return 'Lecturas del ' + fechaVisible + ' actualizadas.';
---- a/src/modelo.ts	2026-12-22 23:11:48.012175091 +0100
-+++ b/src/modelo.ts	2026-12-22 23:11:48.013869103 +0100
+--- a/src/modelo.ts	2026-12-22 23:21:01.763863058 +0100
++++ b/src/modelo.ts	2026-12-22 23:21:01.765881907 +0100
 @@ -13,7 +13,7 @@
  export type Position = Link & { snippet?: string; dia?: string };
  export type Plan = { day: string; pf: string; pe: string };
@@ -497,8 +465,8 @@
  export type Day = { titulo?: string; lecturas: Reading[] };
  export type Days = Record<string, Day & { mcd?: Day }>;
  export type Prefs = {
---- a/src/movil.css	2026-12-22 23:11:48.019056620 +0100
-+++ b/src/movil.css	2026-12-22 23:11:48.020300379 +0100
+--- a/src/movil.css	2026-12-22 23:21:01.773740019 +0100
++++ b/src/movil.css	2026-12-22 23:21:01.775690076 +0100
 @@ -887,6 +887,9 @@
    text-wrap: balance;
  }
@@ -521,8 +489,8 @@
    padding: 9px 15px;
    border-radius: 24px;
  }
---- a/src/navegacion.ts	2026-12-22 23:11:48.025910984 +0100
-+++ b/src/navegacion.ts	2026-12-22 23:11:48.027249265 +0100
+--- a/src/navegacion.ts	2026-12-22 23:21:01.785690712 +0100
++++ b/src/navegacion.ts	2026-12-22 23:21:01.787570616 +0100
 @@ -64,14 +64,16 @@
    };
  }
@@ -592,8 +560,8 @@
      previousPage.current = address;
      lastVisit.current = visit;
      let frame = 0,
---- a/src/ui/Ciclos.tsx	2026-12-22 23:11:48.032467799 +0100
-+++ b/src/ui/Ciclos.tsx	2026-12-22 23:11:48.033654147 +0100
+--- a/src/ui/Ciclos.tsx	2026-12-22 23:21:01.795502859 +0100
++++ b/src/ui/Ciclos.tsx	2026-12-22 23:21:01.797544121 +0100
 @@ -387,7 +387,7 @@
        {form.fuente && seleccion !== 'lecturas' && (
          <footer className="abc-pie">
@@ -603,8 +571,8 @@
            </a>
            <span>Misal Romano · © Conferencia Episcopal Española</span>
          </footer>
---- a/src/ui/dialogos.tsx	2026-12-22 23:11:48.038803400 +0100
-+++ b/src/ui/dialogos.tsx	2026-12-22 23:11:48.040116186 +0100
+--- a/src/ui/dialogos.tsx	2026-12-22 23:21:01.805665707 +0100
++++ b/src/ui/dialogos.tsx	2026-12-22 23:21:01.807610160 +0100
 @@ -9,6 +9,7 @@
    type Plan,
    type DialogName,
@@ -655,8 +623,8 @@
        {select('pe', 'Plegaria eucarística', book.prayers)}
        <p className="lead">
          Si conoces los textos que se usarán hoy, deja aquí tus accesos directos. Los encontrarás en la
---- a/src/ui/paginas.tsx	2026-12-22 23:11:48.045910983 +0100
-+++ b/src/ui/paginas.tsx	2026-12-22 23:11:48.047182077 +0100
+--- a/src/ui/paginas.tsx	2026-12-22 23:21:01.816031767 +0100
++++ b/src/ui/paginas.tsx	2026-12-22 23:21:01.817853816 +0100
 @@ -15,6 +15,8 @@
  import { cicloDe, obraDe } from '../ciclos';
  import { referido } from '../guia';

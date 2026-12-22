@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import { read } from '../src/modelo';
-import { Icon } from '../src/ui/elementos';
+import { Grupo, Icono } from './menus/Menus';
 import type { Actualizados, ParteActualizable } from '../src/dias';
 import './actualizaciones.css';
 
-const filas: [Exclude<ParteActualizable, 'todo'>, string, string, string][] = [
-  ['calendario', 'Calendario litúrgico', 'Celebraciones y colores de la CEE', 'calendar-days'],
-  ['lecturas', 'Lecturas', 'Primera lectura, salmo, segunda lectura y Evangelio', 'book-open'],
-  ['aleluya', 'Aleluya', 'Versículo antes del Evangelio y secuencia', 'book-marked'],
+type Parte = Exclude<ParteActualizable, 'todo'>;
+const filas: [Parte, string, 'calendario' | 'libro' | 'nota'][] = [
+  ['calendario', 'Calendario litúrgico', 'calendario'],
+  ['lecturas', 'Lecturas', 'libro'],
+  ['aleluya', 'Aleluya y secuencia', 'nota'],
 ];
 
 function cuando(iso?: string) {
-  if (!iso) return 'Sin actualizar en este dispositivo';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return 'Sin actualizar en este dispositivo';
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return 'Sin actualizar en este dispositivo';
   const hora = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
   const hoy = new Date().toDateString() === d.toDateString();
   return 'Actualizado ' + (hoy ? 'hoy' : 'el ' + d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })) + ' a las ' + hora;
@@ -45,32 +45,27 @@ export function Actualizaciones({
     }
   }
   return (
-    <section className="es-extra es-actualizar" aria-label="Actualizar">
-      <h2>Actualizar</h2>
-      {filas.map(([parte, titulo, detalle, icono]) => (
-        <button key={parte} type="button" disabled={!!ocupado} aria-busy={ocupado === parte}
-          onClick={() => void pulsar(parte)}>
-          <Icon name={icono} />
-          <span>
-            {titulo}
-            <small>{ocupado === parte ? 'Actualizando…' : cuando(marcas[parte])}</small>
-            <small className="es-act-detalle">{detalle}</small>
-          </span>
+    <>
+      <Grupo titulo="Actualizaciones">
+        {filas.map(([parte, texto, icono]) => (
+          <button key={parte} className="em-fila" type="button" disabled={!!ocupado}
+            aria-busy={ocupado === parte} onClick={() => void pulsar(parte)}>
+            <Icono nombre={icono} />
+            <span>{texto}<small>{ocupado === parte ? 'Actualizando…' : cuando(marcas[parte])}</small></span>
+            <Icono nombre="actualizar" />
+          </button>
+        ))}
+        <button className="em-fila" type="button" disabled={!!ocupado} onClick={version}>
+          <Icono nombre="instalar" />
+          <span>La aplicación<small>Textos del Misal y oraciones del día</small></span>
+          <Icono nombre="der" />
         </button>
-      ))}
-      <button type="button" disabled={!!ocupado} onClick={version}>
-        <Icon name="download" />
-        <span>
-          La aplicación
-          <small className="es-act-detalle">Textos del Misal, oraciones del día y calendario de partida</small>
-        </span>
+      </Grupo>
+      <button type="button" className="em-principal em-act-todo" disabled={!!ocupado}
+        aria-busy={ocupado === 'todo'} onClick={() => void pulsar('todo')}>
+        {ocupado === 'todo' ? 'Actualizando todo…' : 'Actualizar todo'}
       </button>
-      <button type="button" className="es-act-todo" disabled={!!ocupado} aria-busy={ocupado === 'todo'}
-        onClick={() => void pulsar('todo')}>
-        <Icon name="refresh-cw" />
-        <span>{ocupado === 'todo' ? 'Actualizando todo…' : 'Actualizar todo'}</span>
-      </button>
-      <p role="status" aria-live="polite" className="es-act-estado">{mensaje}</p>
-    </section>
+      <p className="em-nota em-act-estado" role="status" aria-live="polite">{mensaje}</p>
+    </>
   );
 }
