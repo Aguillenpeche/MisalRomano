@@ -305,9 +305,6 @@ html[data-telefono] nav.es-tabs::after {
   opacity: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .es-tabs .indicador {
-    transition: transform 310ms var(--curva-lector);
-  }
   .es-tabs :is(a, button) {
     transition: color 180ms ease;
   }

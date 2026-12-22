@@ -1,3 +1,4 @@
+import { Indicador } from './menus/Transiciones';
 import { BotonAa } from './menus/Menus';
 import { audio, book, read, routes, type Day, type DialogName, type Position } from '../src/modelo';
 import { adjacent, formatDate, fromDate } from '../src/lectura/utilidades.js';
@@ -117,11 +118,7 @@ export function Navegacion({ clave, open, hoy }: { clave: string; open: Abrir; h
   const posicion = enlaces.findIndex(([id]) => id === activa);
   return (
     <nav className="tabs es-tabs" aria-label="Secciones">
-      <span
-        className="indicador"
-        aria-hidden="true"
-        style={{ transform: `translateX(${(posicion * 100) / enlaces.length}%)` }}
-      />
+      <Indicador desplazamiento={(posicion * 100) / enlaces.length + '%'}/>
       {enlaces.map(([id, texto, d]) => {
         const contenido = (
           <>

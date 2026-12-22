@@ -169,6 +169,20 @@ dialog.em-hoja::backdrop {background:#1618230f;-webkit-backdrop-filter:none;back
   .em-menu .em-lista .em-fila {gap:9px;padding-inline:12px}
 }
 @media(prefers-reduced-motion:no-preference) {
+  /* Solo se anima el contenido nuevo. Otro toque funciona desde el primer fotograma. */
+  [data-em-paso] {
+    --em-x:0px;--em-y:0px;
+    animation:em-pantalla 340ms cubic-bezier(.22,.75,.22,1);
+  }
+  [data-em-paso="tab"] {--em-y:7px}
+  [data-em-paso="forward"] {--em-x:30px}
+  [data-em-paso="back"] {--em-x:-30px}
+  @keyframes em-pantalla {
+    from {opacity:0;transform:translate3d(var(--em-x),var(--em-y),0)}
+    to {opacity:1;transform:none}
+  }
+  nav .indicador.em-indicador {transition:transform 310ms cubic-bezier(.22,.75,.22,1)}
+  nav .indicador.em-indicador::before {transition:width 310ms cubic-bezier(.22,.75,.22,1)}
   dialog.em-hoja[open] {animation:em-abrir .22s cubic-bezier(.22,.75,.22,1)}
   @keyframes em-abrir {from {transform:translateY(25px)} to {transform:none}}
   .em-menu .em-fila input[role=switch]::before,.em-menu .em-fondos button {transition:transform .19s cubic-bezier(.22,.75,.22,1)}

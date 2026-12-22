@@ -1,10 +1,9 @@
-import { changePage as cambiarPagina } from '../src/transiciones';
+import type { Paso } from './menus/Transiciones';
+export { mostrarPantalla as reveal } from './menus/Transiciones';
+export { toggleDetails } from '../src/transiciones';
 
-export { reveal, toggleDetails } from '../src/transiciones';
-
-// Al tocar una pestaña, la animación de entrada de la sección y el indicador
-// arrancan juntos, sin esperar a que el navegador capture la pantalla entera.
-export function changePage(...[direccion, actualizar]: Parameters<typeof cambiarPagina>) {
-  if (direccion === 'tab') return actualizar();
-  return cambiarPagina(direccion, actualizar);
+// El enrutador llama a reveal en el montaje de la nueva sección. Arrancar
+// el cambio de inmediato mantiene el indicador sincronizado con el contenido.
+export function changePage(_paso: Paso, actualizar: () => void) {
+  actualizar();
 }
