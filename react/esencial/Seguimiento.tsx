@@ -1,3 +1,4 @@
+import { BotonAa } from './menus/Menus';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { audio, keep, type Position } from '../src/modelo';
@@ -152,15 +153,7 @@ export function Seguimiento({
                   <Icon name="chevron-down" />
                 </span>
               </button>
-              <button
-                className="aa"
-                onClick={opciones}
-                aria-label="Ajustes de lectura"
-                aria-expanded={aa}
-                aria-controls="ajustes"
-              >
-                Aa
-              </button>
+              <BotonAa abierto={aa} abrir={opciones}/>
             </div>
             <div className="es-lectura" role="group" aria-label="Texto de la Misa">
               <button aria-pressed={!solo} onClick={() => solo && alternar(false)}>

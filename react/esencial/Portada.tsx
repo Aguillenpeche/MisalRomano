@@ -1,3 +1,4 @@
+import { BotonAa } from './menus/Menus';
 import { audio, book, read, routes, type Day, type DialogName, type Position } from '../src/modelo';
 import { adjacent, formatDate, fromDate } from '../src/lectura/utilidades.js';
 import { diaLiturgico, coloresMuestra, nombreColor } from '../src/calendario';
@@ -77,15 +78,7 @@ export function Cabecera({
             <span className="es-titulo">{titulo}</span>
           </>
         )}
-        <button
-          className="aa"
-          onClick={toggle}
-          aria-label="Ajustes de lectura"
-          aria-expanded={aa}
-          aria-controls="ajustes"
-        >
-          Aa
-        </button>
+        <BotonAa abierto={aa} abrir={toggle}/>
         {focus ? (
           <button onClick={salir} aria-label="Salir del modo lectura">
             <Icon name="x" />

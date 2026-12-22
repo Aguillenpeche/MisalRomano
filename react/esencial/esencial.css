@@ -211,13 +211,6 @@ button.es-buscar {
   color: var(--app);
   background: var(--tint);
 }
-#ajustes {
-  top: calc(var(--top) + 58px);
-  right: max(12px, (100vw - var(--ancho)) / 2 + 12px);
-  max-height: calc(100dvh - var(--top) - 76px - var(--bottom));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
 .es-bar::after {
   content: none;
 }

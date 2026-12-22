@@ -36,12 +36,16 @@ import { formatDate, now } from '../src/lectura/utilidades.js';
 import { preferred, useDays } from '../src/dias';
 import { diaLiturgico } from '../src/calendario';
 import { useNavigation } from '../src/navegacion';
-import { Ajustes } from '../src/ui/barras';
+import { PanelLibro, AjustesLectura, Hoja, Enlace } from './menus/Menus';
+import { PanelVoz } from './menus/Voz';
+import { apple } from '../src/modelo';
+import { SCREEN_READER } from '../src/lectura/voz.js';
+import { AjustesMisa, InicioIos } from './AjustesMisa';
 import { Capitulo, Lecturas } from '../src/ui/paginas';
 import { Button, LinkRow, Icon } from '../src/ui/elementos';
 import { Mes } from '../src/ui/Mes';
 import { Preparar, Buscar, Indice, Marcadores, Dialogo } from '../src/ui/dialogos';
-import { useVoice, Reproductor, VozAvanzada } from '../src/ui/voz';
+import { useVoice, Reproductor } from '../src/ui/voz';
 import { Instalar, useInstall } from '../src/ui/instalar';
 import { Version } from '../src/ui/Version';
 
@@ -106,7 +110,7 @@ function App() {
       history.replaceState(history.state, '', url.href);
     }
   }, []);
-  const [panel, setPanel] = useState(false);
+  const [panel, setPanel] = useState<boolean|'misa'>(false);
   const [simpleFocus, setFocus] = useState(false);
   const [message, setMessage] = useState('');
   const [prefs, setPrefs] = useState<Prefs>(() => ({ ...defaults, ...guardados, theme }));
@@ -226,10 +230,8 @@ function App() {
     anchor.current = null;
   }, [prefs, focus, fondo]);
   useEffect(() => {
-    const click = (e: PointerEvent) => {
-      if (e.target instanceof Element && !e.target.closest('#ajustes,.aa')) setPanel(false);
-    };
     const handle = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog.em-hoja[open]')) return;
       if (e.key === 'Escape' && !dialog) {
         if (panel) setPanel(false);
         else if (voice.player.active()) voice.player.stop();
@@ -240,10 +242,8 @@ function App() {
         open('search');
       }
     };
-    document.addEventListener('pointerdown', click);
     document.addEventListener('keydown', handle);
     return () => {
-      document.removeEventListener('pointerdown', click);
       document.removeEventListener('keydown', handle);
     };
   }, [dialog, panel, voice.player]);
@@ -438,8 +438,6 @@ function App() {
         );
       case 'plan':
         return <Preparar subtitle={diaLiturgico(today).titulo} plan={plan} save={savePlan} />;
-      case 'advanced':
-        return <VozAvanzada prefs={prefs} change={change} voice={voice} close={close} />;
       case 'search':
         return <Buscar day={daily} date={day} />;
       case 'screen':
@@ -472,26 +470,25 @@ function App() {
       ) : (
         <Cabecera
           clave={key}
-          titulo={['guardados', 'ajustes'].includes(key) ? 'Misal Romano' : nav.title}
+          titulo={key==='guardados' ? 'Misal Romano' : nav.title}
           back={nav.back}
           open={open}
-          aa={panel}
+          aa={!!panel}
           toggle={() => setPanel(!panel)}
           focus={focus}
           salir={() => setFocus(false)}
         />
       )}
-      <Presencia>
-        {panel && (
-          <Ajustes
-            buscarVersion={buscarVersion}
-            prefs={prefs}
-            change={change}
-            advanced={() => open('advanced')}
-            calendario={() => open('calendar')}
-          />
-        )}
-      </Presencia>
+      {panel===true && <PanelLibro prefs={prefs} change={change} cerrar={close} mas={() => open('advanced')}/>}
+      {panel==='misa' && <Hoja titulo="Ajustes de la Misa" cerrar={close}>
+        <AjustesMisa prefs={prefs} change={change} calendario={() => open('calendar')}/>
+        <button className="em-principal" onClick={close}>Listo</button>
+      </Hoja>}
+      {dialog==='advanced' && <PanelVoz prefs={prefs} cambiar={change} cerrar={close}
+        pantalla={apple ? {id:SCREEN_READER, equipo:apple} : undefined}
+        prueba={voice.preview} probar={voice.player.testVoice}>
+        {key!=='ajustes' && <Enlace texto="Ajustes de la Misa" abrir={() => {close();setPanel('misa')}}/>}
+      </PanelVoz>}
       <main id="contenido" tabIndex={-1}>
         <section
           key={['lecturas', 'c03', 'guia'].includes(key) ? key + day : key}
@@ -525,28 +522,11 @@ function App() {
               />
             </div>
           ) : key === 'ajustes' ? (
-            <div className="es-pagina es-opciones">
-              <h1>Ajustes</h1>
-              <Button icon="type" action={() => setPanel(true)}>
-                Aspecto y lecturas
-              </Button>
-              <Button icon="volume-2" action={() => open('advanced')}>
-                Interlineado y voz
-              </Button>
-              <Button icon="calendar-days" action={() => open('calendar')}>
-                Calendario litúrgico
-              </Button>
-              <Button icon="clock-3" action={() => open('copias')}>
-                Copias de seguridad
-              </Button>
-              <Button icon="download" action={() => open('install')}>
-                Instalación y uso sin conexión
-              </Button>
-              <Button icon="refresh-cw" action={buscarVersion}>
-                Buscar actualizaciones
-              </Button>
-              <p className="lead">Misal Romano · Esencial · {version}</p>
-            </div>
+            <AjustesLectura letra={() => setPanel(true)} voz={() => open('advanced')}
+              actualizar={buscarVersion} version={version} copias={() => open('copias')} instalar={() => open('install')}>
+              <AjustesMisa prefs={prefs} change={change} calendario={() => open('calendar')}/>
+              <InicioIos/>
+            </AjustesLectura>
           ) : key === 'ciclos' ? (
             <Ciclos today={today} ancla={nav.current.anchor} go={nav.go} />
           ) : key === 'celebracion' || especial ? (
@@ -562,7 +542,7 @@ function App() {
               today={today}
               liturgia={liturgia}
               barra={franja}
-              aa={panel}
+              aa={!!panel}
               opciones={() => setPanel(!panel)}
               volver={() => {
                 seleccionar(day === today ? '' : day);
@@ -650,7 +630,7 @@ function App() {
         {dialog !== 'calendar' && message}
       </div>
       <Presencia>
-        {dialog && dialog !== 'momentos' && (
+        {dialog && dialog !== 'advanced' && dialog !== 'momentos' && (
           <Dialogo name={dialog} close={close}>
             {content()}
           </Dialogo>
