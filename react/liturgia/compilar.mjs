@@ -23,7 +23,7 @@ export async function compilarLiturgia(servicio) {
     if (!original.includes("const titulo = 'Misal Esencial';") || !original.includes("pkg.version += '-esencial.12'"))
       throw Error('Revisar la identidad de la prueba tras actualizar Esencial');
     writeFileSync(modulo, original.replace("const titulo = 'Misal Esencial';","const titulo = 'Misal Liturgia';")
-      .replace("pkg.version += '-esencial.12'","pkg.version += '-liturgia.5'"));
+      .replace("pkg.version += '-esencial.12'","pkg.version += '-liturgia.6'"));
     process.chdir(temporal);
     // Las pruebas y la compilación no escriben en las otras instalaciones.
     const { compilar }=await import(pathToFileURL(modulo).href);
