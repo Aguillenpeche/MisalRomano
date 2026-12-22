@@ -7,6 +7,8 @@ html.noche {
   --pie: max(10px, calc(var(--bottom) - 6px));
   --borde: max(var(--side-safe), clamp(18px, 5.75vw, 32px));
   --ancho: 716px;
+  --col-icono: 24px;
+  --separacion-menu: clamp(11px, 3.55vw, 14px);
   --cielo: #fff1ed;
   --melocoton: #ffe3cbcb;
   --rosa: #ffc8ddbf;
@@ -252,6 +254,8 @@ button.es-buscar {
   align-items: center;
   justify-content: center;
   flex-direction: column;
+  text-align: center;
+  min-width: 0;
   gap: 5px;
   color: var(--soft);
   border-radius: 32px;
@@ -471,7 +475,7 @@ button.es-buscar {
   align-items: center;
   text-align: left;
   min-height: 59px;
-  gap: 12px;
+  gap: var(--separacion-menu);
   position: relative;
   font: 750 clamp(17px, 1.12rem, 24px) / 1.33 var(--fu);
   letter-spacing: -0.035em;
@@ -481,18 +485,30 @@ button.es-buscar {
   position: absolute;
   content: '';
   top: 0;
-  left: 42px;
+  left: calc(var(--col-icono) + var(--separacion-menu));
   right: 0;
   height: 1px;
   background: var(--line);
 }
 .es-filas .orden {
-  flex: none;
-  width: 30px;
-  font: 760 clamp(14px, 0.94rem, 18px) / 1.54 var(--fu);
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--col-icono);
+  min-height: var(--col-icono);
+  font: 760 clamp(14px, 0.94rem, 18px) / 1.2 var(--fu);
+  font-variant-numeric: tabular-nums;
   color: var(--app);
-  align-self: flex-start;
   letter-spacing: -0.03em;
+}
+.es-filas .orden > .ico,
+.es-extra :is(a, button) > .ico:first-child,
+.es-opciones .indice-link > .ico:first-child {
+  display: block;
+  box-sizing: border-box;
+  width: var(--col-icono);
+  height: var(--col-icono);
+  padding: 1px;
+  margin: 0;
 }
 .es-filas small {
   display: block;
@@ -514,7 +530,6 @@ button.es-buscar {
   margin-top: 24px;
 }
 .es-extra :is(a, button) {
-  gap: 16px;
   font-size: clamp(15px, 1.02rem, 22px);
 }
 .es-extra :is(a, button) > svg:first-child,
@@ -562,12 +577,15 @@ button.es-buscar {
 .es-pagina .es-filas a {
   min-height: 56px;
 }
+.es-pagina .muestra-propio {
+  --number: 44px;
+}
 .es-opciones :is(.fila, .indice-link) {
   width: 100%;
   min-height: 64px;
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: var(--separacion-menu);
   border: none;
   border-bottom: 1px solid var(--line);
   padding: 12px 0;
@@ -1162,9 +1180,6 @@ body:has(.es-mando) #aviso {
   .es-tabs :is(a, button) {
     font-size: 9.8px;
   }
-  .es-filas > a {
-    gap: 5px;
-  }
   .es-indice section button {
     padding-inline: 7px;
   }
@@ -1253,9 +1268,6 @@ body:has(.es-tabs)::after {
 }
 .es-opciones .indice-link {
   justify-content: start;
-}
-.es-opciones .indice-link > .ico:first-child {
-  margin: 0;
 }
 .es-opciones .lead {
   text-wrap: pretty;
