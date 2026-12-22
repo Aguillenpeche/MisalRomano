@@ -53,6 +53,10 @@ export async function compilarLiturgia(servicio) {
     if (existsSync(destino)) rmSync(destino,{recursive:true,force:true});
     renameSync('salida', destino);
     console.log('Misal Liturgia · ruta independiente preparada');
+    if (process.argv[2] !== '--solo') {
+      const { publicarV2 } = await import('../v2/compilar.mjs');
+      await publicarV2(destino, servicio);
+    }
   } finally {
     process.chdir(raiz);
     rmSync(temporal,{force:true,recursive:true});

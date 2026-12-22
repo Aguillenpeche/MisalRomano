@@ -1,0 +1,51 @@
+// Se ejecuta en la copia de trabajo ya verificada del Misal litúrgico.
+// Cada publicación usa su propio manifiesto, su propio ámbito y su propia caché.
+import { readFileSync, writeFileSync, copyFileSync, renameSync, rmSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import assert from 'node:assert/strict';
+
+export async function publicarV2(anterior, servicio) {
+  const salida = 'salida-v2';
+  const destinoFinal = resolve(anterior, '../../v2');
+  const leer = archivo => readFileSync(archivo, 'utf8');
+  function editar(archivo, cambios, nuevo = archivo) {
+    let texto = leer(archivo);
+    for(const [antes, despues] of cambios) {
+      assert(texto.includes(antes), 'Revisar el origen de ' + archivo);
+      texto = texto.replaceAll(antes, despues);
+    }
+    writeFileSync(nuevo, texto);
+  }
+  editar('esencial/compilar.mjs', [
+    ["const titulo = 'Misal Liturgia';", "const titulo = 'Misal Romano';"],
+    ["pkg.version += '-liturgia.8'", "pkg.version = '2.0.0'"],
+    ["'../../../lecturas.json'", "'../../lecturas.json'"],
+    ['.replace(\'<head>\', \'<head>\\n    <meta name="robots" content="noindex,nofollow" />\')', ''],
+  ], 'esencial/publicacion.mjs');
+  editar('esencial/menus/Menus.tsx', [
+    ['Esencial · {version} · Los datos de esta prueba se guardan por separado en este dispositivo.', 'Versión {version}'],
+  ]);
+  editar('esencial/menus/Voz.tsx', [
+    ['Detener prueba', 'Detener la voz'], ['prueba «Leer pantalla»', 'elige «Leer pantalla»'],
+    ['Probar Leer pantalla', 'Escuchar Leer pantalla'], ['Probar la voz', 'Escuchar la voz'],
+  ]);
+  editar('src/ui/Ciclos.tsx', [['Prueba con otro nombre', 'Busca otro nombre']]);
+  editar('src/ui/Prefacios.tsx', [['Prueba con el nombre', 'Busca por el nombre']]);
+  editar('src/ui/dialogos.tsx', [['Prueba con menos palabras', 'Busca con menos palabras']]);
+  editar('src/ui/CalendarioLiturgico.tsx', [['Prueba solo con el nombre', 'Busca solo por el nombre']]);
+  const {compilar} = await import(pathToFileURL(resolve('esencial/publicacion.mjs')).href);
+  await compilar(salida, servicio);
+  const manifiesto = JSON.parse(leer(salida+'/manifest.webmanifest'));
+  assert.equal(manifiesto.name, 'Misal Romano');
+  for(const k of ['id','start_url','scope']) assert.equal(manifiesto[k], './');
+  assert(leer(salida+'/index.html').includes('<title>Misal Romano</title>'));
+  const js = readdirSync(salida+'/assets').filter(f=>f.endsWith('.js')).map(f=>leer(salida+'/assets/'+f)).join('\n');
+  assert(js.includes('2.0.0') && js.includes('../../lecturas.json'));
+  assert(!/Esencial ·|Misal Liturgia|de esta prueba|Prueba privada|\.{2}\/\.{2}\/\.{2}\/lecturas\.json/.test(js));
+  // El suplemento se renueva a diario sin invalidar la instalación sin conexión.
+  copyFileSync(anterior+'/aclamaciones.json', salida+'/aclamaciones.json');
+  rmSync(destinoFinal, {recursive:true, force:true});
+  renameSync(salida, destinoFinal);
+  console.log('Misal Romano 2.0.0 · /react/v2/ · comprobado');
+}
