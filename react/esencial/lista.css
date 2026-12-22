@@ -1,0 +1,21 @@
+.indicador-lista {
+  position:fixed;
+  top:0;
+  right:max(5px, env(safe-area-inset-right,0px), calc((100% - var(--ancho, 668px)) / 2 + 5px));
+  z-index:7;
+  width:3px;
+  border-radius:3px;
+  pointer-events:none;
+  background:var(--app);
+  opacity:0;
+}
+.indicador-lista[data-visible] {opacity:.62}
+@media (prefers-reduced-motion:no-preference) {
+  .indicador-lista {transition:opacity 240ms ease-out}
+  .indicador-lista[data-visible] {transition-duration:70ms}
+}
+@media (forced-colors:active) {
+  .indicador-lista {display:none}
+}
+html[data-em-teclado] .indicador-lista,
+html:has(dialog[open]) .indicador-lista {display:none}

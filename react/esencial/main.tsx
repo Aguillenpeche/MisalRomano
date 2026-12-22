@@ -1,3 +1,4 @@
+import { IndicadorLista } from './IndicadorLista';
 import { adaptarTeclado } from './Teclado';
 import '../src/borde-ios.js';
 import '../src/lectura/gestos.js';
@@ -601,6 +602,7 @@ function App() {
           )}
         </section>
       </main>
+      <IndicadorLista ruta={key} />
       {!focus && key !== 'lecturas' && (
         <Navegacion
           clave={dialog === 'calendar' ? 'calendar' : key}
