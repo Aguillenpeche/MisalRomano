@@ -1,12 +1,11 @@
 import { Indicador } from './menus/Transiciones';
-import { BotonAa } from './menus/Menus';
+import { CabeceraComun } from './menus/Cabecera';
 import { audio, book, read, routes, type Day, type DialogName, type Position } from '../src/modelo';
 import { adjacent, formatDate, fromDate } from '../src/lectura/utilidades.js';
 import { diaLiturgico, coloresMuestra, nombreColor } from '../src/calendario';
 import { cicloDe, obraDe } from '../src/ciclos';
 import { Icon } from '../src/ui/elementos';
 import { AccesoPropio } from '../src/ui/Ciclos';
-import { useEffect, useRef } from 'react';
 
 type Abrir = (nombre: DialogName) => void;
 Object.assign(routes, {
@@ -56,45 +55,26 @@ export function Cabecera({
   salir: () => void;
 }) {
   const portada = clave === 'index';
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const mostrar = () => ref.current?.classList.toggle('sube', scrollY > 8);
-    mostrar();
-    window.addEventListener('scroll', mostrar, { passive: true });
-    return () => window.removeEventListener('scroll', mostrar);
-  }, [clave]);
   return (
-    <header id="barra" className={'es-bar' + (portada ? ' es-marca' : '')} ref={ref}>
-      <div>
-        {portada ? (
-          <span className="identidad">
-            <Caliz />
-            Misal Romano
-          </span>
-        ) : (
-          <>
-            <a className="back" href={'#' + (back?.[0] || 'index')} aria-label="Volver">
-              <Icon name="chevron-left" />
-            </a>
-            <span className="es-titulo">{titulo}</span>
-          </>
-        )}
-        <BotonAa abierto={aa} abrir={toggle}/>
-        {focus ? (
-          <button onClick={salir} aria-label="Salir del modo lectura">
-            <Icon name="x" />
-          </button>
-        ) : (
-          <button
-            onClick={() => open(portada ? 'calendar' : 'more')}
-            aria-label={portada ? 'Abrir calendario' : 'Más opciones y búsqueda'}
-            aria-haspopup="dialog"
-          >
-            <Icon name={portada ? 'calendar-days' : 'ellipsis'} />
-          </button>
-        )}
-      </div>
-    </header>
+    <CabeceraComun
+      clase={portada ? 'es-bar es-marca' : 'es-bar'}
+      marca={portada && <><Caliz /><span>Misal Romano</span></>}
+      volver={
+        <a className="back" href={'#' + (back?.[0] || 'index')} aria-label="Volver">
+          <Icon name="chevron-left" />
+        </a>
+      }
+      titulo={<span className="em-titulo">{titulo}</span>}
+      aa={{ abierto: aa, abrir: toggle }}
+      accion={focus ? (
+        <button onClick={salir} aria-label="Salir del modo lectura"><Icon name="x" /></button>
+      ) : (
+        <button onClick={() => open(portada ? 'calendar' : 'more')}
+          aria-label={portada ? 'Abrir calendario' : 'Más opciones y búsqueda'} aria-haspopup="dialog">
+          <Icon name={portada ? 'calendar-days' : 'ellipsis'} />
+        </button>
+      )}
+    />
   );
 }
 

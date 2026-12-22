@@ -28,7 +28,7 @@ export async function compilar(dir, servicio) {
         load(id) {
           if (id !== resolve('package.json')) return;
           const pkg = JSON.parse(readFileSync(id, 'utf8'));
-          pkg.version += '-esencial.11';
+          pkg.version += '-esencial.12';
           return JSON.stringify(pkg);
         },
         transformIndexHtml: {
