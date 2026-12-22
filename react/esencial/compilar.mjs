@@ -17,10 +17,14 @@ export async function compilar(dir, servicio) {
       {
         name: 'misal-esencial',
         enforce: 'pre',
+        resolveId(source, importer) {
+          if (source === './transiciones' && importer === resolve('src/navegacion.ts'))
+            return resolve('esencial/transiciones.ts');
+        },
         load(id) {
           if (id !== resolve('package.json')) return;
           const pkg = JSON.parse(readFileSync(id, 'utf8'));
-          pkg.version += '-esencial.2';
+          pkg.version += '-esencial.3';
           return JSON.stringify(pkg);
         },
         transformIndexHtml: {

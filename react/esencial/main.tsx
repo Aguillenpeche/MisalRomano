@@ -621,7 +621,11 @@ function App() {
         </section>
       </main>
       {!focus && key !== 'lecturas' && (
-        <Navegacion clave={key} open={open} hoy={() => seleccionar('')} />
+        <Navegacion
+          clave={dialog === 'calendar' ? 'calendar' : key}
+          open={open}
+          hoy={() => seleccionar('')}
+        />
       )}
       {key === 'lecturas' && !focus && voice.playback === 'idle' && (
         <nav className="es-consulta" aria-label="Lecturas">

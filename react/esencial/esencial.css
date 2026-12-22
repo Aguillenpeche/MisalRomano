@@ -221,7 +221,7 @@ button.es-buscar {
 .es-bar::after {
   content: none;
 }
-:is(.es-bar, .es-tabs, .es-hoy, .es-mando, .es-guia-bar, .es-indice, .es-pagina) :is(a, button) {
+:is(.es-bar, .es-hoy, .es-mando, .es-guia-bar, .es-indice, .es-pagina) :is(a, button) {
   transition:
     transform 0.16s ease,
     color 0.2s,
@@ -229,28 +229,55 @@ button.es-buscar {
     opacity 0.15s;
   touch-action: manipulation;
 }
-:is(.es-bar, .es-tabs, .es-hoy, .es-mando, .es-guia-bar, .es-indice, .es-pagina) :is(a, button):active {
+:is(.es-bar, .es-hoy, .es-mando, .es-guia-bar, .es-indice, .es-pagina) :is(a, button):active {
   transform: scale(0.97);
   opacity: 0.74;
 }
 .es-tabs {
+  --columnas: 5;
+  --margen-pestanas: 6px;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
   position: fixed;
   z-index: 19;
   bottom: var(--pie);
-  left: max(12px, var(--side-safe));
-  right: max(12px, var(--side-safe));
   margin: auto;
   max-width: 552px;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 40px;
-  padding: 6px;
   box-shadow: 0 4px 21px #3a1c320b;
+}
+/* Al girar el teléfono, la barra flotante conserva sus márgenes y su fondo redondeado. */
+.es-tabs,
+html[data-telefono] body nav.es-tabs {
+  inset-inline: max(var(--borde-pestanas, 12px), var(--side-safe));
+  padding: var(--margen-pestanas);
+}
+html[data-telefono] nav.es-tabs::after {
+  content: none;
+}
+/* Desplazar sobre el ancho interior completo evita acumular redondeos en Safari. */
+.es-tabs .indicador {
+  z-index: -1;
+  inset: var(--margen-pestanas);
+  width: auto;
+  height: auto;
+  background: transparent;
+}
+.es-tabs .indicador::before {
+  content: '';
+  display: block;
+  width: calc(100% / var(--columnas));
+  height: 100%;
+  background: var(--tint);
+  border-radius: 32px;
 }
 .es-tabs :is(a, button) {
   display: flex;
+  touch-action: manipulation;
   align-items: center;
   justify-content: center;
   flex-direction: column;
@@ -273,16 +300,32 @@ button.es-buscar {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.es-tabs a[aria-current] {
-  background: var(--tint);
+.es-tabs :is(a[aria-current], button[aria-expanded='true']) {
   color: var(--app);
-  font-weight: 800;
+  font-weight: 760;
 }
-.es-tabs a[aria-current] svg {
-  stroke-width: 2.05;
+.es-tabs :is(a[aria-current], button[aria-expanded='true']) svg {
+  stroke-width: 2.1;
 }
-:root[data-paso] .es-tabs {
-  view-transition-name: pestanas;
+.es-tabs :is(a, button):active {
+  transform: none;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .es-tabs .indicador {
+    transition: transform 310ms var(--curva-lector);
+  }
+  .es-tabs :is(a, button) {
+    transition: color 180ms ease;
+  }
+  .es-tabs svg {
+    transition:
+      stroke-width 190ms ease,
+      transform 220ms var(--curva-lector);
+  }
+  .es-tabs :is(a, button):active svg {
+    transform: scale(0.86);
+  }
 }
 /* Portada y semana */
 .es-hoy,
@@ -1173,9 +1216,8 @@ body:has(.es-mando) #aviso {
     width: 17px;
   }
   .es-tabs {
-    left: 5px;
-    right: 5px;
-    padding: 4px;
+    --margen-pestanas: 4px;
+    --borde-pestanas: 5px;
   }
   .es-tabs :is(a, button) {
     font-size: 9.8px;

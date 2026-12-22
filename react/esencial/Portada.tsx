@@ -116,13 +116,19 @@ const enlaces = [
   ],
 ];
 export function Navegacion({ clave, open, hoy }: { clave: string; open: Abrir; hoy: () => void }) {
-  const activa = ['index', 'guardados', 'ajustes'].includes(clave)
+  const activa = ['index', 'guardados', 'ajustes', 'calendar'].includes(clave)
     ? clave
     : clave === 'lecturas'
       ? 'index'
       : 'misal';
+  const posicion = enlaces.findIndex(([id]) => id === activa);
   return (
-    <nav className="es-tabs" aria-label="Secciones">
+    <nav className="tabs es-tabs" aria-label="Secciones">
+      <span
+        className="indicador"
+        aria-hidden="true"
+        style={{ transform: `translateX(${(posicion * 100) / enlaces.length}%)` }}
+      />
       {enlaces.map(([id, texto, d]) => {
         const contenido = (
           <>
@@ -133,7 +139,12 @@ export function Navegacion({ clave, open, hoy }: { clave: string; open: Abrir; h
           </>
         );
         return id === 'calendar' ? (
-          <button key={id} onClick={() => open('calendar')} aria-haspopup="dialog">
+          <button
+            key={id}
+            onClick={() => open('calendar')}
+            aria-haspopup="dialog"
+            aria-expanded={activa === id}
+          >
             {contenido}
           </button>
         ) : (
