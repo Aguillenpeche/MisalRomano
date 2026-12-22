@@ -1,3 +1,4 @@
+import { adaptarTeclado } from './Teclado';
 import '../src/borde-ios.js';
 import '../src/lectura/gestos.js';
 import '../src/misal.css';
@@ -640,4 +641,5 @@ function App() {
   );
 }
 
+adaptarTeclado();
 createRoot(document.getElementById('root')!).render(<App />);

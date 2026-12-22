@@ -1,0 +1,53 @@
+/* Solo durante la edición con el teclado en pantalla. El resto de la página
+   conserva el desplazamiento nativo y las posiciones guardadas de lectura. */
+html[data-em-teclado] :is(#color-estado,.color-estado-dialogo),
+html[data-em-teclado] body::before,
+html[data-em-teclado] header:is(.bar,#barra) {
+  top:var(--em-desfase);
+}
+html[data-em-teclado="pagina"] main .sbox {
+  top:calc(var(--em-desfase) + var(--em-barra));
+}
+html[data-em-teclado="pagina"] :is(#root,#app)::after {
+  content:"";
+  display:block;
+  height:var(--em-inferior);
+  pointer-events:none;
+}
+html[data-em-teclado] :is(input,textarea):focus {
+  font-size:max(16px,1em);
+}
+html[data-em-teclado] textarea:focus {
+  max-height:max(70px,calc(var(--em-visible) - var(--em-barra) - 96px));
+}
+html[data-em-teclado="dialogo"] dialog[open] {
+  --espacio-cabecera:min(var(--em-barra),max(0px,calc(var(--em-visible) - 172px)));
+  --alto-hoja:calc(var(--em-visible) - var(--espacio-cabecera));
+  position:fixed;
+  top:calc(var(--em-desfase) + var(--espacio-cabecera));
+  bottom:var(--em-inferior);
+  max-height:var(--alto-hoja);
+  margin-block:auto 0;
+  overflow:hidden;
+}
+html[data-em-teclado="dialogo"] dialog[open]:has(> .modal-header),
+html[data-em-teclado="dialogo"] dialog[open] > .hoja {
+  display:flex;
+  flex-direction:column;
+  max-height:var(--alto-hoja);
+}
+html[data-em-teclado="dialogo"] .modal-header {flex:none}
+html[data-em-teclado="dialogo"] .modal-content {
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scroll-padding-block:10px;
+}
+@media(min-width:650px) {
+  html[data-em-teclado="dialogo"] dialog[open] {margin-block:auto}
+}
+/* El buscador también necesita espacio cuando apenas hay resultados. */
+html[data-em-teclado="pagina"] {overflow-anchor:none}
+html[data-em-teclado="pagina"] body {
+  padding-top:calc(var(--em-barra) + var(--em-desfase));
+}
