@@ -1,4 +1,5 @@
 // Se ejecuta después de cerrar las dos ediciones existentes y sus listas de caché.
+import { arranqueEsencial } from './menus/Arranque.mjs';
 import { resolve } from 'node:path';
 import { build } from 'vite';
 import { readFileSync, copyFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -14,6 +15,9 @@ export async function compilar(dir, servicio) {
   await build({
     define: { 'import.meta.env.VITE_LECTURAS_URL': JSON.stringify('../../../lecturas.json') },
     plugins: [
+      arranqueEsencial({
+        blanco: ['#fff1ed', '#fff'], claro: ['#faeae3', '#faf5eb'], noche: ['#2b1d24', '#151519'],
+      }),
       {
         name: 'misal-esencial',
         enforce: 'pre',
@@ -24,7 +28,7 @@ export async function compilar(dir, servicio) {
         load(id) {
           if (id !== resolve('package.json')) return;
           const pkg = JSON.parse(readFileSync(id, 'utf8'));
-          pkg.version += '-esencial.6';
+          pkg.version += '-esencial.7';
           return JSON.stringify(pkg);
         },
         transformIndexHtml: {
