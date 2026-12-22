@@ -81,3 +81,15 @@ writeFileSync('dist/' + enlaceAnterior, `<!doctype html><html lang="es"><head>
 <link rel="manifest" href="./${prueba}/manifest.webmanifest">
 <script>location.replace('./${prueba}/'+location.hash)</script>
 </head><body><a href="./${prueba}/">Abrir Misal prueba</a></body></html>\n`);
+
+// La prueba Esencial queda fuera de ambas cachés y nunca bloquea la edición habitual.
+const esencial = 'dist/pruebas/esencial';
+try {
+  const { compilar } = await import('../esencial/compilar.mjs');
+  await compilar(esencial, prepararServicio);
+} catch (error) {
+  const { rmSync } = await import('node:fs');
+  rmSync(esencial, { recursive:true, force:true });
+  console.warn('::warning::No se ha podido generar Misal Esencial', error);
+  if (process.env.COMPROBAR_ESENCIAL) throw error;
+}
