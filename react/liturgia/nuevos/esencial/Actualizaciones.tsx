@@ -1,3 +1,4 @@
+import type { EstadoCalendario } from '../src/ediciones';
 import { useState } from 'react';
 import { read } from '../src/modelo';
 import { Grupo, Icono } from './menus/Menus';
@@ -21,10 +22,12 @@ function cuando(iso?: string) {
 
 export function Actualizaciones({
   fecha,
+  estado,
   actualizar,
   version,
 }: {
   fecha: string;
+  estado: EstadoCalendario;
   actualizar: (parte: ParteActualizable, fecha: string) => Promise<string>;
   version: () => void;
 }) {
@@ -57,10 +60,17 @@ export function Actualizaciones({
         ))}
         <button className="em-fila" type="button" disabled={!!ocupado} onClick={version}>
           <Icono nombre="instalar" />
-          <span>La aplicación<small>Textos del Misal y oraciones del día</small></span>
+          <span>La aplicación<small>Textos del Misal, oraciones y santoral</small></span>
           <Icono nombre="der" />
         </button>
       </Grupo>
+      <p className="em-nota cl-estado">
+        Calendario de la CEE hasta el {estado.hasta.split('-').reverse().join('/')}.{' '}
+        {estado.comprobado && 'Comprobado el ' + estado.comprobado.split('-').reverse().join('/') + (estado.hora ? ' a las ' + estado.hora : '') + '. '}
+        {estado.hasta < fecha && 'Edición vencida. '}
+        {estado.fallo && 'No se pudo comprobar la última edición. Se conserva la anterior. '}
+        {estado.temporal && 'La actualización solo está disponible durante esta sesión.'}
+      </p>
       <button type="button" className="em-principal em-act-todo" disabled={!!ocupado}
         aria-busy={ocupado === 'todo'} onClick={() => void pulsar('todo')}>
         {ocupado === 'todo' ? 'Actualizando todo…' : 'Actualizar todo'}

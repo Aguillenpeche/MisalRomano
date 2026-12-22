@@ -2,6 +2,31 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 export async function comprobar(m){
+  for (const anio of ['2026','2027','2028']) {
+    const indice=m.indiceAnual(anio);
+    const fechas=new Set(indice.map(s=>s.fecha));
+    assert.equal(fechas.size,anio==='2028'?366:365);
+    for(const f of fechas) {
+      const fichas=m.santosDe(f);
+      assert.ok(fichas.every(s=>s.nombre && !/undefined|San Santiago|<|>/.test(s.nombre)));
+      assert.equal(new Set(fichas.map(s=>s.nombre)).size,fichas.length,f);
+      assert.ok(m.enlaceDelDia(f).startsWith(f.endsWith('07-07') ? 'https://iglesianavarra.org/' : 'https://www.vaticannews.va/es/santos/'));
+    }
+    assert.equal(m.buscarSantos(indice,'jose maria escriva')[0]?.fecha,anio+'-06-26');
+    assert.equal(m.buscarSantos(indice,'Cabrini')[0]?.fecha,anio+'-12-22');
+  }
+  for(const [f,re] of [['04-26',/Isidoro/],['05-15',/Isidro/],['07-25',/Santiago/],
+    ['08-09',/Teresa Benedicta/],['08-15',/Asunción/],['10-12',/Pilar/],['11-12',/Josafat/]]) {
+    const lista=m.santosDe('2027-'+f).filter(s=>re.test(s.nombre));
+    assert.equal(lista.length,1,f);
+    assert.equal(lista[0].origen,'cee',f);
+  }
+  assert.equal(m.santosDe('2027-07-07')[0].origen,'local');
+  assert.match(m.diaLiturgico('2026-12-13').titulo,/Adviento/);
+  assert.match(m.santosDe('2026-12-13')[0].nombre,/Lucía/);
+  assert.deepEqual(m.coloresMuestra(m.diaLiturgico('2026-12-13').color),['morado','rosa']);
+  assert.deepEqual(m.coloresMuestra(m.diaLiturgico('2027-12-08').color),['blanco','azul']);
+  console.log('Santoral y calendario comprobados para 2026, 2027 y 2028');
   const libro=JSON.parse(readFileSync('src/generado/libro.json','utf8'));
   const fijo=JSON.stringify(libro.chapters);
   for(const verbo of ['Aclamemos','Proclamemos'])

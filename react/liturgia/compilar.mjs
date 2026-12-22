@@ -23,11 +23,11 @@ export async function compilarLiturgia(servicio) {
     if (!original.includes("const titulo = 'Misal Esencial';") || !original.includes("pkg.version += '-esencial.12'"))
       throw Error('Revisar la identidad de la prueba tras actualizar Esencial');
     writeFileSync(modulo, original.replace("const titulo = 'Misal Esencial';","const titulo = 'Misal Liturgia';")
-      .replace("pkg.version += '-esencial.12'","pkg.version += '-liturgia.6'"));
+      .replace("pkg.version += '-esencial.12'","pkg.version += '-liturgia.7'"));
     process.chdir(temporal);
     // Las pruebas y la compilación no escriben en las otras instalaciones.
     const { compilar }=await import(pathToFileURL(modulo).href);
-    const motor=buildSync({stdin:{contents:"export * from './src/ciclos';export * from './src/ediciones';export * from './src/reglas';export * from './src/calendario';export * from './src/completar';export * from './src/lectura/lecturas.js';",resolveDir:temporal},
+    const motor=buildSync({stdin:{contents:"export * from './src/santoral';export * from './src/ciclos';export * from './src/ediciones';export * from './src/reglas';export * from './src/calendario';export * from './src/completar';export * from './src/lectura/lecturas.js';",resolveDir:temporal},
       bundle:true,platform:'node',format:'cjs',write:false});
     writeFileSync('motor.cjs',motor.outputFiles[0].contents);
     const {default:m}=await import(pathToFileURL(temporal+'/motor.cjs').href);
