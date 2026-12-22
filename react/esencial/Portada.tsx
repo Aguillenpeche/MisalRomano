@@ -66,10 +66,10 @@ export function Cabecera({
     <header id="barra" className={'es-bar' + (portada ? ' es-marca' : '')} ref={ref}>
       <div>
         {portada ? (
-          <a href="#index" className="identidad">
+          <span className="identidad">
             <Caliz />
             Misal Romano
-          </a>
+          </span>
         ) : (
           <>
             <a className="back" href={'#' + (back?.[0] || 'index')} aria-label="Volver">
