@@ -1,0 +1,80 @@
+/* Aviso integrado en la portada, la consulta del día y la Misa guiada. */
+#contenido .el-lecturas {
+  --el-x:clamp(12px,4vw,20px);
+  border:1px solid var(--line); border-radius:21px; background:var(--card);
+  margin:8px 0 20px; overflow:hidden; padding-inline:var(--el-x);
+  color:var(--ink); text-align:left; font:620 clamp(15px,.97rem,21px)/1.4 var(--fu);
+  letter-spacing:-.02em; box-shadow:0 3px 12px #3a081006;
+}
+#contenido .es-hoy .el-lecturas { margin-block:3px 4px; }
+#contenido .el-lecturas + .cl-acceso { border-top:0; }
+.el-lecturas .el-cabecera {
+  display:flex; align-items:center; gap:clamp(9px,2.9vw,14px);
+  padding-block:14px; min-height:78px;
+}
+.el-lecturas .el-texto {
+  display:flex; flex:1; min-width:0; flex-direction:column; gap:3px;
+  overflow-wrap:anywhere; text-wrap:pretty;
+}
+.el-lecturas .el-texto strong {
+  font:790 clamp(16px,1.04rem,23px)/1.25 var(--fu); letter-spacing:-.037em; color:var(--ink);
+}
+/* Conservar la altura al comprobar, incluso con letra grande y dos líneas. */
+.el-lecturas .el-estado { display:grid; }
+.el-lecturas .el-estado span { grid-area:1 / 1; align-self:center; }
+.el-lecturas .el-estado [aria-hidden=true] { visibility:hidden; }
+.el-lecturas .el-texto span {
+  font:590 clamp(13px,.85rem,18px)/1.35 var(--fu); letter-spacing:-.013em; color:var(--soft);
+}
+.el-lecturas .el-simbolo,.el-lecturas .el-actualizar {
+  display:grid; place-items:center; flex:none; border-radius:50%;
+}
+.el-lecturas .el-simbolo {
+  width:39px; height:39px; color:var(--app); background:var(--tint);
+}
+.el-lecturas .el-simbolo .ico { width:21px; height:21px; }
+#contenido .el-lecturas button {
+  appearance:none; padding:0; margin:0; border:0; min-height:44px;
+  color:var(--app); background:none; cursor:pointer; font:760 15px/1.2 var(--fu);
+}
+#contenido .el-lecturas button:focus-visible { outline:2px solid var(--app); outline-offset:-2px; }
+#contenido .el-lecturas .el-actualizar { width:44px; margin-right:-6px; }
+.el-lecturas .el-actualizar .ico { width:21px; height:21px; stroke-width:2; }
+#contenido .el-lecturas .el-actualizar:active { background:var(--tint); }
+.el-lecturas .el-actualizar:disabled { opacity:.62; cursor:progress; }
+#contenido .el-lecturas .el-citas { list-style:none; margin:0; padding:0; }
+#contenido .el-lecturas .el-citas li {
+  list-style:none; display:flex; align-items:baseline; gap:4px 15px;
+  flex-wrap:wrap; justify-content:space-between; margin:0; padding:11px 0;
+  color:var(--ink); border-top:1px solid var(--line); font:inherit;
+}
+#contenido .el-lecturas .el-citas li::before { content:none; }
+.el-lecturas .el-citas span {
+  font:620 clamp(14px,.88rem,19px)/1.35 var(--fu); color:var(--soft);
+}
+.el-lecturas .el-citas b {
+  font-weight:740; overflow-wrap:anywhere; text-wrap:pretty;
+}
+.el-lecturas .el-pie {
+  display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px;
+  padding:4px 0; border-top:1px solid var(--line);
+}
+.el-lecturas .el-pie a {
+  display:inline-flex; min-height:44px; align-items:center; gap:4px;
+  color:var(--soft); text-decoration:none; font:670 clamp(13px,.85rem,17px)/1.35 var(--fu);
+}
+#contenido .el-lecturas .el-pie button { margin-left:auto; min-width:44px; border-radius:20px; }
+#contenido .el-lecturas .el-pie button.el-fecha, #lect .el-revisar {
+  display:inline-flex; align-items:center; gap:7px; color:var(--app); margin-left:0;
+}
+#contenido .el-lecturas .el-pie button.el-fecha { font-size:clamp(14px,.89rem,18px); font-weight:690; }
+.el-lecturas .el-fecha .ico, #lect .el-revisar .ico { width:17px; height:17px; flex:none; }
+@media (max-width:354px) {
+  #contenido .el-lecturas { --el-x:11px; }
+  .el-lecturas .el-simbolo { width:33px; height:33px; }
+  .el-lecturas .el-simbolo .ico { width:18px; height:18px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .el-lecturas .el-actualizar[aria-busy=true] .ico, #lect .el-revisar:disabled .ico { animation:el-girar .95s linear infinite; }
+  @keyframes el-girar { to {transform:rotate(360deg)} }
+}

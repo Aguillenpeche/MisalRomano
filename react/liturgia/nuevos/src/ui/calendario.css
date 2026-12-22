@@ -92,7 +92,7 @@
   font:800 clamp(22px,1.42rem,32px)/1.17 var(--fu); text-align:left; letter-spacing:-.048em;
   text-wrap:pretty; overflow-wrap:anywhere;
 }
-.cl-meta,.cl-pendiente,.cl-nota,.cl-resultados [role=status] {
+.cl-meta,.cl-nota,.cl-resultados [role=status] {
   color:var(--soft); font:590 clamp(14px,.86rem,18px)/1.42 var(--fu); letter-spacing:-.016em;
 }
 .cl-acciones { display:grid; grid-template-columns:1.28fr 1fr; gap:10px; margin:16px 0 5px; }
@@ -105,7 +105,9 @@
 .cl-acciones a:last-child { color:var(--app); background:var(--tint); }
 .cl-acciones a:last-child .ico { width:16px; }
 .cl-acciones a:only-child { grid-column:1/-1; }
-.cl-pendiente { margin:9px 0 0; }
+.cl-pagina .cl-acciones a:has(small) { padding-block:5px; }
+.cl-pagina .cl-acciones a:has(small) .ico { width:19px; height:19px; }
+.cl-pagina .cl-acciones a small { margin:1px 0 0; font:650 12px/1.1 var(--fu); color:var(--app-2); }
 .cl-acceso,.cl-pagina .cl-celebracion {
   display:flex; width:100%; padding:14px 0; gap:13px; align-items:center; margin-top:14px; border-top:1px solid var(--line);
 }

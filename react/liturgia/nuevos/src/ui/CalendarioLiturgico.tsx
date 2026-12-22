@@ -63,6 +63,7 @@ const especial = (d:DiaLiturgico, f:string) => !!d.rango || !!d.opciones?.some(x
 
 function Dia({fecha, guardado}: {fecha:string; guardado:boolean}) {
   const dia = diaLiturgico(fecha), obra=obraDe(fecha);
+  const pendiente = !guardado && !obra;
   const liturgia = obra?.n===93 ? 'Pasión del Señor' : obra?.n===95 ? 'Vigilia pascual' :
     dia.sinMisa ? '' : 'Seguir la Misa';
   return <div className="cl-detalle">
@@ -76,11 +77,16 @@ function Dia({fecha, guardado}: {fecha:string; guardado:boolean}) {
     </div>
     <div className="cl-acciones">
       {liturgia && <a href={'#guia/'+fecha}><Icon name={obra?.n===93?'cross':'book-open'}/>{liturgia}</a>}
-      <a href={'#lecturas/'+fecha} aria-label={guardado ? 'Lecturas guardadas' : undefined}>{guardado || obra ? 'Lecturas' : dia.citas?.length ? 'Ver citas' : 'Ver el día'}
-        <Icon name="chevron-right"/></a>
+      <a href={'#lecturas/'+fecha}
+        aria-label={guardado ? 'Lecturas guardadas' : pendiente && dia.citas?.length
+          ? 'Ver citas bíblicas. Texto completo pendiente' : undefined}>
+        {pendiente && !dia.citas?.length ? (
+          <><Icon name="clock-3"/><span>Lecturas<small>Pendientes</small></span></>
+        ) : (
+          <>{pendiente ? 'Ver citas' : 'Lecturas'}<Icon name="chevron-right"/></>
+        )}
+      </a>
     </div>
-    {!guardado && !obra && <div className="cl-pendiente">{dia.citas?.length
-      ? 'De momento solo están disponibles las citas bíblicas.' : 'Las lecturas aún no están disponibles.'}</div>}
     <AccesoSantoral fecha={fecha}/>
     {!!dia.opciones?.length && <div className="cl-opciones">
       {dia.opciones.map(o=><div key={o.t}><span>{mayus(o.r || 'Conmemoración')}</span> {mostrar(o.t)}</div>)}
