@@ -156,7 +156,7 @@
                        <span>
 --- a/esencial/esencial.css
 +++ b/esencial/esencial.css
-@@ -1277,3 +1277,26 @@
+@@ -1277,3 +1277,25 @@
      height: calc(80px + var(--pie));
    }
  }
@@ -181,7 +181,6 @@
 +  text-decoration:underline;
 +  text-underline-offset:.18em;
 +}
-+#p-lecturas nav.mini ol { flex-wrap:wrap; max-width:100% }
 +#p-guia .liturgia-aviso { text-align:left }
 --- a/esencial/main.tsx
 +++ b/esencial/main.tsx
@@ -338,6 +337,101 @@
  export type Day = { titulo?: string; lecturas: Reading[] };
  export type Days = Record<string, Day & { mcd?: Day }>;
  export type Prefs = {
+--- a/src/movil.css
++++ b/src/movil.css
+@@ -887,6 +887,9 @@
+   text-wrap: balance;
+ }
+ nav.mini:not(.pfb) ol {
++  /* Lecturas y secciones del Misal comparten una única fila desplazable. */
++  flex-wrap: nowrap;
++  overflow-y: hidden;
+   align-items: stretch;
+   -webkit-mask-image: linear-gradient(
+     to right,
+@@ -913,9 +916,8 @@
+   justify-content: center;
+   text-align: center;
+   line-height: 1.24;
+-  white-space: normal;
+-  text-wrap: balance;
+-  max-width: calc(100vw - 2 * var(--edge));
++  white-space: nowrap;
++  max-width: none;
+   padding: 9px 15px;
+   border-radius: 24px;
+ }
+--- a/src/navegacion.ts
++++ b/src/navegacion.ts
+@@ -64,14 +64,16 @@
+   };
+ }
+ 
+-function trackSections() {
++function trackSections(points: HTMLElement[]) {
+   const nav = mini();
+   const rail = nav?.querySelector('ol');
+   const links = Array.from(nav?.querySelectorAll('a') || []);
+   const targets = links.map((a) => document.getElementById(a.hash.split('/').pop()!));
+   const btn = document.getElementById('focus')!;
+   btn?.classList.remove('retraido');
++  let visible: { node: HTMLElement; offset: number } | undefined;
+   let lastY = scrollY,
++    lastWidth = 0,
+     selected = -1;
+   return () => {
+     const dy = scrollY - lastY;
+@@ -83,13 +85,28 @@
+       lastY = scrollY;
+     }
+     if (!nav || !rail || !links.length || motion.moving()) return;
++    const width = rail.clientWidth;
++    const resized = lastWidth !== width;
++    const edge = bar().offsetHeight + nav.offsetHeight;
++    // Al girar, el texto cambia de altura. Conservar el párrafo visible bajo las pestañas.
++    if (resized && visible?.node.isConnected) {
++      const box = visible.node.getBoundingClientRect();
++      const shift = box.top - edge - Math.max(visible.offset, 1 - box.height);
++      if (Math.abs(shift) > 1) window.scrollBy(0, Math.round(shift));
++    }
++    const node = atTop(points);
++    visible = node && nav.getBoundingClientRect().bottom <= edge + 1
++      ? { node, offset: node.getBoundingClientRect().top - edge }
++      : undefined;
+     const limit = nav.getBoundingClientRect().bottom + 40;
+     let active = 0;
+     targets.forEach((n, i) => {
+       if (n && n.getBoundingClientRect().top <= limit) active = i;
+     });
+     if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) active = links.length - 1;
+-    if (active === selected) return;
++    // Respetar el desplazamiento manual hasta cambiar de sección o girar la pantalla.
++    if (active === selected && !resized) return;
++    lastWidth = width;
+     selected = active;
+     links.forEach((a, i) => {
+       a.classList.toggle('on', i === active);
+@@ -100,8 +117,9 @@
+       r = rail.getBoundingClientRect();
+     if (target.left < r.left + 8 || target.right > r.right - 8)
+       rail.scrollTo({
+-        left: rail.scrollLeft + target.left - r.left - (rail.clientWidth - target.width) / 2,
+-        behavior: motion.quiet() ? 'auto' : 'smooth',
++        // En títulos más largos que la pantalla, mostrar primero el comienzo.
++        left: rail.scrollLeft + target.left - r.left - Math.max(12, (width - target.width) / 2),
++        behavior: resized || motion.quiet() ? 'auto' : 'smooth',
+       });
+   };
+ }
+@@ -336,7 +354,7 @@
+         reveal(section, visit.mode);
+       }
+     }
+-    const update = trackSections();
++    const update = trackSections(points.current);
+     previousPage.current = address;
+     lastVisit.current = visit;
+     let frame = 0,
 --- a/src/ui/Ciclos.tsx
 +++ b/src/ui/Ciclos.tsx
 @@ -387,7 +387,7 @@
