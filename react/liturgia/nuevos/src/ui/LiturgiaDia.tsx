@@ -7,21 +7,20 @@ import { calendarioCEE, enlaceEspecial, propioEspecial, sinAleluya } from '../re
 export function Pendiente({ fecha, dia }: { fecha: string; dia: Day }) {
   if (dia.lecturas.some(l => /^(aleluya|aclamación|versículo antes del evangelio)$/i.test(l.tipo))) return null;
   const obra = obraDe(fecha);
-  const enlace = obra ? enlacePdf(edicion(obra,cicloDe(fecha))) :
-    'https://oracionyliturgia.archimadrid.org/' + fecha.replaceAll('-','/') + '/';
+  const enlace = obra ? enlacePdf(edicion(obra,cicloDe(fecha))) : null;
   return (
     <aside className="liturgia-aviso">
       <strong>{sinAleluya(fecha) ? 'Aclamación antes del Evangelio' : 'Aleluya'}</strong>
       <span>El versículo de este día no está disponible en la descarga.</span>
-      <a target="_blank" rel="noreferrer" href={enlace}>{obra ? 'Consultar el Leccionario de la CEE' : 'Ver las lecturas de Madrid'}</a>
+      {enlace && <a target="_blank" rel="noreferrer" href={enlace}>Consultar el Leccionario de la CEE</a>}
     </aside>
   );
 }
 
 export function FuenteVersiculo({ parte }: { parte: Reading }) {
-  if (!parte.fuente) return null;
+  if (!parte.fuente?.startsWith('https://www.conferenciaepiscopal.es/liturgia/')) return null;
   return <a className="liturgia-ref" href={parte.fuente} target="_blank" rel="noreferrer">
-    {parte.fuente.includes('conferenciaepiscopal.es/') ? 'Leccionario de la CEE' : 'Archidiócesis de Madrid'}
+    Leccionario de la CEE
   </a>;
 }
 
