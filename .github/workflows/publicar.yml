@@ -1,13 +1,15 @@
 # Publica la app en GitHub Pages y añade las lecturas del día.
-# Se ejecuta: al subir cambios, cada noche (para tener las lecturas de mañana) y cada madrugada.
+# Se ejecuta: al subir cambios y dos veces al día. Cada vez descarga las lecturas de hoy y de mañana.
+# GitHub retrasa varias horas las tareas programadas. Por eso se piden por la tarde, en hora UTC,
+# para que las de mañana estén antes de medianoche. La segunda sirve de respaldo.
 name: Publicar la app y las lecturas
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "40 21 * * *"
-    - cron: "10 3 * * *"
+    - cron: "17 13 * * *"
+    - cron: "47 20 * * *"
   workflow_dispatch:
 
 permissions:
