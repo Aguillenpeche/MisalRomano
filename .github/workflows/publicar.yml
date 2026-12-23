@@ -41,8 +41,8 @@ jobs:
       - name: Leer las lecturas del día
         run: python3 lecturas.py _site/lecturas.json || true
 
-      # La prueba se publica en una ruta independiente. Un fallo de compilación
-      # no debe detener las actualizaciones diarias del Misal original.
+      # Un fallo de compilación no debe sustituir las ediciones ya publicadas.
+      # Recuperamos el último paquete completo para seguir renovando las lecturas.
       - uses: actions/setup-node@v5
         id: node
         continue-on-error: true
@@ -51,15 +51,57 @@ jobs:
           cache: npm
           cache-dependency-path: react/package-lock.json
 
-      - name: Compilar y comprobar la prueba de React
+      - name: Compilar y comprobar todas las ediciones de React
+        id: compilar
         if: steps.node.outcome == 'success'
         working-directory: react
         continue-on-error: true
         timeout-minutes: 4
+        env:
+          COMPROBAR_ESENCIAL: '1'
+          COMPROBAR_LITURGIA: '1'
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm test
-          cp -R dist ../_site/react
+
+      - name: Proteger las ediciones publicadas
+        env:
+          COMPILACION: ${{ steps.compilar.outcome }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          validar() {
+            local base="$1" ruta fichero
+            for ruta in . misal-prueba pruebas/esencial pruebas/liturgia v2; do
+              for fichero in index.html manifest.webmanifest sw.js; do
+                test -s "$base/$ruta/$fichero" || return 1
+              done
+              test -n "$(find "$base/$ruta/assets" -maxdepth 1 -name '*.js' -size +0c -print -quit)" || return 1
+            done
+            test -s "$base/pruebas/liturgia/aclamaciones.json" && test -s "$base/v2/aclamaciones.json"
+          }
+
+          if [[ "$COMPILACION" == success ]] && validar react/dist; then
+            cp -R react/dist _site/react
+          else
+            echo '::warning::Compilación incompleta. Recuperando el último paquete publicado.'
+            respaldo=$(mktemp -d)
+            trap 'rm -rf "$respaldo"' EXIT
+            # Solo el último despliegue correcto de este mismo flujo y de main.
+            ejecucion=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow publicar.yml --branch main --status success --limit 1 --json databaseId,attempt --jq '.[0] | "\(.databaseId) \(.attempt)"')
+            read -r run intento <<< "$ejecucion"
+            if [[ "$run" =~ ^[0-9]+$ && "$intento" =~ ^[0-9]+$ ]] &&
+               gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "web-$run-$intento" --dir "$respaldo" &&
+               tar -xf "$respaldo/artifact.tar" -C "$respaldo" ./react &&
+               validar "$respaldo/react"; then
+              cp -R "$respaldo/react" _site/react
+              echo 'Se conservan las ediciones anteriores y se actualizan las lecturas.'
+            else
+              echo '::error::No hay un paquete completo recuperable. Se conserva el sitio ya publicado sin desplegar.'
+              exit 1
+            fi
+          fi
+          validar _site/react || { echo '::error::Faltan archivos de una edición. Publicación detenida.'; exit 1; }
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
