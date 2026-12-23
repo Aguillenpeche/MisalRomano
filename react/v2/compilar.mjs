@@ -19,7 +19,7 @@ export async function publicarV2(anterior, servicio) {
   }
   editar('esencial/compilar.mjs', [
     ["const titulo = 'Misal Liturgia';", "const titulo = 'Misal Romano';"],
-    ["pkg.version += '-liturgia.8'", "pkg.version = '2.0.1'"],
+    ["pkg.version += '-liturgia.8'", "pkg.version = '2.0.2'"],
     ["'../../../lecturas.json'", "'../../lecturas.json'"],
     ['.replace(\'<head>\', \'<head>\\n    <meta name="robots" content="noindex,nofollow" />\')', ''],
   ], 'esencial/publicacion.mjs');
@@ -54,7 +54,7 @@ export async function publicarV2(anterior, servicio) {
   for(const k of ['id','start_url','scope']) assert.equal(manifiesto[k], './');
   assert(leer(salida+'/index.html').includes('<title>Misal Romano</title>'));
   const js = readdirSync(salida+'/assets').filter(f=>f.endsWith('.js')).map(f=>leer(salida+'/assets/'+f)).join('\n');
-  assert(js.includes('2.0.1') && js.includes('../../lecturas.json'));
+  assert(js.includes('2.0.2') && js.includes('../../lecturas.json'));
   assert(js.includes('Desenfocar el fondo') && js.includes('desenfoqueMenus'));
   const css = readdirSync(salida+'/assets').filter(f=>f.endsWith('.css')).map(f=>leer(salida+'/assets/'+f)).join('\n');
   assert(css.includes('data-em-desenfoque') && css.includes('backdrop-filter:blur(8px)'));
@@ -63,5 +63,5 @@ export async function publicarV2(anterior, servicio) {
   copyFileSync(anterior+'/aclamaciones.json', salida+'/aclamaciones.json');
   rmSync(destinoFinal, {recursive:true, force:true});
   renameSync(salida, destinoFinal);
-  console.log('Misal Romano 2.0.1 · /react/v2/ · comprobado');
+  console.log('Misal Romano 2.0.2 · /react/v2/ · comprobado');
 }

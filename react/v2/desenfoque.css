@@ -1,3 +1,19 @@
+/* Como en Oración Mental, la base y la cabecera conservan el color del
+   tema incluso mientras iOS retira el diálogo. El papel queda bajo el degradado. */
+html body { background: var(--cielo); }
+html body::before {
+  inset: var(--em-desfase, 0px) 0 0;
+  height: auto;
+  background: var(--reflejo), linear-gradient(var(--paper), var(--paper)) var(--cielo);
+  background-repeat: no-repeat;
+}
+/* El seguimiento conserva su fondo liso y su propia cabecera. */
+html body:has(.es-mando)::before {
+  display: block;
+  background: linear-gradient(var(--paper), var(--paper)) var(--cielo);
+}
+#barra.es-guia-bar { background-color: var(--cielo); }
+
 /* Misma capa de Oración mental 2.0.3. La barra del seguimiento y los
    diálogos de la Misa también pueden ser hijos directos de body.
    Filtrar #root desplazaría sus barras fijas al hacer scroll. */
@@ -11,6 +27,8 @@
 }
 /* El color se funde con el borde de la cabecera en los cuatro temas.
    La hora y la batería pertenecen a la barra del sistema. */
+/* Igual que en Oración Mental, la franja fija queda sobre el filtro también al cerrar. */
+:root[data-em-desenfoque] #color-estado { z-index: 42; }
 :root[data-em-desenfoque] #root::before {
   content: '';
   position: fixed;
@@ -51,9 +69,6 @@
 :root[data-em-desenfoque] :is(dialog, #actualizar-app)[open]::backdrop {
   background: transparent;
   animation: none;
-}
-:root[data-em-desenfoque]:has(dialog[open]) :is(#color-estado, .color-estado-dialogo) {
-  background-color: var(--cielo);
 }
 :root:not([data-em-desenfoque]) :is(.em-hoja, #actualizar-app) > .color-estado-dialogo {
   display: none;

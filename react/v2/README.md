@@ -1,10 +1,12 @@
-# Misal Romano 2.0.1
+# Misal Romano 2.0.2
 
 [Ver el Misal](https://aguillenpeche.github.io/MisalRomano/react/v2/)
 
+La zona de la hora y la batería conserva el color de la cabecera durante el cierre de las ventanas. Al comprobar la transición, revisar también el desplazamiento largo y los fondos Claro y Noche.
+
 En **Ajustes → Menús emergentes → Desenfocar el fondo** se puede recuperar el oscurecimiento anterior. Esta preferencia es local de la versión 2 y respeta las opciones del sistema para reducir el movimiento y la transparencia.
 
-Comprobar el menú Aa, la búsqueda, los ajustes, las copias y el índice de la Misa con ambos efectos. Los selectores de prefacio y plegaria y el índice se montan directamente en el cuerpo de la página. El fondo debe incluir la cabecera y la barra inferior sin desplazar la lectura. La rama `respaldo/misal-2.0.0-antes-del-desenfoque` conserva la versión previa.
+Comprobar el menú Aa, la búsqueda, los ajustes, las copias y el índice de la Misa con ambos efectos. Los selectores de prefacio y plegaria y el índice se montan directamente en el cuerpo de la página. El fondo debe incluir la cabecera y la barra inferior sin desplazar la lectura. La rama `respaldo/misal-2.0.1-antes-del-ajuste-superior` conserva la versión previa.
 
 En la carpeta react, ejecutar `npm ci` y `COMPROBAR_LITURGIA=1 npm test` con Node 24, Python y patch. La publicación diaria genera la aplicación en dist/v2 después de validar el libro y el calendario. Reutiliza el suplemento de aclamaciones del mismo día y consulta las lecturas del repositorio. La caché, el manifiesto y los datos de lectura tienen un ámbito propio.
 
