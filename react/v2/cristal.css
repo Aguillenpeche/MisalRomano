@@ -1,0 +1,71 @@
+/* Material de la barra flotante. Conserva la posición y el indicador del Misal. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .es-tabs {
+    --cristal-fondo: #fff7f5bd;
+    --cristal-reflejo: #ffffffd9;
+    --cristal-borde: #7d354a38;
+    --cristal-sombra: #411d3126;
+    --cristal-gota: linear-gradient(180deg, #fff8f4, #f8d3e1df);
+    background: linear-gradient(180deg, var(--cristal-reflejo), transparent 55%), var(--cristal-fondo);
+    border-color: var(--cristal-borde);
+    box-shadow: inset 0 1px 2px var(--cristal-reflejo), 0 8px 26px var(--cristal-sombra);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
+  }
+
+  html.claro .es-tabs {
+    --cristal-fondo: #fff8ecba;
+    --cristal-gota: linear-gradient(180deg, #fffbf0, #f5d2d7e8);
+  }
+
+  html.noche .es-tabs {
+    --cristal-fondo: #29232bca;
+    --cristal-reflejo: #ffffff26;
+    --cristal-borde: #ffffff38;
+    --cristal-sombra: #05030665;
+    --cristal-gota: linear-gradient(180deg, #603649f5, #392934e8);
+  }
+
+  .es-tabs .indicador::before {
+    background: var(--cristal-gota);
+    box-shadow: inset 0 1px 2px var(--cristal-reflejo), 0 1px 5px var(--cristal-sombra);
+  }
+
+  body:has(.es-tabs)::after {
+    opacity: 0.52;
+  }
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .es-tabs {
+      background: var(--card);
+      border-color: var(--line);
+      box-shadow: 0 4px 21px #3a1c320b;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .es-tabs .indicador::before {
+      background: var(--tint);
+      box-shadow: none;
+    }
+
+    body:has(.es-tabs)::after {
+      opacity: 1;
+    }
+  }
+}
+
+.es-tabs :is(a, button):focus-visible {
+  outline: 2px solid var(--app);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .es-tabs .indicador.em-indicador {
+    transition: transform 390ms cubic-bezier(0.23, 0.86, 0.34, 1.06);
+  }
+
+  .es-tabs :is(a, button):active svg {
+    transform: scale(0.93);
+  }
+}

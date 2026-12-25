@@ -5,18 +5,20 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 
+const leer = archivo => readFileSync(archivo, 'utf8');
+
+function editar(archivo, cambios, nuevo = archivo) {
+  let texto = leer(archivo);
+  for (const [antes, despues] of cambios) {
+    assert(texto.includes(antes), 'Revisar el origen de ' + archivo);
+    texto = texto.replaceAll(antes, despues);
+  }
+  writeFileSync(nuevo, texto);
+}
+
 export async function publicarV2(anterior, servicio) {
   const salida = 'salida-v2';
   const destinoFinal = resolve(anterior, '../../v2');
-  const leer = archivo => readFileSync(archivo, 'utf8');
-  function editar(archivo, cambios, nuevo = archivo) {
-    let texto = leer(archivo);
-    for(const [antes, despues] of cambios) {
-      assert(texto.includes(antes), 'Revisar el origen de ' + archivo);
-      texto = texto.replaceAll(antes, despues);
-    }
-    writeFileSync(nuevo, texto);
-  }
   editar('esencial/compilar.mjs', [
     ["const titulo = 'Misal Liturgia';", "const titulo = 'Misal Romano';"],
     ["pkg.version += '-liturgia.8'", "pkg.version = '2.0.2'"],
@@ -64,4 +66,40 @@ export async function publicarV2(anterior, servicio) {
   rmSync(destinoFinal, {recursive:true, force:true});
   renameSync(salida, destinoFinal);
   console.log('Misal Romano 2.0.2 · /react/v2/ · comprobado');
+  await publicarCristal(anterior, servicio);
+}
+
+async function publicarCristal(anterior, servicio) {
+  const salida = 'salida-liquid-glass';
+  const destino = resolve(anterior, '../liquid-glass');
+  copyFileSync(new URL('./cristal.css', import.meta.url), 'esencial/menus/cristal.css');
+  editar('esencial/main.tsx', [
+    ["import './esencial.css';", "import './esencial.css';\nimport './menus/cristal.css';"],
+  ]);
+  editar('src/ui/CalendarioLiturgico.tsx', [
+    ['      <a href={enlaceDelDia(fecha)}', '      {local && <a href={enlaceDelDia(fecha)}'],
+    ["        {local ? 'Calendario de la diócesis de Pamplona' : 'Más en Vatican News'}",
+      '        Calendario de la diócesis de Pamplona'],
+    ['      </a>\n      <button className="cl-celebracion"', '      </a>}\n      <button className="cl-celebracion"'],
+  ]);
+  editar('esencial/publicacion.mjs', [
+    ["const titulo = 'Misal Romano';", "const titulo = 'Misal de pruebas';"],
+    ["pkg.version = '2.0.2'", "pkg.version = '2.0.3-pruebas.1'"],
+    ["'../../lecturas.json'", "'../../../lecturas.json'"],
+    [
+      ".replace('./src/main.tsx', './esencial/main.tsx')",
+      ".replace('./src/main.tsx', './esencial/main.tsx')\n              .replace('<head>', '<head>\\n    <meta name=\"robots\" content=\"noindex,nofollow\" />')",
+    ],
+  ], 'esencial/prueba-cristal.mjs');
+  const { compilar } = await import(pathToFileURL(resolve('esencial/prueba-cristal.mjs')).href);
+  await compilar(salida, servicio);
+  const manifiesto = JSON.parse(leer(salida + '/manifest.webmanifest'));
+  assert.equal(manifiesto.name, 'Misal de pruebas');
+  for (const clave of ['id', 'start_url', 'scope']) assert.equal(manifiesto[clave], './');
+  const js = readdirSync(salida + '/assets').filter(f => f.endsWith('.js')).map(f => leer(salida + '/assets/' + f)).join('\n');
+  assert(js.includes('2.0.3-pruebas.1') && !js.includes('Más en Vatican News'));
+  copyFileSync(anterior + '/aclamaciones.json', salida + '/aclamaciones.json');
+  rmSync(destino, { recursive: true, force: true });
+  renameSync(salida, destino);
+  console.log('Misal de pruebas · /react/pruebas/liquid-glass/ · comprobado');
 }
