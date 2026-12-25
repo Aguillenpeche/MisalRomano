@@ -1,0 +1,119 @@
+/* Superficie, canto y gota del menú de Oración mental, en los tonos del Misal. */
+nav.cristal {
+  --vidrio: #ffffff8c;
+  --canto: linear-gradient(165deg, #fff 4%, #ffffff40 32%, #ffffff1f 62%, #ffffffd9 96%);
+  --filo: #3a18291f;
+  --gota: linear-gradient(180deg, #fff0f3e6, #f8d3e2d9);
+  --brillo: #fff;
+  isolation: isolate;
+  overflow: visible;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  touch-action: none;
+  border-radius: 44px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform-origin: 50% 100%;
+}
+html.claro nav.cristal { --vidrio: #fffaf08c; }
+html.noche nav.cristal {
+  --vidrio: #2c222980;
+  --canto: linear-gradient(165deg, #ffffff8c 4%, #ffffff1f 34%, #ffffff12 64%, #ffffff66 96%);
+  --filo: #0006;
+  --gota: linear-gradient(180deg, #67324799, #3e2632cc);
+  --brillo: #ffffff59;
+}
+body:has(nav.cristal)::after { opacity: .55; }
+@media (prefers-reduced-transparency: reduce) {
+  body:has(nav.cristal)::after { opacity: 1; }
+}
+#root nav.cristal::before,
+#root nav.cristal::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 44px;
+  pointer-events: none;
+}
+nav.cristal::before {
+  z-index: -2;
+  background: var(--card);
+  box-shadow: 0 0 0 .5px var(--filo), 0 10px 30px #35182824, 0 2px 7px #35182814,
+    inset 0 1px 2px var(--brillo), inset 0 -7px 13px -9px var(--brillo);
+}
+#root nav.cristal::after {
+  z-index: 2;
+  padding: 1.4px;
+  border: 0;
+  background: var(--canto);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body:not(:has(dialog[open])) nav.cristal::before {
+    background: linear-gradient(180deg, #ffffff2e, transparent 45%), var(--vidrio);
+    -webkit-backdrop-filter: blur(13px) saturate(190%) brightness(1.04);
+    backdrop-filter: blur(13px) saturate(190%) brightness(1.04);
+  }
+  html.noche body:not(:has(dialog[open])) nav.cristal::before {
+    background: linear-gradient(180deg, #ffffff14, transparent 45%), var(--vidrio);
+    -webkit-backdrop-filter: blur(13px) saturate(180%);
+    backdrop-filter: blur(13px) saturate(180%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    html:is(.blanco, .claro, .noche) body:not(:has(dialog[open])) nav.cristal::before {
+      background: var(--card);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+.cristal .gota {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  border-radius: 40px;
+  pointer-events: none;
+  background: var(--gota);
+  box-shadow: inset 0 1px 1.5px var(--brillo), inset 0 -1px 1.5px #ffffff4d, 0 0 0 .5px #78304924;
+}
+.cristal .gota::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--alza, 0);
+  background: radial-gradient(120% 90% at 30% 0, #ffffffb3, transparent 58%),
+    radial-gradient(90% 60% at 76% 104%, #ffffff80, transparent 62%);
+  box-shadow: inset 0 0 0 1.2px #ffffffb3, inset 0 -5px 11px -5px #fff, 0 9px 21px #48203538;
+}
+html.noche .cristal .gota::after {
+  background: radial-gradient(120% 90% at 30% 0, #ffffff3d, transparent 58%);
+  box-shadow: inset 0 0 0 1.2px #ffffff4d, 0 9px 21px #0008;
+}
+nav.cristal :is(a, button) {
+  position: relative;
+  border-radius: 40px;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+nav.cristal.tocada :is(a, button) { color: var(--soft); }
+nav.cristal.tocada :is(a, button).bajo { color: var(--app); }
+@media (prefers-reduced-motion: no-preference) {
+  nav.cristal { transition: transform .42s cubic-bezier(.25, 1.25, .4, 1); }
+  nav.cristal.tocada { transform: scale(1.018); }
+  .cristal :is(a, button) > * { transition: transform .22s cubic-bezier(.2, .9, .3, 1.3); }
+  .cristal.tocada :is(a, button).bajo > * { transform: scale(1.13); }
+}
+@media (max-height: 470px) {
+  .cristal .gota { top: 3px; bottom: 3px; }
+}
+
+nav.cristal :is(a, button):focus-visible {
+  outline: 2px solid var(--app);
+  outline-offset: -3px;
+}
