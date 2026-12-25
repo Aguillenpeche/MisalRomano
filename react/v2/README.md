@@ -1,6 +1,8 @@
-# Misal Romano 2.0.2
+# Misal Romano 2.0.3
 
-[Ver el Misal](https://aguillenpeche.github.io/MisalRomano/react/v2/)
+[Ver el Misal](https://antonio-guillen-peche.github.io/MisalRomano/react/v2/)
+
+El menú inferior usa el cristal de Oración mental y permite deslizar la selección entre las secciones. El Santoral presenta la información del día y conserva el enlace local de la diócesis de Pamplona. La rama `respaldo-antes-liquid-glass-2.0.2` guarda la versión anterior.
 
 La zona de la hora y la batería conserva el color de la cabecera durante el cierre de las ventanas. Al comprobar la transición, revisar también el desplazamiento largo y los fondos Claro y Noche.
 
