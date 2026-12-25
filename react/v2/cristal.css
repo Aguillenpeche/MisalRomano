@@ -1,71 +1,119 @@
-/* Material de la barra flotante. Conserva la posición y el indicador del Misal. */
+/* Superficie, canto y gota del menú de Oración mental, en los tonos del Misal. */
+nav.cristal {
+  --vidrio: #ffffff8c;
+  --canto: linear-gradient(165deg, #fff 4%, #ffffff40 32%, #ffffff1f 62%, #ffffffd9 96%);
+  --filo: #3a18291f;
+  --gota: linear-gradient(180deg, #fff0f3e6, #f8d3e2d9);
+  --brillo: #fff;
+  isolation: isolate;
+  overflow: visible;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  touch-action: none;
+  border-radius: 44px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform-origin: 50% 100%;
+}
+html.claro nav.cristal { --vidrio: #fffaf08c; }
+html.noche nav.cristal {
+  --vidrio: #2c222980;
+  --canto: linear-gradient(165deg, #ffffff8c 4%, #ffffff1f 34%, #ffffff12 64%, #ffffff66 96%);
+  --filo: #0006;
+  --gota: linear-gradient(180deg, #67324799, #3e2632cc);
+  --brillo: #ffffff59;
+}
+body:has(nav.cristal)::after { opacity: .55; }
+@media (prefers-reduced-transparency: reduce) {
+  body:has(nav.cristal)::after { opacity: 1; }
+}
+#root nav.cristal::before,
+#root nav.cristal::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 44px;
+  pointer-events: none;
+}
+nav.cristal::before {
+  z-index: -2;
+  background: var(--card);
+  box-shadow: 0 0 0 .5px var(--filo), 0 10px 30px #35182824, 0 2px 7px #35182814,
+    inset 0 1px 2px var(--brillo), inset 0 -7px 13px -9px var(--brillo);
+}
+#root nav.cristal::after {
+  z-index: 2;
+  padding: 1.4px;
+  border: 0;
+  background: var(--canto);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .es-tabs {
-    --cristal-fondo: #fff7f5bd;
-    --cristal-reflejo: #ffffffd9;
-    --cristal-borde: #7d354a38;
-    --cristal-sombra: #411d3126;
-    --cristal-gota: linear-gradient(180deg, #fff8f4, #f8d3e1df);
-    background: linear-gradient(180deg, var(--cristal-reflejo), transparent 55%), var(--cristal-fondo);
-    border-color: var(--cristal-borde);
-    box-shadow: inset 0 1px 2px var(--cristal-reflejo), 0 8px 26px var(--cristal-sombra);
-    -webkit-backdrop-filter: blur(16px) saturate(170%);
-    backdrop-filter: blur(16px) saturate(170%);
+  body:not(:has(dialog[open])) nav.cristal::before {
+    background: linear-gradient(180deg, #ffffff2e, transparent 45%), var(--vidrio);
+    -webkit-backdrop-filter: blur(13px) saturate(190%) brightness(1.04);
+    backdrop-filter: blur(13px) saturate(190%) brightness(1.04);
   }
-
-  html.claro .es-tabs {
-    --cristal-fondo: #fff8ecba;
-    --cristal-gota: linear-gradient(180deg, #fffbf0, #f5d2d7e8);
+  html.noche body:not(:has(dialog[open])) nav.cristal::before {
+    background: linear-gradient(180deg, #ffffff14, transparent 45%), var(--vidrio);
+    -webkit-backdrop-filter: blur(13px) saturate(180%);
+    backdrop-filter: blur(13px) saturate(180%);
   }
-
-  html.noche .es-tabs {
-    --cristal-fondo: #29232bca;
-    --cristal-reflejo: #ffffff26;
-    --cristal-borde: #ffffff38;
-    --cristal-sombra: #05030665;
-    --cristal-gota: linear-gradient(180deg, #603649f5, #392934e8);
-  }
-
-  .es-tabs .indicador::before {
-    background: var(--cristal-gota);
-    box-shadow: inset 0 1px 2px var(--cristal-reflejo), 0 1px 5px var(--cristal-sombra);
-  }
-
-  body:has(.es-tabs)::after {
-    opacity: 0.52;
-  }
-
-  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    .es-tabs {
+  @media (prefers-reduced-transparency: reduce) {
+    html:is(.blanco, .claro, .noche) body:not(:has(dialog[open])) nav.cristal::before {
       background: var(--card);
-      border-color: var(--line);
-      box-shadow: 0 4px 21px #3a1c320b;
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
-
-    .es-tabs .indicador::before {
-      background: var(--tint);
-      box-shadow: none;
-    }
-
-    body:has(.es-tabs)::after {
-      opacity: 1;
-    }
   }
 }
+.cristal .gota {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  border-radius: 40px;
+  pointer-events: none;
+  background: var(--gota);
+  box-shadow: inset 0 1px 1.5px var(--brillo), inset 0 -1px 1.5px #ffffff4d, 0 0 0 .5px #78304924;
+}
+.cristal .gota::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--alza, 0);
+  background: radial-gradient(120% 90% at 30% 0, #ffffffb3, transparent 58%),
+    radial-gradient(90% 60% at 76% 104%, #ffffff80, transparent 62%);
+  box-shadow: inset 0 0 0 1.2px #ffffffb3, inset 0 -5px 11px -5px #fff, 0 9px 21px #48203538;
+}
+html.noche .cristal .gota::after {
+  background: radial-gradient(120% 90% at 30% 0, #ffffff3d, transparent 58%);
+  box-shadow: inset 0 0 0 1.2px #ffffff4d, 0 9px 21px #0008;
+}
+nav.cristal :is(a, button) {
+  position: relative;
+  border-radius: 40px;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+nav.cristal.tocada :is(a, button) { color: var(--soft); }
+nav.cristal.tocada :is(a, button).bajo { color: var(--app); }
+@media (prefers-reduced-motion: no-preference) {
+  nav.cristal { transition: transform .42s cubic-bezier(.25, 1.25, .4, 1); }
+  nav.cristal.tocada { transform: scale(1.018); }
+  .cristal :is(a, button) > * { transition: transform .22s cubic-bezier(.2, .9, .3, 1.3); }
+  .cristal.tocada :is(a, button).bajo > * { transform: scale(1.13); }
+}
+@media (max-height: 470px) {
+  .cristal .gota { top: 3px; bottom: 3px; }
+}
 
-.es-tabs :is(a, button):focus-visible {
+nav.cristal :is(a, button):focus-visible {
   outline: 2px solid var(--app);
   outline-offset: -3px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .es-tabs .indicador.em-indicador {
-    transition: transform 390ms cubic-bezier(0.23, 0.86, 0.34, 1.06);
-  }
-
-  .es-tabs :is(a, button):active svg {
-    transform: scale(0.93);
-  }
 }

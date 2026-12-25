@@ -72,9 +72,12 @@ export async function publicarV2(anterior, servicio) {
 async function publicarCristal(anterior, servicio) {
   const salida = 'salida-liquid-glass';
   const destino = resolve(anterior, '../liquid-glass');
-  copyFileSync(new URL('./cristal.css', import.meta.url), 'esencial/menus/cristal.css');
+  for (const nombre of ['MenuCristal.jsx', 'cristal.css'])
+    copyFileSync(new URL('./' + nombre, import.meta.url), 'esencial/menus/' + nombre);
+  editar('esencial/Portada.tsx', [['const enlaces = [', 'export const enlaces = [']]);
   editar('esencial/main.tsx', [
-    ["import './esencial.css';", "import './esencial.css';\nimport './menus/cristal.css';"],
+    ["import { Portada, Misal, Cabecera, Navegacion } from './Portada';",
+      "import { Portada, Misal, Cabecera } from './Portada';\nimport { NavegacionCristal as Navegacion } from './menus/MenuCristal';"],
   ]);
   editar('src/ui/CalendarioLiturgico.tsx', [
     ['      <a href={enlaceDelDia(fecha)}', '      {local && <a href={enlaceDelDia(fecha)}'],
@@ -84,7 +87,7 @@ async function publicarCristal(anterior, servicio) {
   ]);
   editar('esencial/publicacion.mjs', [
     ["const titulo = 'Misal Romano';", "const titulo = 'Misal de pruebas';"],
-    ["pkg.version = '2.0.2'", "pkg.version = '2.0.3-pruebas.1'"],
+    ["pkg.version = '2.0.2'", "pkg.version = '2.0.3-pruebas.2'"],
     ["'../../lecturas.json'", "'../../../lecturas.json'"],
     [
       ".replace('./src/main.tsx', './esencial/main.tsx')",
@@ -97,7 +100,7 @@ async function publicarCristal(anterior, servicio) {
   assert.equal(manifiesto.name, 'Misal de pruebas');
   for (const clave of ['id', 'start_url', 'scope']) assert.equal(manifiesto[clave], './');
   const js = readdirSync(salida + '/assets').filter(f => f.endsWith('.js')).map(f => leer(salida + '/assets/' + f)).join('\n');
-  assert(js.includes('2.0.3-pruebas.1') && !js.includes('Más en Vatican News'));
+  assert(js.includes('2.0.3-pruebas.2') && js.includes('setPointerCapture') && !js.includes('Más en Vatican News'));
   copyFileSync(anterior + '/aclamaciones.json', salida + '/aclamaciones.json');
   rmSync(destino, { recursive: true, force: true });
   renameSync(salida, destino);
