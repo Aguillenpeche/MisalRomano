@@ -138,10 +138,10 @@ function Santoral({fecha, ir, escuchar, sonando, parar, dias}:{fecha:string; ir:
           </div>
         </article>)}
       </div>
-      <a href={enlaceDelDia(fecha)} className="cl-fuente" target="_blank" rel="noopener noreferrer">
-        {local ? 'Calendario de la diócesis de Pamplona' : 'Más en Vatican News'}
+      {local && <a href={enlaceDelDia(fecha)} className="cl-fuente" target="_blank" rel="noopener noreferrer">
+        Calendario de la diócesis de Pamplona
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 19 18 6M6 6h12v12"/></svg>
-      </a>
+      </a>}
       <button className="cl-celebracion" onClick={dias}>
         <Muestra color={dia.color}/><span><small>Liturgia del día · {mayus(nombreColor(dia.color))}</small>{dia.titulo}</span>
         <Icon name="chevron-right"/>
