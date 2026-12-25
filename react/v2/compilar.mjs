@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 
 export async function publicarV2(anterior, servicio) {
+  const version = '2.0.3';
   const salida = 'salida-v2';
   const destinoFinal = resolve(anterior, '../../v2');
   const leer = archivo => readFileSync(archivo, 'utf8');
@@ -19,14 +20,15 @@ export async function publicarV2(anterior, servicio) {
   }
   editar('esencial/compilar.mjs', [
     ["const titulo = 'Misal Liturgia';", "const titulo = 'Misal Romano';"],
-    ["pkg.version += '-liturgia.8'", "pkg.version = '2.0.2'"],
+    ["pkg.version += '-liturgia.8'", `pkg.version = '${version}'`],
     ["'../../../lecturas.json'", "'../../lecturas.json'"],
     ['.replace(\'<head>\', \'<head>\\n    <meta name="robots" content="noindex,nofollow" />\')', ''],
   ], 'esencial/publicacion.mjs');
   // Solo en la copia de la versión 2, después de compilar las otras ediciones.
-  for (const nombre of ['Desenfoque.tsx', 'desenfoque.css'])
+  for (const nombre of ['Desenfoque.tsx', 'desenfoque.css', 'cristal.css'])
     copyFileSync(new URL('./' + nombre, import.meta.url), 'esencial/menus/' + nombre);
   editar('esencial/main.tsx', [
+    ["import './esencial.css';", "import './esencial.css';\nimport './menus/cristal.css';"],
     ["import { version } from '../package.json';",
       "import { version } from '../package.json';\nimport { useAjusteMenus } from './menus/Desenfoque';"],
     ['function App() {', 'function App() {\n  const ajusteMenus = useAjusteMenus();'],
@@ -54,7 +56,7 @@ export async function publicarV2(anterior, servicio) {
   for(const k of ['id','start_url','scope']) assert.equal(manifiesto[k], './');
   assert(leer(salida+'/index.html').includes('<title>Misal Romano</title>'));
   const js = readdirSync(salida+'/assets').filter(f=>f.endsWith('.js')).map(f=>leer(salida+'/assets/'+f)).join('\n');
-  assert(js.includes('2.0.2') && js.includes('../../lecturas.json'));
+  assert(js.includes(version) && js.includes('../../lecturas.json'));
   assert(js.includes('Desenfocar el fondo') && js.includes('desenfoqueMenus'));
   const css = readdirSync(salida+'/assets').filter(f=>f.endsWith('.css')).map(f=>leer(salida+'/assets/'+f)).join('\n');
   assert(css.includes('data-em-desenfoque') && css.includes('backdrop-filter:blur(8px)'));
@@ -63,5 +65,5 @@ export async function publicarV2(anterior, servicio) {
   copyFileSync(anterior+'/aclamaciones.json', salida+'/aclamaciones.json');
   rmSync(destinoFinal, {recursive:true, force:true});
   renameSync(salida, destinoFinal);
-  console.log('Misal Romano 2.0.2 · /react/v2/ · comprobado');
+  console.log(`Misal Romano ${version} · /react/v2/ · comprobado`);
 }
